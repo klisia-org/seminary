@@ -18,7 +18,7 @@
 		</div>
 		<div v-if="app.data.academics && Object.keys(app.data.academics).length" class="mt-2 flex flex-wrap gap-x-3 gap-y-1 rounded-md bg-surface-gray-2 px-3 py-2 text-sm text-ink-gray-7">
 			<span v-if="app.data.academics.program"><span class="text-ink-gray-5">{{ __('Program') }}:</span> {{ app.data.academics.program }}</span>
-			<span v-if="app.data.academics.credits_passed != null"><span class="text-ink-gray-5">{{ __('Credits') }}:</span> {{ app.data.academics.credits_passed }}</span>
+			<span v-if="app.data.academics.credits_passed != null"><span class="text-ink-gray-5">{{ __('Credits') }}:</span> {{ formatCredits(app.data.academics.credits_passed) }}</span>
 			<span v-if="app.data.academics.gpa != null"><span class="text-ink-gray-5">{{ __('GPA') }}:</span> {{ app.data.academics.gpa }}</span>
 			<span v-if="app.data.academics.expected_graduation"><span class="text-ink-gray-5">{{ __('Expected graduation') }}:</span> {{ app.data.academics.expected_graduation }}</span>
 		</div>
@@ -41,6 +41,7 @@
 </template>
 
 <script setup>
+import { formatCredits } from '@/utils'
 import { computed } from 'vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { Breadcrumbs, createResource, Button, Badge, toast } from 'frappe-ui'

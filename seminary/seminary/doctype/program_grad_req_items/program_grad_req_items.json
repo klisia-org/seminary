@@ -172,10 +172,11 @@
    "depends_on": "eval:doc.activation_mode=='Credits Passed'",
    "description": "This requirement becomes active only once the student's total passed credits (Program Enrollment.totalcredits — the sum of Program Enrollment Course credits with status 'Pass') reaches this number.",
    "fieldname": "activation_credits",
-   "fieldtype": "Int",
+   "fieldtype": "Float",
    "label": "Credits Passed to Activate",
    "mandatory_depends_on": "eval:doc.activation_mode=='Credits Passed'",
-   "non_negative": 1
+   "non_negative": 1,
+   "precision": "2"
   },
   {
    "depends_on": "eval:doc.activation_mode=='On Document Status'",
@@ -290,7 +291,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-05-29 10:42:32.851525",
+ "modified": "2026-11-28 12:00:00.000000",
  "modified_by": "murilomelodts@gmail.com",
  "module": "Seminary",
  "name": "Program Grad Req Items",

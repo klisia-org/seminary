@@ -58,10 +58,11 @@
   },
   {
    "fieldname": "course_credits",
-   "fieldtype": "Int",
+   "fieldtype": "Float",
    "in_list_view": 1,
    "label": "Course Credits (Default)",
-   "permlevel": 1
+   "permlevel": 1,
+   "precision": "2"
   },
   {
    "description": "Optional advisory minimum number of enrolled students for a Course Schedule of this course. Informational only — used by the Term Enrollment Status report. Course Schedules can override this.",
@@ -224,7 +225,7 @@
  ],
  "image_field": "hero_image",
  "links": [],
- "modified": "2026-11-25 10:00:00.000000",
+ "modified": "2026-11-28 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Course",

@@ -10,7 +10,7 @@
 		</div>
 
 		<div v-else-if="block.includes('{{ Video')">
-			<video controls width="100%" controlsList="nodownload" oncontextmenu="return false;">
+			<video v-stream="{ lesson }" controls width="100%" controlsList="nodownload" oncontextmenu="return false;">
 				<source :src="getId(block)" type="video/mp4" />
 				<!-- The lesson's caption files (102 §6); native controls offer them. -->
 				<track v-for="track in captions || []" :key="track.file" kind="captions"
@@ -52,6 +52,7 @@ import DiscussionActivity from '@/components/DiscussionActivityBlock.vue'
 import Folder from '@/components/FolderBlock.vue'
 
 import MarkdownIt from 'markdown-it'
+import { detachStream, streamElement } from '@/utils/videoStream'
 
 // `html: false` (p008 F5). This renders `Course Lesson.body` / `instructor_notes`
 // in every enrolled student's session, and markdown-it's own normaliser is not a
@@ -97,8 +98,18 @@ const props = defineProps({
 		type: Array,
 		required: false,
 	},
-
+	// The lesson these videos play in: the gate for a streamed lecture.
+	lesson: {
+		type: String,
+		default: null,
+	},
 })
+
+// A lecture the site streams switches to its stream in place (utils/videoStream.js).
+const vStream = {
+	mounted: (el, binding) => streamElement(el, binding.value || {}),
+	beforeUnmount: (el) => detachStream(el),
+}
 
 
 const getYouTubeVideoSource = (block) => {

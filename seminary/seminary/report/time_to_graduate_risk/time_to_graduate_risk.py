@@ -12,6 +12,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate
 
+from seminary.seminary.credits import credits as credits_of
+
 # Sentinel used to keep overdue rows at the very top of the sort.
 _OVERDUE_SENTINEL = 99_999.0
 
@@ -49,13 +51,15 @@ def get_columns():
 		{
 			"fieldname": "credits_earned",
 			"label": _("Credits Earned"),
-			"fieldtype": "Int",
+			"fieldtype": "Float",
+			"precision": 2,
 			"width": 110,
 		},
 		{
 			"fieldname": "remaining_credits",
 			"label": _("Remaining Credits"),
-			"fieldtype": "Int",
+			"fieldtype": "Float",
+			"precision": 2,
 			"width": 130,
 		},
 		{
@@ -150,7 +154,7 @@ def get_data(filters):
 	data = []
 
 	for row in rows:
-		remaining_credits = max(0, row.credits_required - row.credits_earned)
+		remaining_credits = max(0, credits_of(flt(row.credits_required) - flt(row.credits_earned)))
 		days_left = (getdate(row.max_graduation_date) - today).days
 		remaining_years = max(0.0, days_left / 365.25)
 
@@ -169,8 +173,8 @@ def get_data(filters):
 				"student": row.student,
 				"student_name": row.student_name,
 				"program": row.program,
-				"credits_earned": int(row.credits_earned),
-				"remaining_credits": int(remaining_credits),
+				"credits_earned": credits_of(row.credits_earned),
+				"remaining_credits": credits_of(remaining_credits),
 				"max_graduation_date": row.max_graduation_date,
 				"remaining_years": flt(remaining_years, 2),
 				"min_credits_per_year": flt(min_credits_per_year, 2),

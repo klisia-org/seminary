@@ -14,6 +14,7 @@ export class Upload {
 		this.readOnly = readOnly
 		// The lesson's caption tracks, handed to every video it plays (102 §6).
 		this.captions = config?.captions || []
+		this.lesson = config?.lesson || null
 	}
 
 	static get toolbox() {
@@ -52,6 +53,7 @@ export class Upload {
 			const app = createApp(VideoBlock, {
 				file: file.file_url,
 				captions: this.captions,
+				lesson: this.lesson,
 			})
 			app.use(translationPlugin)
 			app.mount(this.wrapper)

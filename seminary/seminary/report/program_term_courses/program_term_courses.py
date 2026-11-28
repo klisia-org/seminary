@@ -33,7 +33,8 @@ def get_columns():
 		{
 			"fieldname": "pgmcourse_credits",
 			"label": _("Credits"),
-			"fieldtype": "Int",
+			"fieldtype": "Float",
+			"precision": 2,
 			"width": 90,
 		},
 		{

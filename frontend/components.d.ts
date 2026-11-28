@@ -102,6 +102,7 @@ declare module 'vue' {
     PartnerReviewQuestions: typeof import('./src/components/PartnerReviewQuestions.vue')['default']
     PdfViewer: typeof import('./src/components/AssignmentViewers/PdfViewer.vue')['default']
     PeerWorkSettings: typeof import('./src/components/PeerWorkSettings.vue')['default']
+    PortalHelpDialog: typeof import('./src/components/PortalHelpDialog.vue')['default']
     ProfileModal: typeof import('./src/components/ProfileModal.vue')['default']
     ProgressBar: typeof import('./src/components/ProgressBar.vue')['default']
     Question: typeof import('./src/components/Modals/Question.vue')['default']

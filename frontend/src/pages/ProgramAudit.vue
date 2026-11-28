@@ -109,7 +109,7 @@
           <div v-if="audit.data.program_type === 'Credits-based' && audit.data.counts_credits !== false" class="border rounded-lg p-4 bg-surface-white">
             <div class="text-sm text-ink-gray-5 mb-1">{{ __('Program Credits') }}</div>
             <div class="text-lg font-bold text-ink-gray-8 mb-2">
-              {{ audit.data.credits_earned }} / {{ audit.data.effective_credits_required }}
+              {{ formatCredits(audit.data.credits_earned) }} / {{ formatCredits(audit.data.effective_credits_required) }}
             </div>
             <ProgressBar :progress="creditPercent" size="md" />
           </div>
@@ -128,9 +128,9 @@
             class="border rounded-lg p-4 bg-surface-white">
             <div class="text-sm text-ink-gray-5 mb-1">{{ emph.track_name }}</div>
             <div class="text-lg font-bold text-ink-gray-8 mb-2">
-              {{ emph.credits_capped }} / {{ emph.credits_required }}
+              {{ formatCredits(emph.credits_capped) }} / {{ formatCredits(emph.credits_required) }}
               <span v-if="emph.max_credits > 0" class="text-xs text-ink-gray-4 font-normal">
-                ({{ __('cap') }}: {{ emph.max_credits }})
+                ({{ __('cap') }}: {{ formatCredits(emph.max_credits) }})
               </span>
             </div>
             <ProgressBar :progress="emphPercent(emph)" size="md" />
@@ -143,7 +143,7 @@
           <div v-if="audit.data.program_type === 'Credits-based' && audit.data.counts_credits !== false" class="border rounded-lg p-4 bg-surface-white">
             <div class="text-sm text-ink-gray-5 mb-1">{{ __('Elective Credits') }}</div>
             <div class="text-lg font-bold text-ink-gray-8 mb-2">
-              {{ audit.data.elective_credits_earned }} / {{ audit.data.elective_credits_needed || '—' }}
+              {{ formatCredits(audit.data.elective_credits_earned) }} / {{ audit.data.elective_credits_needed ? formatCredits(audit.data.elective_credits_needed) : '—' }}
             </div>
           </div>
         </div>
@@ -165,7 +165,7 @@
               <tbody>
                 <tr v-for="mc in programMandatoryCourses" :key="mc.course" class="border-b">
                   <td class="py-2 px-3">{{ mc.course_name }}</td>
-                  <td class="py-2 px-3">{{ mc.credits }}</td>
+                  <td class="py-2 px-3">{{ formatCredits(mc.credits) }}</td>
                   <td class="py-2 px-3">
                     <Badge :theme="statusTheme(mc.status)" :label="mc.status" />
                     <div v-if="exceptionNote(mc)" class="text-xs text-ink-gray-5 mt-1">
@@ -215,7 +215,7 @@
               <tbody>
                 <tr v-for="mc in trackMandatoryCourses(emph.emphasis_track)" :key="mc.course" class="border-b">
                   <td class="py-2 px-3">{{ mc.course_name }}</td>
-                  <td class="py-2 px-3">{{ mc.credits }}</td>
+                  <td class="py-2 px-3">{{ formatCredits(mc.credits) }}</td>
                   <td class="py-2 px-3">
                     <Badge :theme="statusTheme(mc.status)" :label="mc.status" />
                     <div v-if="exceptionNote(mc)" class="text-xs text-ink-gray-5 mt-1">
@@ -611,7 +611,7 @@ import { computed, inject, reactive, ref, watch } from 'vue'
 import ProgressBar from '@/components/ProgressBar.vue'
 import MissingData from '@/components/MissingData.vue'
 import { statusTheme } from '@/utils/statusTheme'
-import { validateFileSize } from '@/utils'
+import { validateFileSize, formatCredits } from '@/utils'
 
 const user = inject('$user')
 const isStudent = user.data?.is_student

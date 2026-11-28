@@ -20,6 +20,15 @@
 			<div v-if="!isSidebarCollapsed" class="px-1 pb-1">
 				<PortalSwitcher :portals="visiblePortals" />
 			</div>
+			<SidebarLink v-if="portalHelp" :label="portalHelp.label || __('Help')" :isCollapsed="isSidebarCollapsed"
+				@click="showHelp = true">
+				<template #icon>
+					<span class="grid h-5 w-6 flex-shrink-0 place-items-center">
+						<CircleHelp class="h-4.5 w-4.5 text-ink-gray-7" aria-hidden="true" />
+					</span>
+				</template>
+			</SidebarLink>
+			<PortalHelpDialog v-if="portalHelp" v-model="showHelp" :help="portalHelp" />
 			<button type="button" @click="toggleTheme"
 				:title="theme === 'dark' ? __('Switch to light mode') : __('Switch to dark mode')"
 				class="group flex w-full min-h-[44px] cursor-pointer items-center rounded-lg text-ink-gray-8 transition-colors duration-200 hover:bg-surface-gray-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-outline-gray-3"
@@ -49,10 +58,11 @@
 <script setup>
 import { useStorage } from '@vueuse/core'
 import SidebarLink from '@/components/SidebarLink.vue'
-import { GraduationCap, Banknote, ArrowLeftToLine, ArrowRightToLine, BookOpen, MonitorCog, ClipboardCheck, ListChecks, Sun, Moon, Inbox, SlidersHorizontal, Users, ScrollText, Briefcase, Handshake, Building2, MessagesSquare, BookMarked, Sprout, LayoutGrid, FilePen, Library } from 'lucide-vue-next';
+import { CircleHelp, GraduationCap, Banknote, ArrowLeftToLine, ArrowRightToLine, BookOpen, MonitorCog, ClipboardCheck, ListChecks, Sun, Moon, Inbox, SlidersHorizontal, Users, ScrollText, Briefcase, Handshake, Building2, MessagesSquare, BookMarked, Sprout, LayoutGrid, FilePen, Library } from 'lucide-vue-next';
 import UserDropdown from './UserDropdown.vue';
+import PortalHelpDialog from './PortalHelpDialog.vue';
 import { createResource } from 'frappe-ui';
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { usersStore } from '@/stores/user';
 import { useTheme } from '@/composables/useTheme';
@@ -72,6 +82,9 @@ const visiblePortals = computed(() =>
 const { theme, toggleTheme } = useTheme();
 
 const { userResource } = usersStore();
+// The Help button appears only when an installed app offers the portal help (hooks.py).
+const portalHelp = computed(() => userResource?.data?.portal_help || null);
+const showHelp = ref(false);
 
 // Members (students/instructors and super-roles) get the Courses + Inbox portal.
 // Other roles that reach this shell — e.g. an external examiner who is also a

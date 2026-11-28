@@ -20,6 +20,8 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, getdate, today
 
+from seminary.seminary.credits import credits as credits_of
+
 CATALOG = "Program Graduation Requirement"
 SUBMITTED_STATES = ("Scheduled", "Active", "Superseded")
 PENDING_STATES = ("Draft", "Scheduled")
@@ -179,7 +181,7 @@ def view(program, catalog=None):
 			course_name=r.course_name,
 			required=cint(r.required),
 			course_term=cint(r.course_term),
-			pgmcourse_credits=cint(r.credits),
+			pgmcourse_credits=credits_of(r.credits),
 			pgm_course_reqonenroll=cint(r.required_on_enroll),
 			disabled=0,
 		)
@@ -198,8 +200,8 @@ def view(program, catalog=None):
 	for track in out.pgm_pgmtracks or []:
 		row = credits.get(track.name)
 		if row:
-			track.addcredits = cint(row.addcredits)
-			track.max_credits = cint(row.max_credits)
+			track.addcredits = credits_of(row.addcredits)
+			track.max_credits = credits_of(row.max_credits)
 	out.honors_levels = [
 		frappe._dict(honor_name=r.honor_name, min_gpa=flt(r.min_gpa)) for r in cat.honors_levels or []
 	]
@@ -240,7 +242,7 @@ def track_credits_passed(pe_name, program_view, track_name):
 	courses = {r.program_track_course for r in track_courses(program_view, track_name)}
 	if not courses:
 		return 0
-	return flt(
+	return credits_of(
 		frappe.db.sql(
 			"""SELECT COALESCE(SUM(credits), 0) FROM `tabProgram Enrollment Course`
 			WHERE parent = %s AND status = 'Pass' AND course_name IN %s""",
@@ -257,8 +259,8 @@ def course_credits(pe, course):
 		return 0
 	for row in program_view.courses or []:
 		if row.course == course:
-			return cint(row.pgmcourse_credits)
-	return cint(
+			return credits_of(row.pgmcourse_credits)
+	return credits_of(
 		frappe.db.get_value(
 			"Program Course",
 			{"parent": program_view.name, "parenttype": "Program", "course": course},
@@ -550,8 +552,9 @@ def curriculum(source):
 		source = frappe.get_doc(CATALOG, source)
 	is_program = source.doctype == "Program"
 	out = {field: source.get(field) for field in SCALARS}
-	for field in ("credits_complete", "terms_complete", "max_transfer_credits"):
-		out[field] = cint(out[field])
+	for field in ("credits_complete", "max_transfer_credits"):
+		out[field] = credits_of(out[field])
+	out["terms_complete"] = cint(out["terms_complete"])
 	for field in ("min_graduation_gpa", "max_time_enrolled"):
 		out[field] = flt(out[field])
 	courses = {}
@@ -562,7 +565,7 @@ def curriculum(source):
 		courses[r.course] = {
 			"name": r.course_name or r.course,
 			"required": cint(r.required),
-			"credits": cint(r.pgmcourse_credits if is_program else r.credits),
+			"credits": credits_of(r.pgmcourse_credits if is_program else r.credits),
 			"term": cint(r.course_term),
 			"on_enroll": cint(r.pgm_course_reqonenroll if is_program else r.required_on_enroll),
 		}
@@ -572,15 +575,15 @@ def curriculum(source):
 		for r in source.pgm_pgmtracks or []:
 			tracks[r.name] = {
 				"name": r.track_name or r.name,
-				"required": cint(r.addcredits),
-				"ceiling": cint(r.max_credits),
+				"required": credits_of(r.addcredits),
+				"ceiling": credits_of(r.max_credits),
 			}
 	else:
 		for r in source.catalog_tracks or []:
 			tracks[r.program_track] = {
 				"name": r.track_name or r.program_track,
-				"required": cint(r.addcredits),
-				"ceiling": cint(r.max_credits),
+				"required": credits_of(r.addcredits),
+				"ceiling": credits_of(r.max_credits),
 			}
 	out["tracks"] = tracks
 	track_rows = {}

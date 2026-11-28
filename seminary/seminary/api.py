@@ -35,6 +35,7 @@ from frappe.utils import (
 )
 
 from seminary.seminary import absence_decisions, guards
+from seminary.seminary.credits import credits as credits_of
 from seminary.seminary.doctype.course_lesson.course_lesson import save_progress
 from seminary.seminary.guards import (
 	REGISTRAR_ROLES,
@@ -1072,6 +1073,9 @@ def get_user_info():
 
 	user.video_submissions = is_offered()
 	user.caption_generation = bool(generators())
+	# A help box another app can offer in the portal: the first `seminary_portal_help` hook that is
+	# available names the methods the dialog calls.
+	user.portal_help = portal_help()
 	user.student = frappe.db.get_value("Student", {"user": user.name, "enabled": 1}, "name")
 	user.instructor = frappe.db.get_value("Instructor", {"user": user.name}, "name")
 	# p007 §2.8: how far this instructor reaches, for the Courses page control.
@@ -1894,7 +1898,7 @@ def credits_pe_track():
 				"Program Enrollment Emphasis",
 				emphasis.name,
 				"trackcredits",
-				int(credits),
+				credits_of(credits),
 			)
 
 
@@ -2214,6 +2218,7 @@ def _program_audit(program_enrollment):
 	if program.emphasis_overlap_policy == "Additional Credits Required" and len(active_emphases) > 1:
 		for emph in emphases_data[1:]:
 			effective_total += emph["credits_required"]
+	effective_total = credits_of(effective_total)
 	result["effective_credits_required"] = effective_total
 
 	# Elective credits calculation
@@ -2231,10 +2236,12 @@ def _program_audit(program_enrollment):
 	emphasis_credits_earned = sum(emph["credits_earned"] for emph in emphases_data)
 
 	result["elective_credits_earned"] = max(
-		0, (pe.totalcredits or 0) - mandatory_credits_earned - emphasis_credits_earned
+		0, credits_of(flt(pe.totalcredits) - mandatory_credits_earned - emphasis_credits_earned)
 	)
 	result["elective_credits_needed"] = (
-		max(0, effective_total - committed_total) if program.program_type == "Credits-based" else 0
+		max(0, credits_of(effective_total - committed_total))
+		if program.program_type == "Credits-based"
+		else 0
 	)
 
 	# Ongoing programs have no graduation concept — short-circuit the eligibility
@@ -2256,7 +2263,7 @@ def _program_audit(program_enrollment):
 		graduation_eligible = False
 
 	if program.program_type == "Credits-based":
-		if (pe.totalcredits or 0) < effective_total:
+		if credits_of(pe.totalcredits) < effective_total:
 			graduation_eligible = False
 	elif program.program_type == "Time-based":
 		if (pe.current_std_term or 0) < (program.terms_complete or 0):
@@ -4039,7 +4046,7 @@ def _fail_for_absence(name):
 				"Program Enrollment",
 				pe,
 				"totalcredits",
-				max(0, int(total) - int(credits)),
+				max(0, credits_of(flt(total) - flt(credits))),
 			)
 
 	roster.add_comment(
@@ -4051,7 +4058,7 @@ def _fail_for_absence(name):
 
 
 @frappe.whitelist()
-def undo_fail_for_absence(name, reason=None):
+def undo_fail_for_absence(name: str, reason: str | None = None):
 	"""Reverse a Fail-for-Absence: clear the flag, recompute the real grade from
 	scores, and restore the Program Enrollment Course (and credits, if the course
 	now passes and grades were already finalized). Recorded as the registrar
@@ -4084,7 +4091,9 @@ def undo_fail_for_absence(name, reason=None):
 			if new.fgradepass == "Pass" and prev_status != "Pass":
 				credits = frappe.db.get_value("Program Enrollment Course", pec, "credits") or 0
 				total = frappe.db.get_value("Program Enrollment", pe, "totalcredits") or 0
-				frappe.db.set_value("Program Enrollment", pe, "totalcredits", int(total) + int(credits))
+				frappe.db.set_value(
+					"Program Enrollment", pe, "totalcredits", credits_of(flt(total) + flt(credits))
+				)
 		else:
 			# Not yet graded: revert the PEC to its pre-grade default so Send
 			# Grades can grade it normally later.
@@ -4341,7 +4350,7 @@ def finalize_roster(roster_name):
 		{"parent": pe, "course": record.course_sc, "kind": "Leveling Course"},
 	):
 		credits = 0
-	newcredits = (int(totalcredits) if totalcredits else 0) + (int(credits) if credits is not None else 0)
+	newcredits = credits_of(flt(totalcredits) + flt(credits))
 
 	values = {
 		"pec_finalgradenum": fscore,
@@ -4620,7 +4629,7 @@ def _recalculate_emphasis_credits(pe_name):
 		if max_credits and max_credits > 0 and credits > max_credits:
 			credits = max_credits
 
-		frappe.db.set_value("Program Enrollment Emphasis", emphasis.name, "trackcredits", int(credits))
+		frappe.db.set_value("Program Enrollment Emphasis", emphasis.name, "trackcredits", credits_of(credits))
 
 
 def _check_auto_grant_emphases(pe_name):
@@ -4671,7 +4680,7 @@ def _check_auto_grant_emphases(pe_name):
 					"emphasis_track": track.name,
 					"declared_date": frappe.utils.today(),
 					"status": "Completed",
-					"trackcredits": int(track_credits),
+					"trackcredits": credits_of(track_credits),
 				},
 			)
 			pe.flags.ignore_validate = True
@@ -6250,3 +6259,18 @@ def get_plagiarism_match_detail(result_name, source_row):
 		"similarity": row.similarity,
 		"passages": passages,
 	}
+
+
+def portal_help() -> dict | None:
+	"""The portal's help box, from the first installed app that offers one through the
+	`seminary_portal_help` hook: {"available", "label", "ask", "escalate", "name", "email"}. Seminary
+	has none of its own, so without such an app the box is not shown."""
+	for path in frappe.get_hooks("seminary_portal_help") or []:
+		try:
+			offer = frappe.get_attr(path)()
+		except Exception:
+			frappe.log_error(f"Portal help hook failed: {path}")
+			continue
+		if offer and offer.get("available"):
+			return offer
+	return None

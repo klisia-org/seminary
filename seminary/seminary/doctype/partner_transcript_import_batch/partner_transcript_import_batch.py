@@ -3,6 +3,8 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt, now_datetime
 
+from seminary.seminary.credits import credits as credits_of
+
 
 class PartnerTranscriptImportBatch(Document):
 	def validate(self):
@@ -42,9 +44,7 @@ class PartnerTranscriptImportBatch(Document):
 		for row in self.rows:
 			if not row.student:
 				continue
-			new_by_student[row.student] = new_by_student.get(row.student, 0) + int(
-				flt(row.resolved_credit) or 0
-			)
+			new_by_student[row.student] = new_by_student.get(row.student, 0) + flt(row.resolved_credit)
 
 		for student, new_credits in new_by_student.items():
 			cap = self._transfer_cap(student)
@@ -58,7 +58,8 @@ class PartnerTranscriptImportBatch(Document):
                      AND pec.status = 'Pass' AND pec.is_transfer = 1""",
 				(student, self.target_program),
 			)[0][0]
-			total = int(existing) + new_credits
+			new_credits = credits_of(new_credits)
+			total = credits_of(flt(existing) + new_credits)
 			if total > cap:
 				frappe.throw(
 					_(
@@ -80,8 +81,8 @@ class PartnerTranscriptImportBatch(Document):
 			limit=1,
 		)
 		if pe:
-			return int(for_enrollment(pe[0]).max_transfer_credits or 0)
-		return int(frappe.db.get_value("Program", self.target_program, "max_transfer_credits") or 0)
+			return credits_of(for_enrollment(pe[0]).max_transfer_credits)
+		return credits_of(frappe.db.get_value("Program", self.target_program, "max_transfer_credits"))
 
 	def on_submit(self):
 		self._commit_rows()
@@ -303,7 +304,7 @@ def _resolve_row(row, partner, convert_grade):
 		credit = flt(equivalence.credit_override)
 	else:
 		effective_source_credit = flt(row.source_credit_value) or flt(equivalence.source_credit_value)
-		credit = flt(partner.credit_unit_ratio) * effective_source_credit
+		credit = credits_of(flt(partner.credit_unit_ratio) * effective_source_credit)
 
 	warning = conversion.get("warning")
 	if not credit:
@@ -356,7 +357,9 @@ def _refresh_totalcredits(pe_name):
 			(pe_name, tuple(excluded)),
 		)[0][0]
 		total = (total or 0) - (lvl or 0)
-	frappe.db.set_value("Program Enrollment", pe_name, "totalcredits", int(total), update_modified=False)
+	frappe.db.set_value(
+		"Program Enrollment", pe_name, "totalcredits", credits_of(total), update_modified=False
+	)
 
 
 def _get_or_create_program_enrollment(student, program, academic_term, any_term=False):
@@ -431,7 +434,7 @@ def _upsert_transcript_row(program_enrollment, row, partner, batch):
 		"academic_term": batch.target_academic_term,
 		"pec_finalgradecode": row.resolved_grade_code,
 		"pec_finalgradenum": row.resolved_grade_threshold,
-		"credits": int(flt(row.resolved_credit)),
+		"credits": credits_of(row.resolved_credit),
 		"status": "Pass",
 		"count_in_gpa": counts_in_gpa,
 		"is_transfer": 1,

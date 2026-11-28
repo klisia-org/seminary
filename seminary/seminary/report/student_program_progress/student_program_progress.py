@@ -38,13 +38,15 @@ def get_columns():
 		{
 			"fieldname": "credits_earned",
 			"label": _("Credits Earned"),
-			"fieldtype": "Int",
+			"fieldtype": "Float",
+			"precision": 2,
 			"width": 110,
 		},
 		{
 			"fieldname": "credits_required",
 			"label": _("Credits Required"),
-			"fieldtype": "Int",
+			"fieldtype": "Float",
+			"precision": 2,
 			"width": 120,
 		},
 		{

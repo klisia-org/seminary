@@ -32,7 +32,7 @@
 				</span>
 				<span v-if="studentInfo.scholarships[0].retain_min_credits_per_term"
 					:class="studentInfo.scholarships[0].current_term_credits < studentInfo.scholarships[0].retain_min_credits_per_term ? 'text-ink-red-3 font-medium' : ''">
-					{{ __('Credits this term') }} {{ studentInfo.scholarships[0].current_term_credits }} / {{ studentInfo.scholarships[0].retain_min_credits_per_term }}
+					{{ __('Credits this term') }} {{ formatCredits(studentInfo.scholarships[0].current_term_credits) }} / {{ formatCredits(studentInfo.scholarships[0].retain_min_credits_per_term) }}
 				</span>
 			</div>
 			<p v-if="studentInfo.scholarships[0].retention_status === 'At Risk' && studentInfo.scholarships[0].retention_note"
@@ -54,8 +54,8 @@
 						<p v-if="item.notes" class="mt-1 text-sm text-ink-gray-6">{{ item.notes }}</p>
 						<ul class="mt-1 text-xs text-ink-gray-5 list-disc list-inside">
 							<li v-if="item.min_gpa">{{ __('Min GPA') }}: {{ item.min_gpa }}</li>
-							<li v-if="item.min_credits_total">{{ __('Min total credits') }}: {{ item.min_credits_total }}</li>
-							<li v-if="item.retain_min_credits_per_term">{{ __('Keep: min credits/term') }}: {{ item.retain_min_credits_per_term }}</li>
+							<li v-if="item.min_credits_total">{{ __('Min total credits') }}: {{ formatCredits(item.min_credits_total) }}</li>
+							<li v-if="item.retain_min_credits_per_term">{{ __('Keep: min credits/term') }}: {{ formatCredits(item.retain_min_credits_per_term) }}</li>
 							<li v-if="item.retain_min_gpa">{{ __('Keep: min GPA') }}: {{ item.retain_min_gpa }}</li>
 						</ul>
 						<p v-if="!item.eligible && item.ineligible_reasons?.length"
@@ -199,7 +199,7 @@ import { Badge, Button, Dialog, FormControl, createResource } from 'frappe-ui'
 import { computed, onMounted, reactive, ref, inject } from 'vue'
 
 import MissingData from '@/components/MissingData.vue'
-import { createToast } from '@/utils'
+import { createToast, formatCredits } from '@/utils'
 import { usersStore } from '../stores/user'
 import { statusTheme } from '@/utils/statusTheme'
 

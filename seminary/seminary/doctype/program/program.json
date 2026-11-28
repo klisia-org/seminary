@@ -157,19 +157,21 @@
   {
    "depends_on": "eval:!doc.is_ongoing",
    "fieldname": "credits_complete",
-   "fieldtype": "Int",
+   "fieldtype": "Float",
    "in_list_view": 1,
    "label": "Credits for completion",
-   "mandatory_depends_on": "eval:!doc.is_ongoing && doc.program_type==\"Credits-based\""
+   "mandatory_depends_on": "eval:!doc.is_ongoing && doc.program_type==\"Credits-based\"",
+   "precision": "2"
   },
   {
    "default": "0",
    "depends_on": "eval:!doc.is_ongoing",
    "description": "Maximum credits a student may apply toward this program from transfer / partner-transcript imports. 0 = no limit. Enforced when a Partner Transcript Import Batch is submitted.",
    "fieldname": "max_transfer_credits",
-   "fieldtype": "Int",
+   "fieldtype": "Float",
    "label": "Max Transfer Credits",
-   "non_negative": 1
+   "non_negative": 1,
+   "precision": "2"
   },
   {
    "default": "0",
@@ -688,7 +690,7 @@
   }
  ],
  "make_attachments_public": 1,
- "modified": "2026-11-25 23:30:00.000000",
+ "modified": "2026-11-28 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Program",

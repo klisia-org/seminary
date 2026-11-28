@@ -11,15 +11,15 @@
 		>
 			<source :src="fileURL" :type="type" />
 			<!-- The lesson's caption files (102 §6). Only videos Seminary plays itself
-			     get these; YouTube and Vimeo embeds keep their own captions. -->
+			     get these; YouTube and Vimeo embeds keep their own captions. A stream that
+			     carries a language itself replaces that file's track. -->
 			<track
-				v-for="(track, index) in captions"
+				v-for="track in localCaptions"
 				:key="track.file"
 				kind="captions"
 				:srclang="track.language"
 				:label="track.label"
 				:src="track.file"
-				:default="index === defaultTrack"
 			/>
 		</video>
 		<div
@@ -55,14 +55,14 @@
 				{{ formatTime(currentTime) }} / {{ formatTime(duration) }}
 			</span>
 			<select
-				v-if="captions.length"
+				v-if="trackList.length"
 				v-model="activeTrack"
 				:aria-label="__('Captions')"
 				class="h-7 rounded border-none bg-transparent py-0 pl-1 pr-6 text-xs text-ink-gray-9 focus:ring-1 focus:ring-outline-gray-3"
-				@change="showTrack"
+				@change="chooseTrack"
 			>
 				<option :value="-1">{{ __('Captions off') }}</option>
-				<option v-for="(track, index) in captions" :key="track.file" :value="index">
+				<option v-for="track in trackList" :key="track.index" :value="track.index">
 					{{ track.label }}
 				</option>
 			</select>
@@ -72,13 +72,29 @@
 				</template>
 			</Button>
 		</div>
+		<!-- Offline study where the school and course allow it (a lecture streamed by the site). -->
+		<div v-if="downloadKinds.length" class="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-gray-6">
+			<Button v-for="kind in downloadKinds" :key="kind" size="sm" :disabled="preparing(kind)"
+				:aria-busy="preparing(kind) ? 'true' : 'false'" @click="download(kind)">
+				<template #prefix>
+					<Download class="h-4 w-4" aria-hidden="true" />
+				</template>
+				{{ downloadLabel(kind) }}
+			</Button>
+			<span role="status">
+				{{ downloadKinds.some(preparing)
+					? __('The file is being made; this takes a few minutes. You can leave this page.')
+					: __('For your own study only.') }}
+			</span>
+		</div>
 	</div>
 </template>
 <script setup>
-import { ref, onMounted, computed } from 'vue'
-import { Play, Pause, Maximize, Volume2, VolumeX } from 'lucide-vue-next'
+import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
+import { Download, Play, Pause, Maximize, Volume2, VolumeX } from 'lucide-vue-next'
 import { Button } from 'frappe-ui'
 import { userLocale } from '@seminary/portal-shell'
+import { attachStream, detachStream, requestDownload, sameLanguage, videoPlan } from '@/utils/videoStream'
 
 const videoRef = ref(null)
 const videoContainer = ref(null)
@@ -101,18 +117,44 @@ const props = defineProps({
 		type: Array,
 		default: () => [],
 	},
+	// The lesson the video plays in: its gate, and its course's download choice.
+	lesson: {
+		type: String,
+		default: null,
+	},
 })
+
+// How the site plays this video: a stream for this viewer, or the file (video_stream.py).
+const plan = ref({ status: 'local' })
+const streamed = computed(() => (plan.value.status === 'ready' ? plan.value.languages || [] : []))
+const localCaptions = computed(() =>
+	props.captions.filter((c) => !streamed.value.some((l) => sameLanguage(l, c.language)))
+)
+
+// Every caption track the video has, its own files and the stream's alike, read from the
+// element itself so the menu and the tracks never disagree.
+const trackList = ref([])
+const activeTrack = ref(-1)
+let chosen = false
+
+const readTracks = () => {
+	const tracks = Array.from(videoRef.value?.textTracks || [])
+	trackList.value = tracks
+		.map((t, index) => ({ index, label: t.label || t.language, language: t.language, kind: t.kind }))
+		.filter((t) => t.kind === 'captions' || t.kind === 'subtitles')
+	if (!chosen) activeTrack.value = defaultTrack()
+	showTrack()
+}
 
 // The track in the viewer's language: the exact tag first, then the same base
 // language ("pt" for "pt-BR"). None matching leaves captions off.
-const defaultTrack = computed(() => {
+const defaultTrack = () => {
 	const locale = userLocale().toLowerCase()
-	const base = locale.split('-')[0]
-	const tags = props.captions.map((t) => String(t.language || '').toLowerCase().replace('_', '-'))
+	const tags = trackList.value.map((t) => String(t.language || '').toLowerCase().replace('_', '-'))
 	const exact = tags.indexOf(locale)
-	return exact !== -1 ? exact : tags.findIndex((tag) => tag.split('-')[0] === base)
-})
-const activeTrack = ref(defaultTrack.value)
+	const index = exact !== -1 ? exact : tags.findIndex((tag) => sameLanguage(tag, locale))
+	return index === -1 ? -1 : trackList.value[index].index
+}
 
 const showTrack = () => {
 	const tracks = videoRef.value?.textTracks || []
@@ -121,7 +163,69 @@ const showTrack = () => {
 	}
 }
 
+const chooseTrack = () => {
+	chosen = true
+	showTrack()
+}
+
+// Downloads for offline study (101a §10): offered only where the school and course allow.
+const downloads = computed(() => (plan.value.status === 'ready' ? plan.value.downloads || {} : {}))
+const downloadState = ref({})
+const downloadKinds = computed(() => ['video', 'audio'].filter((k) => k in downloads.value))
+const preparing = (kind) =>
+	(downloadState.value[kind] || (downloads.value[kind] === 'Preparing' ? 'preparing' : '')) === 'preparing'
+const downloadLabel = (kind) => {
+	if (preparing(kind)) return __('Preparing…')
+	return kind === 'video' ? __('Download video') : __('Download audio')
+}
+let poll = null
+
+const download = async (kind) => {
+	downloadState.value = { ...downloadState.value, [kind]: 'asking' }
+	let answer
+	try {
+		answer = await requestDownload(props.file, kind, props.lesson)
+	} catch {
+		answer = { status: 'unavailable' }
+	}
+	downloadState.value = { ...downloadState.value, [kind]: answer.status }
+	if (answer.status === 'ready' && answer.url) {
+		window.location.assign(answer.url)
+	} else if (answer.status === 'preparing' && !poll) {
+		// The first download of a lecture is made on request; ask again until it is ready.
+		poll = setInterval(async () => {
+			const again = await requestDownload(props.file, kind, props.lesson).catch(() => null)
+			if (again?.status === 'ready') {
+				clearInterval(poll)
+				poll = null
+				downloadState.value = { ...downloadState.value, [kind]: 'ready' }
+			}
+		}, 15000)
+	}
+}
+
+// Not awaited: the file plays meanwhile, and the stream takes over where it reached.
+const startStream = async () => {
+	if (isYoutube.value || !props.file) return
+	const answer = await videoPlan(props.file, { lesson: props.lesson })
+	if (answer.status !== 'ready') return
+	plan.value = answer
+	if (!(await attachStream(videoRef.value, answer))) plan.value = { status: 'local' }
+}
+
+onBeforeUnmount(() => {
+	if (poll) clearInterval(poll)
+	detachStream(videoRef.value)
+})
+
 onMounted(() => {
+	const tracks = videoRef.value?.textTracks
+	if (tracks) {
+		tracks.addEventListener('addtrack', readTracks)
+		tracks.addEventListener('removetrack', readTracks)
+	}
+	readTracks()
+	startStream()
 	setTimeout(() => {
 		const trackTime = () => {
 			videoRef.value.ontimeupdate = () => {
