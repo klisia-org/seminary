@@ -1,0 +1,1 @@
+import{jt as e}from"./frappe-ui-CQzeXK7i.js";var t=e;export{t};

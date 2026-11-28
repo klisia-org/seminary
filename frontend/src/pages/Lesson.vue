@@ -156,7 +156,7 @@
 				</div>
 				<div v-else
 					class="ProseMirror prose prose-table:table-fixed prose-td:p-2 prose-th:p-2 prose-td:border prose-th:border prose-td:border-outline-gray-2 prose-th:border-outline-gray-2 prose-td:relative prose-th:relative prose-th:bg-surface-gray-2 prose-sm max-w-none !whitespace-normal mt-5">
-					<LessonContent v-if="lesson.data?.body" :content="lesson.data.body" :youtube="lesson.data.youtube" :captions="lesson.data.captions"
+					<LessonContent v-if="lesson.data?.body" :content="lesson.data.body" :youtube="lesson.data.youtube" :captions="lesson.data.captions" :lesson="lesson.data.name"
 						:quizId="lesson.data.quiz_id" :exam="lesson.data.exam" :assignmentID="lesson.data.assignment_id"
 						:discussionID="lesson.data.discussion_id" :courseName="props.courseName" :socket="socket" />
 				</div>

@@ -1201,3 +1201,8 @@ fixtures = [
 # `seminary_portal_help`: a dotted path to a function returning {"available": bool, "label",
 # "ask", "escalate", "name", "email"}, where "ask" and "escalate" are whitelisted methods taking
 # (question, route) and (log, note). Seminary registers none.
+
+# Lecture video streaming and downloads (seminary/seminary/video_stream.py): an app that streams
+# uploaded videos registers `seminary_video_streams` and `seminary_video_downloads`, dotted paths
+# called after Seminary's own file and lesson checks. Seminary registers neither, and plays the
+# file from storage.

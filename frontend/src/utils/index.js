@@ -325,7 +325,8 @@ export const getEditorTools = (course = null, courseName = null, lesson = null, 
 		discussionActivity: { class: DiscussionActivity, config: { course: course,
                 courseName: courseName} },
 		oralActivity: { class: OralActivity, config: { course: course, courseName: courseName } },
-		upload: { class: Upload, config: { captions } },
+		// The lesson gates a streamed lecture and its downloads (video_stream.py).
+		upload: { class: Upload, config: { captions, lesson } },
 		markdown: {
 			class: Markdown,
 			inlineToolbar: true,
