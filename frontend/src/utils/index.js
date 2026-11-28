@@ -83,6 +83,13 @@ export function formatTime(timeString) {
 	return formattedTime
 }
 
+// Credits are fractional (decisions/123): 3 shows as 3, 1.5 as 1.5, in the
+// reader's locale.
+export function formatCredits(value) {
+	const rounded = Math.round((Number(value) || 0) * 100) / 100
+	return rounded.toLocaleString(userLocale(), { maximumFractionDigits: 2 })
+}
+
 export function formatNumber(number) {
 	return number.toLocaleString(userLocale(), {
 		maximumFractionDigits: 0,

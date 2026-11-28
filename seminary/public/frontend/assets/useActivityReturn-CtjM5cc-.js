@@ -1,0 +1,1 @@
+import{Et as e,Nr as t,vr as n}from"./frappe-ui-B99ugwOq.js";function r(r){let i=n(),a=t(()=>e.returnContext),o=t(()=>!!a.value);function s(){let t=a.value;if(!t)return;let n=r==null?void 0:r();n&&e.setPendingInsert({type:t.insertType,id:n}),e.clearReturnContext(),i.push(t.route)}return{showBackToLesson:o,backToLesson:s}}export{r as t};

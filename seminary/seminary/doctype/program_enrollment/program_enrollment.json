@@ -228,8 +228,9 @@
   {
    "default": "0",
    "fieldname": "totalcredits",
-   "fieldtype": "Int",
+   "fieldtype": "Float",
    "label": "Total Credits Taken (Passed)",
+   "precision": "2",
    "read_only": 1
   },
   {
@@ -476,7 +477,7 @@
    "link_fieldname": "program_ce"
   }
  ],
- "modified": "2026-11-25 22:00:00.000000",
+ "modified": "2026-11-28 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Program Enrollment",

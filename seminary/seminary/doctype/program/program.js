@@ -180,12 +180,17 @@ frappe.ui.form.on("Program", "program_type", function (frm) {
 	}
 });
 
+// Credits are fractional (decisions/123): 3 shows as 3, 1.5 as 1.5.
+function format_credits(value) {
+	return String(flt(value, 2));
+}
+
 function check_track_credits(frm) {
 	// Build a map of course -> credits from Program Course child table (pgmcourse_credits)
 	let course_credits = {};
 	(frm.doc.courses || []).forEach(function (pc) {
 		if (pc.course) {
-			course_credits[pc.course] = cint(pc.pgmcourse_credits);
+			course_credits[pc.course] = flt(pc.pgmcourse_credits, 2);
 		}
 	});
 
@@ -208,23 +213,23 @@ function check_track_credits(frm) {
 	let rows = "";
 	let all_ok = true;
 	(frm.doc.pgm_pgmtracks || []).forEach(function (track) {
-		let required = track.addcredits || 0;
-		let ceiling = track.max_credits || 0;
-		let available = track_totals[track.name] || 0;
+		let required = flt(track.addcredits, 2);
+		let ceiling = flt(track.max_credits, 2);
+		let available = flt(track_totals[track.name], 2);
 		let status, color;
 
 		if (available >= required) {
 			status = "OK";
 			color = "green";
 		} else {
-			status = "Short by " + (required - available);
+			status = "Short by " + format_credits(required - available);
 			color = "red";
 			all_ok = false;
 		}
 
 		let ceiling_note = "";
 		if (ceiling > 0 && available > ceiling) {
-			ceiling_note = " (capped at " + ceiling + ")";
+			ceiling_note = " (capped at " + format_credits(ceiling) + ")";
 		}
 
 		rows +=
@@ -233,10 +238,10 @@ function check_track_credits(frm) {
 			track.track_name +
 			"</td>" +
 			'<td style="text-align:right">' +
-			required +
+			format_credits(required) +
 			"</td>" +
 			'<td style="text-align:right">' +
-			available +
+			format_credits(available) +
 			ceiling_note +
 			"</td>" +
 			'<td style="text-align:right;color:' +
@@ -298,7 +303,7 @@ function check_term_courses(frm) {
 		if (!terms[key]) {
 			terms[key] = { courses: [], count: 0, credits: 0 };
 		}
-		let credits = cint(pc.pgmcourse_credits);
+		let credits = flt(pc.pgmcourse_credits, 2);
 		terms[key].courses.push({
 			course: pc.course,
 			course_name: pc.course_name || pc.course,
@@ -337,7 +342,7 @@ function check_term_courses(frm) {
 				frappe.utils.escape_html(c.course_name) +
 				"</td>" +
 				'<td style="text-align:right">' +
-				c.credits +
+				format_credits(c.credits) +
 				"</td>" +
 				"</tr>";
 		});
@@ -347,7 +352,7 @@ function check_term_courses(frm) {
 			__("{0} course(s)", [t.count]) +
 			"</td>" +
 			'<td style="text-align:right">' +
-			t.credits +
+			format_credits(t.credits) +
 			"</td></tr>";
 		total_courses += t.count;
 		total_credits += t.credits;
@@ -374,7 +379,7 @@ function check_term_courses(frm) {
 		__("Total: {0} course(s)", [total_courses]) +
 		"</td>" +
 		'<td style="text-align:right">' +
-		total_credits +
+		format_credits(total_credits) +
 		"</td>" +
 		"</tr></tfoot>" +
 		"</table>";

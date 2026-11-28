@@ -59,7 +59,7 @@
 			<tr>
 				<td>{{ row.code or "–" }}</td>
 				<td>{{ row.title }}</td>
-				<td class="num">{{ frappe.utils.fmt_money(row.credits, precision=1) if row.credits else "–" }}</td>
+				<td class="num">{{ format_credits(row.credits) if row.credits else "–" }}</td>
 				<td class="num">{{ frappe.utils.fmt_money(row.earned, precision=1) if row.earned else "0" }}</td>
 				<td>{{ row.grade or "–" }}{% if row.numeric is not none %} <span class="muted">({{ frappe.utils.flt(row.numeric, 1) }})</span>{% endif %}</td>
 				<td>{{ row.marks or "–" }}</td>
@@ -70,7 +70,7 @@
 	{% endfor %}
 
 	<div class="summary">
-		{{ _("Credits earned: {0}").format(frappe.utils.fmt_money(pe.credits, precision=1)) }}{% if pe.gpa is not none %} · {{ _("GPA: {0} of {1}").format(frappe.utils.flt(pe.gpa, 2), frappe.utils.flt(pe.gpa_basis, 1)) }}{% endif %}
+		{{ _("Credits earned: {0}").format(format_credits(pe.credits)) }}{% if pe.gpa is not none %} · {{ _("GPA: {0} of {1}").format(frappe.utils.flt(pe.gpa, 2), frappe.utils.flt(pe.gpa_basis, 1)) }}{% endif %}
 	</div>
 	{% endfor %}
 

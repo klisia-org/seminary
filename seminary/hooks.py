@@ -243,6 +243,7 @@ jinja = {
 		"seminary.seminary.utils.get_lesson_url",
 		"seminary.page_renderers.get_profile_url",
 		"seminary.seminary.utils.is_instructor",
+		"seminary.seminary.credits.format_credits",
 	],
 	"filters": [],
 }

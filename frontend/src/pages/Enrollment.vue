@@ -42,7 +42,7 @@
                       :theme="badgeTheme(cat.type)" :label="badgeLabel(cat)" />
                   </div>
                 </th>
-                <td class="px-3 py-2">{{ cei.credits || '-' }}</td>
+                <td class="px-3 py-2">{{ cei.credits ? formatCredits(cei.credits) : '-' }}</td>
                 <td class="px-3 py-2">
                   <div class="flex flex-col gap-0.5">
                     <Badge :theme="statusTheme(cei.status)"
@@ -79,7 +79,7 @@
             <tfoot v-if="totalCredits > 0" class="bg-surface-gray-1">
               <tr>
                 <th scope="row" class="px-3 py-2 text-left font-medium text-ink-gray-7">{{ __('Total') }}</th>
-                <td class="px-3 py-2 font-medium text-ink-gray-7">{{ totalCredits }}</td>
+                <td class="px-3 py-2 font-medium text-ink-gray-7">{{ formatCredits(totalCredits) }}</td>
                 <td colspan="2"></td>
               </tr>
             </tfoot>
@@ -113,7 +113,7 @@
                   </template>
                 </Tooltip>
               </h3>
-              <span class="text-sm text-ink-gray-5">{{ course.credits }} {{ __('credits') }}</span>
+              <span class="text-sm text-ink-gray-5">{{ formatCredits(course.credits) }} {{ __('credits') }}</span>
               <p v-if="course.offered_jointly_by" class="text-xs text-ink-gray-5">
                 {{ __('Offered jointly by {0}').format(course.offered_jointly_by) }}
               </p>
@@ -221,6 +221,7 @@
 </template>
 
 <script setup>
+import { formatCredits } from '@/utils'
 import PageHeader from '@/components/PageHeader.vue'
 import { Badge, Button, Dialog, LoadingIndicator, Tooltip, call, createResource, toast } from 'frappe-ui'
 import { HelpCircle } from 'lucide-vue-next'

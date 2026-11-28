@@ -25,10 +25,10 @@
         <!-- Credit summary -->
         <div v-if="group[0] && group[0].credits_complete" class="flex flex-wrap gap-4 mt-1 mb-3 text-sm text-ink-gray-6">
           <span class="font-medium">
-            {{ group[0].totalcredits || 0 }} / {{ group[0].credits_complete }} {{ __('credits') }}
+            {{ formatCredits(group[0].totalcredits) }} / {{ formatCredits(group[0].credits_complete) }} {{ __('credits') }}
           </span>
           <span v-for="emph in (group[0].emphases || [])" :key="emph.track_name" class="text-ink-gray-5">
-            | {{ emph.track_name }}: {{ emph.trackcredits }} / {{ emph.credits_required }}
+            | {{ emph.track_name }}: {{ formatCredits(emph.trackcredits) }} / {{ formatCredits(emph.credits_required) }}
           </span>
         </div>
 
@@ -48,7 +48,7 @@
                   <div class="text-ink-gray-9">{{ row.course_name }}</div>
                   <div class="text-xs text-ink-gray-5">{{ row.academic_term }}</div>
                 </td>
-                <td class="py-2 px-3">{{ row.credits || '—' }}</td>
+                <td class="py-2 px-3">{{ row.credits ? formatCredits(row.credits) : '—' }}</td>
                 <td class="py-2 px-3">
                   <span class="text-ink-gray-9">{{ row.pec_finalgradecode || '—' }}</span>
                   <!-- A competency course's numeric value is a level, not a
@@ -106,6 +106,7 @@
 </template>
 
 <script setup>
+import { formatCredits } from '@/utils'
 import PageHeader from '@/components/PageHeader.vue'
 import { Badge, Button, createResource } from 'frappe-ui';
 import { reactive, ref, computed, inject } from 'vue';
