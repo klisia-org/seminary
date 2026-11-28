@@ -1196,3 +1196,8 @@ fixtures = [
 # `prefill(token)` returns the new application's contact and program values for a signed link it
 # sent, or None; and `program_inquiry_route = ["its.module.route"]`, where `route(program)` returns
 # where a program page's *Request information* leads.
+
+# The portal's Help button (AppSidebar) is shown only when an installed app registers
+# `seminary_portal_help`: a dotted path to a function returning {"available": bool, "label",
+# "ask", "escalate", "name", "email"}, where "ask" and "escalate" are whitelisted methods taking
+# (question, route) and (log, note). Seminary registers none.

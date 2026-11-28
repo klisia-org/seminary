@@ -1073,6 +1073,9 @@ def get_user_info():
 
 	user.video_submissions = is_offered()
 	user.caption_generation = bool(generators())
+	# A help box another app can offer in the portal: the first `seminary_portal_help` hook that is
+	# available names the methods the dialog calls.
+	user.portal_help = portal_help()
 	user.student = frappe.db.get_value("Student", {"user": user.name, "enabled": 1}, "name")
 	user.instructor = frappe.db.get_value("Instructor", {"user": user.name}, "name")
 	# p007 §2.8: how far this instructor reaches, for the Courses page control.
@@ -6256,3 +6259,18 @@ def get_plagiarism_match_detail(result_name, source_row):
 		"similarity": row.similarity,
 		"passages": passages,
 	}
+
+
+def portal_help() -> dict | None:
+	"""The portal's help box, from the first installed app that offers one through the
+	`seminary_portal_help` hook: {"available", "label", "ask", "escalate", "name", "email"}. Seminary
+	has none of its own, so without such an app the box is not shown."""
+	for path in frappe.get_hooks("seminary_portal_help") or []:
+		try:
+			offer = frappe.get_attr(path)()
+		except Exception:
+			frappe.log_error(f"Portal help hook failed: {path}")
+			continue
+		if offer and offer.get("available"):
+			return offer
+	return None
