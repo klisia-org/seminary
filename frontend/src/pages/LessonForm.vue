@@ -163,16 +163,21 @@
 						{{ __('Caption files for the videos uploaded or recorded in this lesson, one per language, in WebVTT (.vtt) format. YouTube and Vimeo videos keep their own captions.') }}
 					</p>
 					<CaptionsEditor class="mt-4" :captions="lesson.captions" :videos="lessonVideos"
-						@add="addCaption" @remove="removeCaption" @review="reviewCaption" />
+						@add="addCaption" @remove="removeCaption" @review="reviewCaption"
+						@edited="editCaption" />
 					<div class="mt-5 border-t border-outline-gray-1 pt-4">
 						<div class="text-base font-medium text-ink-gray-9">{{ __('Transcript') }}</div>
 						<p class="text-sm text-ink-gray-5">
 							{{ __('Optional. A text version of the lesson\'s video or audio, linked below the lesson.') }}
 						</p>
+						<p v-if="transcriptOutOfDate" role="status"
+							class="mt-2 rounded-md bg-surface-amber-1 px-3 py-2 text-sm text-ink-amber-3">
+							{{ __('The captions changed after this transcript was made. Make it again to include the changes.') }}
+						</p>
 						<div v-if="lesson.transcript" class="mt-2 flex items-center gap-3 text-sm">
 							<a :href="lesson.transcript" target="_blank" rel="noopener"
 								class="min-w-0 flex-1 truncate text-ink-gray-6 underline">{{ fileName(lesson.transcript) }}</a>
-							<Button variant="ghost" :aria-label="__('Remove transcript')" @click="lesson.transcript = ''">
+							<Button variant="ghost" :aria-label="__('Remove transcript')" @click="setTranscript('')">
 								<template #icon>
 									<X class="h-4 w-4" />
 								</template>
@@ -180,13 +185,21 @@
 						</div>
 						<SmartFileUploader v-else class="mt-2"
 							:fileTypes="['.txt', '.pdf', '.doc', '.docx', '.odt', '.html', '.vtt']"
-							@success="(file) => (lesson.transcript = file.file_url)">
+							@success="(file) => setTranscript(file.file_url)">
 							<template #default="{ uploading, progress, openFileSelector }">
 								<Button :loading="uploading" @click="openFileSelector">
 									{{ uploading ? __('Uploading {0}%').format(progress) : __('Upload transcript') }}
 								</Button>
 							</template>
 						</SmartFileUploader>
+						<!-- A tagged PDF of one caption file (decisions/102c). -->
+						<div v-if="lessonName && transcriptSources.length" class="mt-3 flex flex-wrap items-end gap-2">
+							<FormControl v-if="transcriptSources.length > 1" v-model="transcriptFrom" type="select"
+								:label="__('From captions')" :options="transcriptSources" />
+							<Button :loading="makingTranscript" @click="makeTranscript">
+								{{ lesson.transcript ? __('Make again from captions') : __('Make from captions') }}
+							</Button>
+						</div>
 					</div>
 				</section>
 			</div>
@@ -257,7 +270,7 @@ import { examStore } from '@/stores/exam'
 // Blocks a lesson placed from the library may hold: the section's own activities.
 const ACTIVITY_TYPES = ['quiz', 'exam', 'assignment', 'discussion', 'discussionActivity', 'discussionactivity', 'oralActivity']
 // Fields of a placed lesson that the library owns, never sent back on save.
-const LIBRARY_FIELDS = ['body', 'youtube', 'instructor_content', 'instructor_notes', 'preview', 'transcript', 'section_content', 'library_content', 'library']
+const LIBRARY_FIELDS = ['body', 'youtube', 'instructor_content', 'instructor_notes', 'preview', 'transcript', 'transcript_source', 'section_content', 'library_content', 'library']
 
 // Editor block type -> the data key that carries the linked activity's name.
 const ACTIVITY_DATA_KEY = {
@@ -566,6 +579,7 @@ const lesson = reactive({
 	// Course Lesson Caption rows and the transcript file (102 §6).
 	captions: [],
 	transcript: '',
+	transcript_source: '',
 	// decisions/110
 	lti_tool: '',
 	lti_url: '',
@@ -575,6 +589,52 @@ const lesson = reactive({
 // After `lesson`: a watch reads its source as soon as it is made
 watch(() => lesson.captions.length, scheduleContentCheck)
 watch(() => lesson.captions.map((c) => c.status).join('|'), scheduleContentCheck)
+
+// Edited caption words come back as a new file (decisions/102c).
+const editCaption = (index, url) => {
+	lesson.captions[index].caption_file = url
+}
+
+// The transcript, and the caption file it was made from when it was made here (decisions/102c).
+const setTranscript = (url, source = '') => {
+	lesson.transcript = url
+	lesson.transcript_source = source
+}
+
+const transcriptSources = computed(() =>
+	lesson.captions
+		.filter((c) => c.caption_file)
+		.map((c) => ({ label: c.label || c.language, value: c.caption_file, reviewed: c.status !== 'Draft' })),
+)
+const transcriptFrom = ref('')
+watch(transcriptSources, (list) => {
+	if (!list.some((s) => s.value === transcriptFrom.value)) {
+		transcriptFrom.value = (list.find((s) => s.reviewed) || list[0])?.value || ''
+	}
+}, { immediate: true })
+
+const transcriptOutOfDate = computed(
+	() =>
+		Boolean(lesson.transcript && lesson.transcript_source) &&
+		!lesson.captions.some((c) => c.caption_file === lesson.transcript_source),
+)
+
+const makingTranscript = ref(false)
+const makeTranscript = async () => {
+	if (lesson.transcript && !window.confirm(__('Replace the lesson\'s transcript with one made from these captions?'))) return
+	makingTranscript.value = true
+	try {
+		const made = await call('seminary.seminary.caption_files.make_transcript', {
+			lesson: lessonName.value,
+			file: transcriptFrom.value,
+		})
+		setTranscript(made.file_url, made.source)
+	} catch (e) {
+		toast.error(e.messages?.[0] || __('The transcript could not be made.'))
+	} finally {
+		makingTranscript.value = false
+	}
+}
 
 const ltiTools = createResource({
 	url: 'seminary.lti.launch.tools_for_lessons',
@@ -625,6 +685,7 @@ const lessonDetails = createResource({
 
 			lesson.captions = Array.isArray(data.lesson.captions) ? data.lesson.captions : []
 			lesson.transcript = data.lesson.transcript || ''
+			lesson.transcript_source = data.lesson.transcript_source || ''
 			lesson.include_in_preview = Boolean(data.lesson.include_in_preview)
 			lesson.allow_discuss = Boolean(data.lesson.allow_discuss)
 

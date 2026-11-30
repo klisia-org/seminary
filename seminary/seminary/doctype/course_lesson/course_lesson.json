@@ -32,6 +32,7 @@
   "captions_section",
   "captions",
   "transcript",
+  "transcript_source",
   "assignments_section",
   "quiz_id",
   "assignment_id",
@@ -295,6 +296,14 @@
    "label": "Transcript"
   },
   {
+   "description": "The caption file the transcript was made from (decisions/102c). Empty for an uploaded transcript.",
+   "fieldname": "transcript_source",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Transcript Made From",
+   "read_only": 1
+  },
+  {
    "fieldname": "lti_section",
    "fieldtype": "Section Break",
    "label": "External tool",
@@ -353,7 +362,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-27 12:00:00.000000",
+ "modified": "2026-11-30 10:20:55.661633",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Course Lesson",

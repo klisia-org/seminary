@@ -20,6 +20,10 @@
 				<Badge v-if="row.status === 'Draft'" theme="orange" size="sm">{{ __('Machine-generated') }}</Badge>
 				<a :href="row.caption_file" target="_blank" rel="noopener"
 					class="min-w-0 flex-1 truncate text-ink-gray-6 underline">{{ fileName(row.caption_file) }}</a>
+				<Button size="sm" variant="ghost" :aria-label="__('Edit captions: {0}').format(row.label || row.language)"
+					@click="openEditor(index)">
+					{{ __('Edit') }}
+				</Button>
 				<Button v-if="row.status === 'Draft'" size="sm" variant="subtle" @click="emit('review', index)">
 					{{ __('Mark reviewed') }}
 				</Button>
@@ -68,12 +72,36 @@
 				</li>
 			</ul>
 		</div>
+		<!-- The words of one caption file; its times stay (decisions/102c). -->
+		<Dialog v-model="editing.open" :options="{ title: __('Edit captions'), size: '3xl' }">
+			<template #body-content>
+				<p class="text-sm text-ink-gray-5">
+					{{ __('Change the words. Each caption keeps its time; to change the times, upload a new file.') }}
+				</p>
+				<p v-if="editing.loading" class="mt-3 text-sm text-ink-gray-5" role="status">{{ __('Loading…') }}</p>
+				<ol v-else class="mt-3 max-h-[60vh] space-y-2 overflow-y-auto pr-1">
+					<li v-for="(cue, i) in editing.cues" :key="i" class="flex items-start gap-3">
+						<span class="w-16 shrink-0 pt-1.5 text-xs tabular-nums text-ink-gray-5">{{ cue.time }}</span>
+						<textarea v-model="cue.text" rows="2" :aria-label="__('Caption at {0}').format(cue.time)"
+							class="w-full rounded border-outline-gray-2 bg-surface-white text-sm text-ink-gray-9 focus:border-outline-gray-4 focus:ring-0" />
+					</li>
+				</ol>
+			</template>
+			<template #actions>
+				<div class="flex justify-end gap-2">
+					<Button @click="editing.open = false">{{ __('Cancel') }}</Button>
+					<Button variant="solid" :loading="editing.saving" :disabled="editing.loading" @click="saveEdits">
+						{{ __('Save captions') }}
+					</Button>
+				</div>
+			</template>
+		</Dialog>
 	</div>
 </template>
 
 <script setup>
 import { computed, inject, onBeforeUnmount, reactive, ref, watch } from 'vue'
-import { Badge, Button, FormControl, call, toast } from 'frappe-ui'
+import { Badge, Button, Dialog, FormControl, call, toast } from 'frappe-ui'
 import { X } from 'lucide-vue-next'
 import Link from '@/components/Controls/Link.vue'
 import SmartFileUploader from '@/components/SmartFileUploader.vue'
@@ -85,9 +113,40 @@ const props = defineProps({
 	videos: { type: Array, default: () => [] },
 })
 
-const emit = defineEmits(['add', 'remove', 'review'])
+const emit = defineEmits(['add', 'remove', 'review', 'edited'])
 
 const newCaption = reactive({ language: '', label: '' })
+
+// Editing one file's words (decisions/102c). Saving makes a new file; the parent puts it in the row.
+const editing = reactive({ open: false, index: -1, file: '', cues: [], loading: false, saving: false })
+
+const openEditor = async (index) => {
+	Object.assign(editing, { open: true, index, file: props.captions[index].caption_file, cues: [], loading: true })
+	try {
+		editing.cues = await call('seminary.seminary.caption_files.caption_cues', { file: editing.file })
+	} catch (e) {
+		editing.open = false
+		toast.error(e.messages?.[0] || __('The captions could not be opened.'))
+	} finally {
+		editing.loading = false
+	}
+}
+
+const saveEdits = async () => {
+	editing.saving = true
+	try {
+		const url = await call('seminary.seminary.caption_files.save_caption_cues', {
+			file: editing.file,
+			texts: editing.cues.map((c) => c.text),
+		})
+		emit('edited', editing.index, url)
+		editing.open = false
+	} catch (e) {
+		toast.error(e.messages?.[0] || __('The captions could not be saved.'))
+	} finally {
+		editing.saving = false
+	}
+}
 
 // A file in object storage is `…/download_file?key=media/…/name.mp4`: its name is in the key.
 const fileName = (url) => {
