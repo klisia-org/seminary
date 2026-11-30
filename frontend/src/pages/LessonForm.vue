@@ -460,9 +460,6 @@ const onContentChange = () => {
 	scheduleContentCheck()
 }
 
-watch(() => lesson.captions.length, scheduleContentCheck)
-watch(() => lesson.captions.map((c) => c.status).join('|'), scheduleContentCheck)
-
 // The lesson's own uploaded or recorded videos, which captions can be drafted
 // for (privatedocs p029 §7); found by the content check's read of the blocks.
 const lessonVideos = ref([])
@@ -574,6 +571,10 @@ const lesson = reactive({
 	lti_url: '',
 	lti_custom: '',
 })
+
+// After `lesson`: a watch reads its source as soon as it is made
+watch(() => lesson.captions.length, scheduleContentCheck)
+watch(() => lesson.captions.map((c) => c.status).join('|'), scheduleContentCheck)
 
 const ltiTools = createResource({
 	url: 'seminary.lti.launch.tools_for_lessons',

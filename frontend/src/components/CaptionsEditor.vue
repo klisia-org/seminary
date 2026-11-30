@@ -89,7 +89,12 @@ const emit = defineEmits(['add', 'remove', 'review'])
 
 const newCaption = reactive({ language: '', label: '' })
 
-const fileName = (url) => decodeURIComponent(String(url || '').split('?')[0].split('/').pop())
+// A file in object storage is `…/download_file?key=media/…/name.mp4`: its name is in the key.
+const fileName = (url) => {
+	const [path, query = ''] = String(url || '').split('?')
+	const key = new URLSearchParams(query).get('key')
+	return decodeURIComponent((key || path).split('/').pop())
+}
 
 const validateVtt = async (file) => {
 	if (!file.name.toLowerCase().endsWith('.vtt')) {

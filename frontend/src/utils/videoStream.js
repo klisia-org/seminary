@@ -3,7 +3,7 @@
  *
  * A video first plays as the single file it is in storage. If the site streams lectures, the
  * server answers with an HLS stream signed for this viewer, and the same <video> switches to it:
- * natively where the browser plays HLS (Safari), through hls.js elsewhere. The stream may carry
+ * through hls.js, or natively where hls.js cannot run (iOS Safari). The stream may carry
  * some caption languages itself; the caller drops its own <track> for those, so none is listed
  * twice. A site that streams nothing answers once, and no video asks again on this page load.
  */
@@ -43,13 +43,24 @@ export async function attachStream(el, plan) {
 		if (wasPlaying) el.play().catch(() => {})
 	}
 	if (plan.poster && !el.getAttribute('poster')) el.setAttribute('poster', plan.poster)
-	if (el.canPlayType(HLS_TYPE)) {
+	// hls.js wherever it works; the browser's own HLS only where it doesn't (iOS Safari). Desktop
+	// Chrome and Edge now answer "maybe" for HLS and then fail to play it, with no way back.
+	const { default: Hls } = await import('hls.js')
+	if (!Hls.isSupported()) {
+		if (!el.canPlayType(HLS_TYPE)) return false
 		el.addEventListener('loadedmetadata', resume, { once: true })
+		el.addEventListener(
+			'error',
+			() => {
+				// The stream didn't play: back to the file, which still does.
+				el.removeAttribute('src')
+				el.load()
+			},
+			{ once: true },
+		)
 		el.src = plan.src
 		return true
 	}
-	const { default: Hls } = await import('hls.js')
-	if (!Hls.isSupported()) return false
 	detachStream(el)
 	const hls = new Hls({ renderTextTracksNatively: true })
 	el._seminaryHls = hls
