@@ -526,6 +526,12 @@ const routes = [
     component: () => import('@/pages/Requirements.vue'),
   },
   {
+    // privatedocs p030 §5: the server scopes every list to the caller's Student.
+    path: "/my-records",
+    name: "MyRecords",
+    component: () => import('@/pages/MyRecords.vue'),
+  },
+  {
     path: "/preferences",
     name: "CommunicationPreferences",
     component: () => import('@/pages/CommunicationPreferences.vue'),

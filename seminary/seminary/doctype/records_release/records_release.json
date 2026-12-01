@@ -1,0 +1,250 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "student",
+  "student_name",
+  "column_break_main",
+  "basis",
+  "basis_label",
+  "signed_on",
+  "valid_from",
+  "valid_until",
+  "recipient_section",
+  "recipient_name",
+  "recipient_organisation",
+  "column_break_recipient",
+  "recipient_email",
+  "records_section",
+  "transcript",
+  "grades",
+  "enrollment",
+  "disciplinary",
+  "column_break_records",
+  "financial",
+  "recommendation",
+  "attendance",
+  "column_break_summary",
+  "record_types",
+  "purpose_section",
+  "purpose",
+  "attachment"
+ ],
+ "fields": [
+  {
+   "fieldname": "student",
+   "fieldtype": "Link",
+   "label": "Student",
+   "options": "Student",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "student_name",
+   "fieldtype": "Data",
+   "label": "Student Name",
+   "read_only": 1,
+   "fetch_from": "student.student_name",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "basis",
+   "fieldtype": "Autocomplete",
+   "label": "Basis",
+   "reqd": 1,
+   "default": "Student consent",
+   "description": "Student consent, or a basis another app adds."
+  },
+  {
+   "fieldname": "basis_label",
+   "fieldtype": "Data",
+   "label": "Basis Label",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "signed_on",
+   "fieldtype": "Date",
+   "label": "Signed On",
+   "description": "The date on the student's signed consent."
+  },
+  {
+   "fieldname": "valid_from",
+   "fieldtype": "Date",
+   "label": "Valid From",
+   "reqd": 1,
+   "default": "Today"
+  },
+  {
+   "fieldname": "valid_until",
+   "fieldtype": "Date",
+   "label": "Valid Until",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "recipient_section",
+   "fieldtype": "Section Break",
+   "label": "Recipient"
+  },
+  {
+   "fieldname": "recipient_name",
+   "fieldtype": "Data",
+   "label": "Recipient Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "recipient_organisation",
+   "fieldtype": "Data",
+   "label": "Organisation"
+  },
+  {
+   "fieldname": "column_break_recipient",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "recipient_email",
+   "fieldtype": "Data",
+   "label": "Recipient Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "records_section",
+   "fieldtype": "Section Break",
+   "label": "Records It Covers"
+  },
+  {
+   "fieldname": "transcript",
+   "fieldtype": "Check",
+   "label": "Transcript"
+  },
+  {
+   "fieldname": "grades",
+   "fieldtype": "Check",
+   "label": "Grades"
+  },
+  {
+   "fieldname": "enrollment",
+   "fieldtype": "Check",
+   "label": "Enrollment"
+  },
+  {
+   "fieldname": "disciplinary",
+   "fieldtype": "Check",
+   "label": "Disciplinary"
+  },
+  {
+   "fieldname": "column_break_records",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "financial",
+   "fieldtype": "Check",
+   "label": "Financial"
+  },
+  {
+   "fieldname": "recommendation",
+   "fieldtype": "Check",
+   "label": "Recommendation"
+  },
+  {
+   "fieldname": "attendance",
+   "fieldtype": "Check",
+   "label": "Attendance"
+  },
+  {
+   "fieldname": "column_break_summary",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "record_types",
+   "fieldtype": "Data",
+   "label": "Record Types",
+   "read_only": 1,
+   "in_list_view": 1,
+   "description": "Filled in from the boxes."
+  },
+  {
+   "fieldname": "purpose_section",
+   "fieldtype": "Section Break",
+   "label": "Purpose"
+  },
+  {
+   "fieldname": "purpose",
+   "fieldtype": "Small Text",
+   "label": "Purpose",
+   "reqd": 1
+  },
+  {
+   "fieldname": "attachment",
+   "fieldtype": "Attach",
+   "label": "Signed Consent or Request"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-01 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Seminary",
+ "name": "Records Release",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "Registrar",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "Seminary Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "delete": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "delete": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "Student",
+   "read": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "RLS-.YYYY.-.####",
+ "naming_rule": "Expression",
+ "title_field": "recipient_name",
+ "show_title_field_in_link": 0,
+ "description": "Who may receive which of a student's records, and on what basis (privatedocs p030 §3)."
+}

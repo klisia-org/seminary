@@ -910,6 +910,28 @@ def seed_communication_templates():
 				'<p>You can confirm it is authentic at <a href="{{ verify_url }}">{{ verify_url }}</a>.</p>'
 			),
 		},
+		# privatedocs p030 §5: requests to inspect or amend a record.
+		{
+			"template_key": "record-request-submitted",
+			"category": "Transactional",
+			"description": "Registrar notice: a student asked to inspect or amend a record.",
+			"subject": "Records request from {{ student }}",
+			"body": (
+				"<p>{{ student }} asked to {{ kind }} their records ({{ request }}). "
+				"It must be answered by <b>{{ due }}</b>.</p><p>{{ text }}</p>"
+			),
+		},
+		{
+			"template_key": "record-request-decided",
+			"category": "Transactional",
+			"description": "Student notice: the registrar answered a request to inspect or amend a record.",
+			"subject": "Your records request: {{ decision }}",
+			"body": (
+				"<p>Your request {{ request }} was answered: <b>{{ decision }}</b>.</p><p>{{ answer }}</p>"
+				"{% if refused_amend %}<p>If you disagree, you may ask the registrar for a hearing.</p>{% endif %}"
+				'<p><a href="{{ url }}">See your records</a></p>'
+			),
+		},
 		# decisions/112 §9: one notice per admission decision.
 		{
 			"template_key": "admission-admitted",

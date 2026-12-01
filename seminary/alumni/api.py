@@ -87,6 +87,18 @@ def directory_search(
 	if cint(open_to_invites):
 		filters.append(["open_to_cohort_invites", "=", 1])
 
+	# A student who withholds their name is not listed; one who withholds a fact
+	# the filters search on is not found through it (privatedocs p030 §2).
+	from seminary.privacy import withheld_persons
+
+	hidden = withheld_persons("Name")
+	if program:
+		hidden |= withheld_persons("Programme") | withheld_persons("Degrees and honours")
+	if class_year or class_year_from or class_year_to:
+		hidden |= withheld_persons("Dates of attendance")
+	if hidden:
+		filters.append(["person", "not in", sorted(hidden)])
+
 	or_filters = None
 	if query:
 		like = f"%{query}%"
@@ -101,7 +113,7 @@ def directory_search(
 	offset = int(offset)
 	rows = frappe.get_all(
 		"Alumni Profile",
-		fields=list(DIRECTORY_FIELDS),
+		fields=[*DIRECTORY_FIELDS, "person"],
 		filters=filters,
 		or_filters=or_filters,
 		limit_page_length=limit,
@@ -114,6 +126,9 @@ def directory_search(
 	)
 	_attach_graduations(rows)
 	_attach_partner_organizations(rows)
+	_apply_directory_choices(rows)
+	for row in rows:
+		row.pop("person", None)
 	return {
 		"results": rows,
 		# Counted by pulling distinct names, not frappe.db.count: that hands
@@ -132,6 +147,29 @@ def directory_search(
 		"limit": limit,
 		"offset": offset,
 	}
+
+
+def _apply_directory_choices(rows):
+	"""Drop what each graduate withholds as directory information (privatedocs
+	p030 §2): the photo, the programme and degree, or the class year. Rows need
+	their `person` and `graduations`."""
+	from seminary.privacy import withheld_persons
+
+	photo = withheld_persons("Photograph")
+	degree = withheld_persons("Programme") | withheld_persons("Degrees and honours")
+	dates = withheld_persons("Dates of attendance")
+	for row in rows:
+		person = row.get("person")
+		if not person:
+			continue
+		if person in photo:
+			row["image"] = None
+		if person in degree:
+			row["graduations"] = []
+		elif person in dates:
+			for grad in row.get("graduations") or []:
+				grad["class_year"] = None
+				grad["academic_year"] = None
 
 
 def _attach_partner_organizations(rows):
@@ -308,16 +346,24 @@ def get_directory_profile(name: str) -> dict:
 		],
 		as_dict=True,
 	)
-	if not row or not (row.enabled and row.show_in_directory):
+	from seminary.privacy import may_show_person
+
+	# A withheld name reads exactly like a hidden profile (privatedocs p030 §2).
+	if not row or not (row.enabled and row.show_in_directory) or not may_show_person(row.person, "Name"):
 		frappe.throw(_("Profile not found."), frappe.DoesNotExistError)
 
 	rows = [row]
 	_attach_graduations(rows)
 	_attach_partner_organizations(rows)
+	_apply_directory_choices(rows)
 	row.pop("enabled", None)
 	row.pop("show_in_directory", None)
 	person = row.pop("person", None)
 	row["contacts"] = _shared_contacts(person)
+	if not may_show_person(person, "E-mail"):
+		from seminary.seminary import comms
+
+		row["contacts"] = [c for c in row["contacts"] if c["channel"] != comms.EMAIL_CHANNEL]
 	row["relay_available"] = _relay_available(person)
 	return row
 

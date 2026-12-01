@@ -21,6 +21,35 @@ frappe.ui.form.on("Student", {
 				() => frappe.new_doc("Transcript Request", { student: frm.doc.name }),
 				__("Transcript")
 			);
+			// Releases and disclosures (privatedocs p030 §3-§4).
+			const registrar = ["Registrar", "Seminary Manager", "System Manager"].some((r) =>
+				frappe.user_roles.includes(r)
+			);
+			if (registrar) {
+				frm.add_custom_button(
+					__("Log a Disclosure"),
+					() => frappe.new_doc("Disclosure Log", { student: frm.doc.name }),
+					__("Privacy")
+				);
+				frm.add_custom_button(
+					__("Records Release"),
+					() => frappe.new_doc("Records Release", { student: frm.doc.name }),
+					__("Privacy")
+				);
+				frm.add_custom_button(
+					__("Disclosures"),
+					() => frappe.set_route("List", "Disclosure Log", { student: frm.doc.name }),
+					__("Privacy")
+				);
+				frm.add_custom_button(
+					__("Record Requests"),
+					() =>
+						frappe.set_route("List", "Student Record Request", {
+							student: frm.doc.name,
+						}),
+					__("Privacy")
+				);
+			}
 		}
 		frm.set_query("user", function (doc) {
 			return {

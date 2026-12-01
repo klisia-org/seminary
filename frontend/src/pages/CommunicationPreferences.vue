@@ -80,6 +80,29 @@
 			</div>
 		</section>
 
+		<section v-if="directory.data?.student"
+			class="rounded-lg border border-outline-gray-1 bg-surface-white p-5 shadow-sm" aria-labelledby="directory-information">
+			<h3 id="directory-information" class="mb-1 text-base font-semibold text-ink-gray-8">
+				{{ __('Directory information') }}
+			</h3>
+			<p class="mb-3 text-sm text-ink-gray-5">
+				{{ __('What the school may show about you outside its staff: in the alumni directory, on public pages and when someone checks your transcript. Untick an item to withhold it. It stays in your records either way.') }}
+			</p>
+			<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+				<label v-for="row in directory.data.items" :key="row.item"
+					class="flex items-center gap-2 rounded-md border border-outline-gray-1 px-3 py-2 text-sm text-ink-gray-8">
+					<input type="checkbox" class="rounded border-outline-gray-3"
+						:checked="row.status === 'Released'"
+						:disabled="settingDirectory.loading"
+						@change="setDirectoryItem(row, $event.target.checked)" />
+					<span class="flex-1">{{ __(row.item) }}</span>
+					<span v-if="row.status === 'Withheld'" class="rounded bg-surface-gray-2 px-1.5 py-0.5 text-xs text-ink-gray-6">
+						{{ __('Withheld') }}
+					</span>
+				</label>
+			</div>
+		</section>
+
 		<DeviceNotifications
 			:description="__('Get a notification on this phone or computer when a message arrives. Which messages reach your devices follows the Push choices above.')"
 		/>
@@ -312,6 +335,23 @@ const saveZone = async () => {
 		savingZone.value = false
 	}
 }
+// Directory information (privatedocs p030 §2): each item saves as it is ticked.
+const directory = createResource({ url: 'seminary.privacy.my_directory_items', auto: true })
+const settingDirectory = createResource({
+	url: 'seminary.privacy.set_my_directory_item',
+	onSuccess(data) {
+		directory.data = data
+		toast.success(__('Directory information saved'))
+	},
+	onError(e) {
+		toast.error(e?.messages?.[0] || __('Could not save that choice'))
+		directory.reload()
+	},
+})
+function setDirectoryItem(row, released) {
+	settingDirectory.submit({ item: row.item, status: released ? 'Released' : 'Withheld' })
+}
+
 const consents = reactive({})
 const mailing = reactive({
 	address_line_1: '',

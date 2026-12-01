@@ -61,6 +61,11 @@ def purge_test_identities(exclude=()):
 			pluck="name",
 		):
 			_delete("Scheduled Course Roster", roster)
+		# privatedocs p030: a Disclosure Log refuses delete by design, so the
+		# fixture rows go by table, with the releases and requests beside them.
+		for doctype in ("Disclosure Log", "Records Release", "Student Record Request"):
+			if frappe.db.exists("DocType", doctype):
+				frappe.db.delete(doctype, {"student": ["in", students]})
 		for doctype in ("Assignment Submission", "Quiz Submission", "Exam Submission"):
 			if not frappe.db.exists("DocType", doctype):
 				continue

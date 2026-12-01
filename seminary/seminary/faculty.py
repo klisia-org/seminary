@@ -608,9 +608,15 @@ def get_unit_roster(unit: str, public: bool = False) -> list:
 		{"units": tuple(units)},
 		as_dict=True,
 	)
+	# A member who is also a student and withholds their name or photo keeps it
+	# off the public roster (privatedocs p030 §2).
+	from seminary.privacy import withheld_persons
+
+	no_name = withheld_persons("Name") if public else set()
+	no_photo = withheld_persons("Photograph") if public else set()
 	roster = {}
 	for r in rows:
-		if public and r.block_from_web:
+		if public and (r.block_from_web or r.person in no_name):
 			continue
 		entry = roster.setdefault(
 			(r.unit, r.person),
@@ -622,7 +628,7 @@ def get_unit_roster(unit: str, public: bool = False) -> list:
 				"position": r.position,
 				"instructor": r.instructor,
 				"member_order": r.member_order or 0,
-				"photo": r.profileimage or r.person_image,
+				"photo": None if r.person in no_photo else (r.profileimage or r.person_image),
 				"short_bio": r.web_bio or r.shortbio,
 				"is_chair": bool(r.person and r.person == chair_by_unit.get(r.unit)),
 				"capabilities": [],

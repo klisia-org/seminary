@@ -1,0 +1,63 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item",
+  "status",
+  "recorded_on",
+  "recorded_by"
+ ],
+ "fields": [
+  {
+   "fieldname": "item",
+   "fieldtype": "Select",
+   "label": "Item",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "options": "Name\nProgramme\nDates of attendance\nDegrees and honours\nPhotograph\nE-mail\nParticipation"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "reqd": 1,
+   "in_list_view": 1,
+   "options": "Released\nWithheld",
+   "default": "Released"
+  },
+  {
+   "fieldname": "recorded_on",
+   "fieldtype": "Datetime",
+   "label": "Recorded On",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "recorded_by",
+   "fieldtype": "Link",
+   "label": "Recorded By",
+   "options": "User",
+   "read_only": 1,
+   "in_list_view": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-01 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Seminary",
+ "name": "Student Directory Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "track_changes": 0,
+ "description": "One directory item a student lets the school publish, or withholds (privatedocs p030 §2)."
+}
