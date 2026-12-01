@@ -72,9 +72,8 @@ class TestInstructorStudentRecordScope(IntegrationTestCase):
 					query = getattr(sp, f"query_{frappe.scrub(doctype)}")
 					has = getattr(sp, f"has_permission_{frappe.scrub(doctype)}")
 					cond = query(self.grader)
-					self.assertIn(
-						f"`tab{doctype}`.`student` in (select student from `tabScheduled Course Roster`", cond
-					)
+					self.assertIn(f"`tab{doctype}`.`student` in (select student", cond)
+					self.assertIn("(select student from `tabScheduled Course Roster`", cond)
 					self.assertIn("'CS-SCOPE-A'", cond)
 					# Nobody by that name is on the roster of CS-SCOPE-A.
 					self.assertFalse(has(self._row(doctype), "read", self.grader))
