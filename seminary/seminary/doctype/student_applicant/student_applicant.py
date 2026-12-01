@@ -7,7 +7,14 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cstr, getdate
 
-from seminary.seminary import application_fee, application_form, person_fields, requirements, returning
+from seminary.seminary import (
+	application_fee,
+	application_form,
+	person_fields,
+	references,
+	requirements,
+	returning,
+)
 from seminary.seminary.ethnic_groups import validate_active
 
 
@@ -59,6 +66,8 @@ class StudentApplicant(Document):
 		application_form.validate(self)
 		# The fee discount from a window or code, and any waiver request (decisions/113).
 		application_fee.validate(self)
+		# Enough referees for the program (decisions/124 §7).
+		references.validate(self)
 		# Signed once, on the form; staff edits later never ask for a signature.
 		if self.is_new() and not frappe.flags.in_import:
 			requirements.check_application_agreements(self)
@@ -174,6 +183,8 @@ class StudentApplicant(Document):
 		adopt_applicant_documents(self)
 		# Education, emergency contacts and signed agreements (decisions/111).
 		application_form.adopt(self)
+		# Each referee is emailed a link (decisions/124 §2).
+		references.sync(self, first=True)
 
 		# Application-fee Sales Invoice(s) are raised on insert (not on submit:
 		# web-form applicants stay at docstatus=0, so on_submit never fires) by
@@ -189,6 +200,8 @@ class StudentApplicant(Document):
 
 		adopt_applicant_documents(self)
 		application_form.adopt(self)
+		# A referee row staff add later is asked too (decisions/124 §2).
+		references.sync(self)
 		# A complete application starts review (decisions/112 §2).
 		from seminary.seminary import admissions
 

@@ -92,7 +92,33 @@ table on its form. **Required** then means at least one row.
 - Education rows are copied to the person's **Person Education** records, so a
   graduate who applies again finds them there.
 - Emergency contacts are copied to the person.
-- References stay on the application.
+- References stay on the application. Each referee is emailed a link (see
+  below).
+
+### References
+
+When an application is submitted, each referee named on it gets an email with a
+link. The link opens a page where the referee answers the program's
+**Reference Questions**, writes or attaches a letter, or declines. Referees
+don't need an account. Each applicant chooses whether to waive the right to
+read the reference. **Applicants Waive Access by Default** in Seminary
+Settings ticks that box for them.
+
+- **References Required** on the program's Application tab sets how many must
+  arrive before the application goes to review. Left at 0, one is needed when
+  the References table is required.
+- **Reference Questions** lists what referees answer, from the same question
+  pool. A program with none asks only for a letter. New sites link a short
+  pastoral set to programs that require references.
+- Referees are reminded after **Remind Referees After (Days)**, twice at most.
+  The link expires after **Reference Links Expire After (Days)**. The applicant
+  is told when a referee declines or doesn't answer in time. They can then
+  name another referee, or correct the email, from their application page.
+  That page shows each reference's status, never what it says.
+- On a **Reference Request**, a registrar can **Send Link Again**, **Record
+  Received** for a letter that came by post or email, or **Waive** a reference
+  with a reason. A waived reference counts as received.
+- Reviewers see the references on their **Application Review**.
 
 The form shows each question as it reads when the applicant applies, and the
 application keeps that wording. Editing a question later does not change old

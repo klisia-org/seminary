@@ -932,6 +932,50 @@ def seed_communication_templates():
 				"sorry that we cannot offer you a place this time.</p>"
 			),
 		},
+		# decisions/124 §2, §6: the referee's link, its reminder, and the
+		# applicant's notice when a referee declined or did not answer.
+		{
+			"template_key": "reference-request",
+			"category": "Transactional",
+			"description": "Referee email: a link to give a reference for an applicant.",
+			"subject": "A reference for {{ applicant }}",
+			"body": (
+				"<p>Dear {{ referee }},</p><p>{{ applicant }} has applied to {{ program }}"
+				"{% if school %} at {{ school }}{% endif %} and named you as a reference. "
+				"Please tell us about them using this link. You don't need an account.</p>"
+				'<p><a href="{{ url }}">Give your reference</a></p>'
+				"<p>The link works until {{ expires }}. "
+				"{% if waived %}{{ applicant }} has waived the right to read your reference."
+				"{% else %}{{ applicant }} has not waived the right to read your reference.{% endif %}</p>"
+				"<p>If you can't give a reference, the same link lets you say so.</p>"
+			),
+		},
+		{
+			"template_key": "reference-reminder",
+			"category": "Transactional",
+			"description": "Referee email: a reminder to give a reference.",
+			"subject": "Reminder: a reference for {{ applicant }}",
+			"body": (
+				"<p>Dear {{ referee }},</p><p>{{ applicant }} is waiting for your reference for "
+				"{{ program }}. Their application is reviewed once it arrives.</p>"
+				'<p><a href="{{ url }}">Give your reference</a></p>'
+				"<p>The link works until {{ expires }}. If you can't give a reference, the same "
+				"link lets you say so.</p>"
+			),
+		},
+		{
+			"template_key": "reference-not-received",
+			"category": "Transactional",
+			"description": "Applicant notice: a referee declined or did not answer in time.",
+			"subject": "Your reference from {{ referee }}",
+			"body": (
+				"<p>Dear {{ applicant }},</p><p>"
+				"{% if declined %}{{ referee }} can't give you a reference for {{ program }}."
+				"{% else %}{{ referee }} did not send a reference for {{ program }} in time.{% endif %}"
+				"</p><p>You can name another referee, or correct their email address, from your "
+				'application page.</p><p><a href="{{ status_url }}">See your application</a></p>'
+			),
+		},
 		# decisions/113 §5: the answer to a fee waiver request.
 		{
 			"template_key": "fee-waiver-approved",
@@ -2138,6 +2182,8 @@ def setup_genders():
 def seed_application_questions():
 	"""decisions/111: the shared pool starts with the questions the form used to
 	hard-code. Install only; a question a school deletes is not recreated."""
-	from seminary.seminary import application_form
+	from seminary.seminary import application_form, references
 
 	application_form.setup()
+	# decisions/124 §4: what referees answer.
+	references.setup()

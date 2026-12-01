@@ -183,14 +183,14 @@ def setup():
 # --------------------------------------------------------------------------- #
 # What a program asks
 # --------------------------------------------------------------------------- #
-def program_questions(program):
+def program_questions(program, parentfield="application_questions"):
 	"""The program's rows joined to the pool, in order. Inactive questions are
-	left out."""
+	left out. `reference_questions` holds what referees answer (decisions/124 §4)."""
 	if not program:
 		return []
 	rows = frappe.get_all(
 		"Program Application Question",
-		filters={"parent": program, "parenttype": "Program", "parentfield": "application_questions"},
+		filters={"parent": program, "parenttype": "Program", "parentfield": parentfield},
 		fields=["question", "required"],
 		order_by="idx asc",
 	)
@@ -242,6 +242,8 @@ def application_questions(program: str | None = None):
 					"help": _(q.help_text) if q.help_text else "",
 					"required": q.required,
 				}
+				if field == "references":
+					tables[field].update(_references_table(program))
 			continue
 		questions.append(
 			{
@@ -255,6 +257,16 @@ def application_questions(program: str | None = None):
 			}
 		)
 	return {"questions": questions, "tables": tables}
+
+
+def _references_table(program):
+	"""How many referees the form needs, and the waiver default (decisions/124 §5, §7)."""
+	from seminary.seminary import references
+
+	return {
+		"count": references.required_count(program),
+		"waiver_default": cint(frappe.db.get_single_value("Seminary Settings", "reference_waiver_default")),
+	}
 
 
 # --------------------------------------------------------------------------- #

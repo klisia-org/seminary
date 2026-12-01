@@ -337,6 +337,8 @@
    "description": "The catalog year this enrollment is bound to: the one its entry term falls in. Set on submit; change it only with Resnapshot.",
    "fieldname": "graduation_policy",
    "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Catalog Year",
    "options": "Program Graduation Requirement",
    "read_only": 1
@@ -477,7 +479,7 @@
    "link_fieldname": "program_ce"
   }
  ],
- "modified": "2026-11-28 12:00:00.000000",
+ "modified": "2026-11-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Program Enrollment",

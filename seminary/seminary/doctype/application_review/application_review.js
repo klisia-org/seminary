@@ -22,6 +22,7 @@ frappe.ui.form.on("Application Review", {
 				}
 				draw_scores(frm, data);
 				draw_others(frm, data.others);
+				draw_references(frm, data.references);
 				if (data.can_edit) add_actions(frm);
 			});
 	},
@@ -162,6 +163,61 @@ function draw_others(frm, others) {
 				}
 				<div class="text-muted">${esc(o.comments || o.conflict_note || "")}</div></div>`
 			)
+			.join("")
+	);
+}
+
+// The referees' references (decisions/124 §8): answers, letter, or how staff
+// recorded it. Still-open requests show their status only.
+function draw_references(frm, references) {
+	const field = frm.get_field("references_html");
+	if (!field) return;
+	const $wrap = field.$wrapper.empty();
+	if (!references || !references.length) {
+		$wrap.html(`<p class="text-muted">${__("No references were asked for.")}</p>`);
+		return;
+	}
+	const esc = frappe.utils.escape_html;
+	const nl = (text) => esc(text || "").replace(/\n/g, "<br>");
+	$wrap.html(
+		references
+			.map((r) => {
+				const head = `<strong>${esc(r.full_name)}</strong>${
+					r.relation ? " · " + esc(__(r.relation)) : ""
+				} · ${esc(__(r.status))}${
+					r.waived_access
+						? ` · <span class="text-muted">${__("Access waived")}</span>`
+						: ""
+				}`;
+				if (r.status !== "Received") {
+					const why = r.decline_reason || r.staff_note;
+					return `<div class="mb-3">${head}${
+						why ? `<div class="text-muted">${nl(why)}</div>` : ""
+					}</div>`;
+				}
+				const answers = (r.answers || [])
+					.map(
+						(a) =>
+							`<dt>${esc(a.question_label)}</dt><dd>${
+								nl(a.answer) || '<span class="text-muted">-</span>'
+							}</dd>`
+					)
+					.join("");
+				return `<div class="mb-4">${head}
+					${answers ? `<dl class="mt-2">${answers}</dl>` : ""}
+					${r.letter_text ? `<div class="mt-2">${nl(r.letter_text)}</div>` : ""}
+					${
+						r.letter
+							? `<div class="mt-2"><a href="${encodeURI(
+									r.letter
+							  )}" target="_blank" rel="noopener">${__(
+									"Open the letter"
+							  )}</a></div>`
+							: ""
+					}
+					${r.staff_note ? `<div class="mt-2 text-muted">${nl(r.staff_note)}</div>` : ""}
+				</div>`;
+			})
 			.join("")
 	);
 }

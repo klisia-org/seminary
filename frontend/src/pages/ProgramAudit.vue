@@ -21,15 +21,24 @@
 
       <!-- Audit Data -->
       <div v-else-if="audit.data">
-        <!-- Disclaimer -->
+        <!-- What the audit reads (decisions/117 §1) -->
+        <div class="mb-1 text-base font-semibold text-ink-gray-8">
+          {{ audit.data.program }}
+          <span v-if="audit.data.catalog_year" class="text-sm font-normal text-ink-gray-5">
+            · {{ __('Catalog {0}', [audit.data.catalog_year]) }}
+          </span>
+        </div>
         <div v-if="audit.data.disclaimer" class="mb-3 text-xs text-ink-gray-4 italic">
           {{ audit.data.disclaimer }}
         </div>
 
-        <!-- Graduation Eligibility Banner -->
-        <div class="mb-4 px-4 py-3 rounded-lg text-sm font-semibold"
+        <!-- Graduation Eligibility Banner, with what still stands in the way (decisions/117 §2) -->
+        <div class="mb-4 px-4 py-3 rounded-lg text-sm"
           :class="eligibilityBannerClass">
-          {{ eligibilityBannerLabel }}
+          <div class="font-semibold">{{ eligibilityBannerLabel }}</div>
+          <ul v-if="audit.data.blocking && audit.data.blocking.length" class="mt-2 ml-4 list-disc font-normal">
+            <li v-for="(line, i) in audit.data.blocking" :key="'block-' + i">{{ line }}</li>
+          </ul>
         </div>
 
         <!-- Graduation Request CTA -->
@@ -112,6 +121,9 @@
               {{ formatCredits(audit.data.credits_earned) }} / {{ formatCredits(audit.data.effective_credits_required) }}
             </div>
             <ProgressBar :progress="creditPercent" size="md" />
+            <div v-if="audit.data.transfer_credits_earned" class="mt-2 text-xs text-ink-gray-5">
+              {{ __('{0} of them transfer credits', [formatCredits(audit.data.transfer_credits_earned)]) }}
+            </div>
           </div>
 
           <!-- Terms Card (Time-based) -->
@@ -146,6 +158,18 @@
               {{ formatCredits(audit.data.elective_credits_earned) }} / {{ audit.data.elective_credits_needed ? formatCredits(audit.data.elective_credits_needed) : '—' }}
             </div>
           </div>
+
+          <!-- Limits Card (decisions/117 §3) -->
+          <div v-if="audit.data.limits && audit.data.limits.length" class="border rounded-lg p-4 bg-surface-white">
+            <div class="text-sm text-ink-gray-5 mb-2">{{ __('Limits') }}</div>
+            <div v-for="limit in audit.data.limits" :key="limit.key" class="flex items-start justify-between gap-3 py-1 text-sm">
+              <span class="text-ink-gray-7">{{ limit.label }}</span>
+              <span class="text-right">
+                <span class="font-semibold" :class="limitClass(limit)">{{ limitValue(limit) }}</span>
+                <div v-if="limit.detail" class="text-xs text-ink-gray-5">{{ limit.detail }}</div>
+              </span>
+            </div>
+          </div>
         </div>
 
         <!-- Mandatory Courses Table: Program Requirements -->
@@ -170,6 +194,10 @@
                     <Badge :theme="statusTheme(mc.status)" :label="mc.status" />
                     <div v-if="exceptionNote(mc)" class="text-xs text-ink-gray-5 mt-1">
                       {{ exceptionNote(mc) }}
+                    </div>
+                    <div v-if="mc.transfer" class="mt-1">
+                      <Badge theme="blue" :label="__('Transfer')" />
+                      <div class="text-xs text-ink-gray-5 mt-1">{{ transferNote(mc.transfer) }}</div>
                     </div>
                   </td>
                   <td class="py-2 px-3">{{ mc.grade_code }}</td>
@@ -221,6 +249,10 @@
                     <div v-if="exceptionNote(mc)" class="text-xs text-ink-gray-5 mt-1">
                       {{ exceptionNote(mc) }}
                     </div>
+                    <div v-if="mc.transfer" class="mt-1">
+                      <Badge theme="blue" :label="__('Transfer')" />
+                      <div class="text-xs text-ink-gray-5 mt-1">{{ transferNote(mc.transfer) }}</div>
+                    </div>
                   </td>
                   <td class="py-2 px-3">{{ mc.grade_code }}</td>
                   <td class="py-2 px-3">
@@ -240,6 +272,72 @@
               </tbody>
             </table>
           </div>
+        </div>
+
+        <!-- Leveling (decisions/117 §2): a Required course not yet passed blocks graduation -->
+        <div v-if="audit.data.leveling && audit.data.leveling.length" class="mb-6">
+          <h3 class="text-md font-semibold text-ink-gray-7 mb-1">{{ __('Leveling') }}</h3>
+          <p class="text-xs text-ink-gray-4 mb-3 italic">
+            {{ __("Leveling courses don't count toward the degree. A required one must be passed before you graduate.") }}
+          </p>
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b text-left text-ink-gray-6">
+                <th class="py-2 px-3 font-medium">{{ __('Item') }}</th>
+                <th class="py-2 px-3 font-medium">{{ __('Kind') }}</th>
+                <th class="py-2 px-3 font-medium">{{ __('Status') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, i) in audit.data.leveling" :key="'lvl-' + i" class="border-b">
+                <td class="py-2 px-3">
+                  {{ row.label }}
+                  <span v-if="row.required" class="text-xs text-ink-red-3 ml-1">*</span>
+                </td>
+                <td class="py-2 px-3 text-xs text-ink-gray-5">{{ __(row.kind) }}</td>
+                <td class="py-2 px-3">
+                  <Badge :theme="row.blocking ? 'orange' : statusTheme(row.status)" :label="__(row.status)" />
+                  <span v-if="row.score != null" class="text-xs text-ink-gray-5 ml-2">{{ __('Score') }}: {{ row.score }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Other courses (decisions/117 §5): what isn't listed under the requirements -->
+        <div v-if="audit.data.other_courses && audit.data.other_courses.length" class="mb-6">
+          <h3 class="text-md font-semibold text-ink-gray-7 mb-1">{{ __('Other Courses') }}</h3>
+          <p class="text-xs text-ink-gray-4 mb-3 italic">
+            {{ __('Courses not listed under the requirements above. Electives make up the elective credits.') }}
+          </p>
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b text-left text-ink-gray-6">
+                <th class="py-2 px-3 font-medium">{{ __('Course') }}</th>
+                <th class="py-2 px-3 font-medium">{{ __('Credits') }}</th>
+                <th class="py-2 px-3 font-medium">{{ __('Status') }}</th>
+                <th class="py-2 px-3 font-medium">{{ __('Grade') }}</th>
+                <th class="py-2 px-3 font-medium">{{ __('Counts toward') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="oc in audit.data.other_courses" :key="'other-' + oc.course" class="border-b">
+                <td class="py-2 px-3">
+                  {{ oc.course_name }}
+                  <div v-if="oc.transfer" class="mt-1">
+                    <Badge theme="blue" :label="__('Transfer')" />
+                    <div class="text-xs text-ink-gray-5 mt-1">{{ transferNote(oc.transfer) }}</div>
+                  </div>
+                </td>
+                <td class="py-2 px-3">{{ formatCredits(oc.credits) }}</td>
+                <td class="py-2 px-3"><Badge :theme="statusTheme(oc.status)" :label="__(oc.status)" /></td>
+                <td class="py-2 px-3">{{ oc.grade_code || '' }}</td>
+                <td class="py-2 px-3 text-xs" :class="oc.counts_toward ? 'text-ink-gray-7' : 'text-ink-gray-5 italic'">
+                  {{ countsTowardLabel(oc) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
         <!-- Sections other apps add (title, items with label/status/detail) -->
@@ -611,7 +709,7 @@ import { computed, inject, reactive, ref, watch } from 'vue'
 import ProgressBar from '@/components/ProgressBar.vue'
 import MissingData from '@/components/MissingData.vue'
 import { statusTheme } from '@/utils/statusTheme'
-import { validateFileSize, formatCredits } from '@/utils'
+import { validateFileSize, formatCredits, formatDate } from '@/utils'
 
 const user = inject('$user')
 const isStudent = user.data?.is_student
@@ -723,6 +821,7 @@ const programMandatoryCourses = computed(() => {
     status: mc.status,
     grade_code: mc.grade_code || '',
     exception: mc.exception,
+    transfer: mc.transfer,
   }))
 })
 
@@ -737,7 +836,32 @@ function trackMandatoryCourses(emphasisTrack) {
     status: mc.status,
     grade_code: mc.grade_code || '',
     exception: mc.exception,
+    transfer: mc.transfer,
   }))
+}
+
+// A transfer row's source (decisions/117 §4): partner school, its course code, its term.
+function transferNote(transfer) {
+  return [transfer.partner_name, transfer.source_course_code, transfer.source_term].filter(Boolean).join(' · ')
+}
+
+function countsTowardLabel(oc) {
+  if (oc.leveling) return __("Doesn't count toward the degree")
+  if (oc.counts_toward === 'Elective') return __('Electives')
+  return oc.counts_toward || '—'
+}
+
+// Limits (decisions/117 §3): GPA and transfer credits as numbers, the graduate-by date as a date.
+function limitValue(limit) {
+  if (limit.key === 'gpa') return `${Number(limit.value || 0).toFixed(2)} / ${limit.limit}`
+  if (limit.key === 'transfer') return `${formatCredits(limit.value)} / ${formatCredits(limit.limit)}`
+  return formatDate(limit.value)
+}
+
+function limitClass(limit) {
+  if (limit.state === 'over') return 'text-ink-red-3'
+  if (limit.state === 'warn') return 'text-ink-amber-3'
+  return 'text-ink-gray-8'
 }
 
 const hasGradRequirements = computed(

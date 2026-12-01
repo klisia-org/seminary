@@ -21,11 +21,26 @@ def get_context(context):
 	context.waiver_pending = False
 
 	context.application = None
+	context.references = []
 	if applicant_name:
 		# Status and conditions, never the reviews (decisions/112 §9).
 		from seminary.seminary.admissions import public_status
 
 		context.application = public_status(applicant_name, key)
+		# Each referee's status, never the reference (decisions/124 §5-6).
+		context.references = []
+		if context.application:
+			from seminary.seminary import references
+
+			context.references = references.for_applicant(applicant_name, key)
+			context.access_key = key
+			context.relations = [
+				r
+				for r in frappe.get_meta("Student Applicant Reference")
+				.get_field("relation")
+				.options.split("\n")
+				if r
+			]
 		# While a fee waiver is being decided there is nothing to pay yet (decisions/113 §5).
 		context.waiver_pending = bool(
 			context.application and context.application.fee_waiver_status == "Requested"
