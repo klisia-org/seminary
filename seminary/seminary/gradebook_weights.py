@@ -395,7 +395,7 @@ def get_categories(course):
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def set_excused(
 	card: str | None = None,
 	excused: int | bool | str = 1,

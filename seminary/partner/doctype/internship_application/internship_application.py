@@ -238,7 +238,7 @@ class InternshipApplication(Document):
 		frappe.get_doc("Internship Position", self.internship_position).sync_placements_filled()
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def enroll_in_internship_course(application, course_schedule):
 	"""Provision and link a Course Enrollment Individual for a course-backed
 	internship — the same machinery a Culminating Project uses (ADR 024/054 §5),

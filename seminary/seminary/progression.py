@@ -221,7 +221,7 @@ def remove_from_program_cohorts(pe):
 # -- the registrar's exception ---------------------------------------------------
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def change_term(program_enrollment, term, reason):
 	"""Set one student's stage by hand, with a reason for the timeline. Moving
 	up marks the student's latest graded Academic Term as left (else the latest

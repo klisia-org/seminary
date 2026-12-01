@@ -155,7 +155,7 @@ def financial_backend_choices():
 	return list(registered_financial_backends())
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def check_payments_app():
 	"""Settings-form helper: is the payments app installed, and is the gateway
 	field wired up as a Link to it?

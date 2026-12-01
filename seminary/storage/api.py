@@ -160,7 +160,7 @@ def _is_initial_request() -> bool:
 	return not range_header or range_header.replace(" ", "").startswith("bytes=0-")
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def selftest():
 	"""Round-trip a small object so misconfiguration surfaces at setup time.
 

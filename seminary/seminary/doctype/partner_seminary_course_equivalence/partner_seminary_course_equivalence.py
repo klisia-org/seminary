@@ -86,7 +86,7 @@ class PartnerSeminaryCourseEquivalence(Document):
 			)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_legacy_integration(partner_seminary):
 	"""Bulk-create submitted legacy_identity equivalences for every Course in the catalog
 	against the given Partner Seminary. Intended for System Manager-driven migrations where

@@ -1081,7 +1081,7 @@ def get_my_unread_count():
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def mark_inbox_read(name):
 	"""Portal read receipt: sets read_at (and Read for in-flight statuses)."""
 	person = _my_person()
@@ -1177,7 +1177,7 @@ def get_my_communication_preferences():
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def update_my_communication_preferences(language=None, consents=None, mailing_address=None):
 	"""consents: [{channel, category, status: Unset|Opted In|Opted Out}, ...].
 	mailing_address: {address_line_1, address_line_2, city, state, pincode,

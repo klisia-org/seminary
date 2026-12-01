@@ -148,7 +148,7 @@ class AssignmentSubmission(Document):
 		make_notification_logs(notification, [self.member])
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def upload_assignment(
 	assignment_attachment=None,
 	answer=None,
@@ -232,7 +232,7 @@ def get_assignment(lesson):
 	return assignment
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def grade_assignment(name: str, result: str, comments: str | None):
 	"""Save a grade on an Assignment Submission.
 

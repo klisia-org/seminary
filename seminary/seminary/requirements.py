@@ -419,7 +419,7 @@ def warn_course_schedule_instructors(doc, method=None):
 		)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def waive_requirement(requirement, reason):
 	require_registrar()
 	reason = (reason or "").strip()
@@ -440,7 +440,7 @@ def waive_requirement(requirement, reason):
 	return row.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def unwaive_requirement(requirement):
 	require_registrar()
 	row = frappe.get_doc("Person Requirement", requirement)

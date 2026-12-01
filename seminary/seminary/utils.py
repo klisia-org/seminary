@@ -2811,7 +2811,7 @@ def get_discussion_replies(topic):
 	return replies
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def ensure_single_topic(doctype, docname, title):
 	_require_reference_read(doctype, docname)
 	existing_topic = frappe.get_all(
@@ -2867,7 +2867,7 @@ def _clean_reply(reply):
 # `frappe.client.*` with no row rule. So the writes are endpoints: whoever may
 # read the lesson may post in its discussion, a reply is edited by its author,
 # and removed by its author or the section's staff.
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_discussion_topic(doctype, docname, title, reply=None):
 	_require_reference_read(doctype, docname)
 	title = frappe.utils.strip_html(title or "").strip()
@@ -2887,7 +2887,7 @@ def create_discussion_topic(doctype, docname, title, reply=None):
 	return topic.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def add_discussion_reply(topic: str, reply: str):
 	_require_reference_read(*_topic_reference(topic))
 	_require_staff_may_post(_topic_course(topic))
@@ -2899,7 +2899,7 @@ def add_discussion_reply(topic: str, reply: str):
 	return doc.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def edit_discussion_reply(name, reply):
 	row = frappe.db.get_value("Discussion Reply", name, ["owner", "topic"], as_dict=True)
 	if not row or row.owner != frappe.session.user:
@@ -2911,7 +2911,7 @@ def edit_discussion_reply(name, reply):
 	return doc.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def delete_discussion_reply(name: str):
 	row = frappe.db.get_value("Discussion Reply", name, ["owner", "topic"], as_dict=True)
 	if not row:
@@ -3159,7 +3159,7 @@ sg.name = sgm.parent and cs.name = %s""",
 	return groups
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_student_group(
 	course: str, group_name: str, group_instructor: str | None, members: str | list | dict
 ):

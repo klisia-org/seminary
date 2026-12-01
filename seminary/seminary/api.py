@@ -274,7 +274,7 @@ def get_discussion_submissions(
 	return discussion_threads.annotate(submissions, course_name, discussion_id)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def reply_to_discussion_submission(
 	submission: str, reply: str | None, reply_attach: str | None = None, in_reply_to: str | None = None
 ):
@@ -530,7 +530,7 @@ def get_discussion_submission_summary(
 	return result
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_discussion_submission_grade(submission_name: str, grade: float):
 	"""Save grade for a discussion submission."""
 	require_grader()
@@ -553,7 +553,7 @@ def save_discussion_submission_grade(submission_name: str, grade: float):
 	return {"status": "success", "message": "Grade saved successfully."}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def add_grading_comment(submission_name: str, comment: str):
 	"""Add a grading comment to a discussion submission."""
 	if not submission_name or not comment:
@@ -809,7 +809,7 @@ def get_enabled_languages():
 	return {"languages": languages, "current": current}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def set_user_language(language):
 	"""Set the current user's UI language preference."""
 	frappe.db.set_value("User", frappe.session.user, "language", language)
@@ -834,7 +834,7 @@ def get_file_info(file_url):
 	return file_info
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_course(course: str, course_data: str | list | dict):
 	guards.require_section_capability(course, guards.CONTENT)
 
@@ -962,7 +962,7 @@ def get_virtual_meetings(course_schedule):
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def add_virtual_meeting(course_schedule, meeting_date, from_time, to_time, link=None):
 	"""Instructor self-service: add an online class session to the section
 	calendar — no room, no registrar. It flows to subscribers' calendars via the
@@ -993,7 +993,7 @@ def add_virtual_meeting(course_schedule, meeting_date, from_time, to_time, link=
 	return {"success": True}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def remove_virtual_meeting(course_schedule, meeting):
 	"""Remove an online meeting the instructor added. Online rows only — room-based
 	meetings stay registrar-managed."""
@@ -1283,7 +1283,7 @@ def save_student_profile(
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_instructor_profile(
 	instructor_name,
 	shortbio,
@@ -1732,7 +1732,7 @@ def get_student_enrollments_for_term(program_enrollment: str):
 	return ceis
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def cancel_draft_enrollment(cei_name):
 	"""Cancel (delete) a draft CEI. Only works on draft documents."""
 	doc = frappe.get_doc("Course Enrollment Individual", cei_name)
@@ -1744,7 +1744,7 @@ def cancel_draft_enrollment(cei_name):
 	return {"success": True}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def cancel_unpaid_enrollment(cei_name):
 	"""Release an unpaid 'Awaiting Payment' enrollment before paying.
 
@@ -1830,7 +1830,7 @@ def check_schedule_conflicts(student, course_schedule, exclude_cei=None):
 	return student_schedule_conflicts(student, course_schedule, exclude_cei=exclude_cei)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def resolve_schedule_conflict(cei_name):
 	"""Registrar one-click resolution of a conflicting enrollment (ADR 050).
 
@@ -2719,7 +2719,7 @@ def _active_graduation_request_summary(pe_name):
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_graduation_request(program_enrollment, legal_name_at_graduation, phonetic_name=None):
 	"""Create + submit a Graduation Request for the given Program Enrollment.
 
@@ -3097,7 +3097,7 @@ def get_available_courses_categorized(program_enrollment: str):
 	return result
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def enroll_student(source_name: str):
 	"""Creates a Student Record and returns a Program Enrollment.
 
@@ -3184,7 +3184,7 @@ def check_attendance_records_exist(course_schedule=None, date=None):
 		return frappe.get_list("Student Attendance", filters={"course_schedule": course_schedule})
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def mark_attendance(
 	students_present: str | list | dict,
 	students_absent: str | list | dict,
@@ -3522,7 +3522,7 @@ def quizresult_to_card(doc, method):
 	card.save(ignore_permissions=True)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_course_assessment(
 	course: str, assessment_data: str | list | dict, categories: str | list | dict | None = None
 ):
@@ -3936,7 +3936,7 @@ def _update_cards(doc, existings):
 			new.insert()
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def insert_cs_assessment(criteria: str | list | dict):
 	require_outline_editor()
 	# If criteria is already a dict, use it directly.
@@ -4382,7 +4382,7 @@ def _fail_for_absence(name):
 	return {"failed_for_absence": 1, "fa_code": fa_code}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def undo_fail_for_absence(name: str, reason: str | None = None):
 	"""Reverse a Fail-for-Absence: clear the flag, recompute the real grade from
 	scores, and restore the Program Enrollment Course (and credits, if the course
@@ -4834,7 +4834,7 @@ def send_selected_grades(course_schedule, rosters):
 	return {"finalized": len(finalized), "rosters": finalized}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def send_grades(doc: str | dict | None = None, **kwargs):
 	_assert_may_send_grades()
 
@@ -5019,7 +5019,7 @@ def _check_auto_grant_emphases(pe_name):
 			)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def course_event(name):
 	require_course_staff(name, include_registrar=True)
 	course = frappe.get_doc("Course Schedule", name)
@@ -5210,7 +5210,7 @@ OUTLINE_EDIT_ROLES = {
 }
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def upsert_chapter(
 	chapter_title: str,
 	course: str,
@@ -5434,7 +5434,7 @@ def queue_scorm_unpack(chapter_name, file_name):
 # whitelisted.
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def delete_chapter(chapter: str):
 	require_outline_editor()
 	chapterInfo = frappe.db.get_value(
@@ -5611,7 +5611,7 @@ def get_fields(doctype, fields=None):
 	return unique(fields)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def delete_lesson(lesson: str, chapter: str):
 	require_outline_editor()
 	# Delete Reference
@@ -5630,7 +5630,7 @@ def delete_lesson(lesson: str, chapter: str):
 	frappe.db.delete("Course Lesson", lesson)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def delete_documents(doctype, documents):
 	frappe.only_for(["Seminary Manager", "Program Chair", "Instructor"])
 	for doc in documents:
@@ -5754,7 +5754,7 @@ def _move_lesson_between_chapters(lesson_doc, source_doc, target_doc, idx):
 	lesson_doc.save(ignore_permissions=True)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def update_chapter_index(course: str, chapter: str, idx: int | str):
 	"""Move a chapter to position `idx` in its course's outline.
 
@@ -5925,7 +5925,7 @@ def get_submission_comments(submission_name: str):
 	return rows
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def add_submission_comment(submission_name, anchor_type, anchor_data=None, comment=None):
 	"""Create a new anchored comment on a submission.
 
@@ -5975,7 +5975,7 @@ def add_submission_comment(submission_name, anchor_type, anchor_data=None, comme
 	return row.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def update_submission_comment(name, comment=None, resolved=None):
 	"""Edit a comment (author only) or resolve/unresolve it (graders)."""
 	row = frappe.get_doc("Assignment Submission Comment", name)
@@ -5998,7 +5998,7 @@ def update_submission_comment(name, comment=None, resolved=None):
 	return row.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def delete_submission_comment(name):
 	"""Delete a comment row (author or grader)."""
 	row = frappe.get_doc("Assignment Submission Comment", name)
@@ -6049,7 +6049,7 @@ def _require_own_invoices(names):
 		)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def get_invoice_payment_url(invoice_name):
 	"""Gateway payment URL for one of the student's invoices.
 
@@ -6255,7 +6255,7 @@ def announcement_letters_pdf(name):
 	return {"file_url": url}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def preview_announcement_letter(name: str):
 	"""Render the printed letter (subject + message wrapped in the letter head)
 	to a PDF so staff can preview/print the 'newsletter'. Personalization tokens

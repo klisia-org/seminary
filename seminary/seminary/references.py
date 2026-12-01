@@ -621,7 +621,7 @@ def _staff_doc(name):
 	return frappe.get_doc(REF, name)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def resend(name: str):
 	"""Send the referee a new link with a new expiry; earlier links stop working."""
 	doc = _staff_doc(name)
@@ -635,7 +635,7 @@ def resend(name: str):
 	return doc.status
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def record_received(name: str, file_url: str | None = None, note: str | None = None):
 	"""A reference that came by post or email (decisions/124 §7)."""
 	doc = _staff_doc(name)
@@ -681,7 +681,7 @@ def record_received(name: str, file_url: str | None = None, note: str | None = N
 	return doc.status
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def waive(name: str, reason: str):
 	"""Staff decide this reference isn't needed; it counts as received."""
 	doc = _staff_doc(name)

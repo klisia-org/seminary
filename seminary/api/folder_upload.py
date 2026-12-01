@@ -389,7 +389,7 @@ def _file_in_folder(name: str):
 	return doc
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def delete_file(
 	file_id: str | None = None,
 	file_url: str | None = None,
@@ -423,7 +423,7 @@ def delete_file(
 	return {"name": name, "folder_id": doc.folder}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def rename_file(
 	file_id: str,
 	new_name: str,
@@ -450,7 +450,7 @@ def rename_file(
 	return {"name": name, "file_name": new_name, "folder_id": doc.folder}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def move_file(
 	file_id: str,
 	folder_id: str,
@@ -529,7 +529,7 @@ def download_folder(course_folder: str | None = None, folder_id: str | None = No
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_subfolder(
 	parent_folder_id: str | None = None,
 	subfoldername: str | None = None,

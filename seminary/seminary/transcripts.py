@@ -442,7 +442,7 @@ def _issue(doc, user):
 	return doc.status
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def waive_fee(name: str, reason: str):
 	from seminary.seminary.financial.backend import get_financial_backend
 
@@ -466,7 +466,7 @@ def recheck(name: str):
 	return advance(name)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def cancel_request(name: str, reason: str | None = None):
 	from seminary.seminary.financial.backend import get_financial_backend
 	from seminary.seminary.guards import current_student

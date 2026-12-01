@@ -463,7 +463,7 @@ def _enroll_one(result):
 # -- runs started from elsewhere ----------------------------------------------
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def new_run(academic_term, programs, enrollments=None, courses=None):
 	"""Create a run already filled in, for the enrollment check report's ticked
 	gaps. Returns its name for the caller to open."""

@@ -99,7 +99,7 @@ def _safe_name(file_name: str) -> str:
 	return _UNSAFE.sub("_", os.path.basename(file_name or "upload")).strip("._-") or "upload"
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def presign_upload(
 	file_name: str,
 	file_size: int,

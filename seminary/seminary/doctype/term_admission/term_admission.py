@@ -40,7 +40,7 @@ class TermAdmission(Document):
 		return added
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def refresh_programs(name):
 	"""Add any Timed Programs not already listed in the given Term Admission's child table."""
 	doc = frappe.get_doc("Term Admission", name)

@@ -240,7 +240,7 @@ def _apply_initial_choice_state(row, library):
 			row["choice_pending"] = 1
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def resnapshot(program_enrollment: str, preserve_waivers: int = 1, catalog: str | None = None):
 	"""Registrar action: move a student to a catalog year and rebuild their
 	snapshot from it (decisions/115 §7). `catalog` defaults to the program's
@@ -641,7 +641,7 @@ def all_mandatory_satisfied(program_enrollment):
 # ---------------------------------------------------------------------------
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def mark_sgr_verified(program_enrollment, sgr_name, attachment_url=None):
 	"""Staff action: mark a Manual Verification row Fulfilled, optionally
 	attaching staff evidence. (Placement-exam scoring moved to leveling's own
@@ -673,7 +673,7 @@ def mark_sgr_verified(program_enrollment, sgr_name, attachment_url=None):
 	return {"status": row.status}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def waive_sgr(program_enrollment, sgr_name, reason):
 	"""Staff action: waive a requirement, recording who and why.
 
@@ -697,7 +697,7 @@ def waive_sgr(program_enrollment, sgr_name, reason):
 	return {"status": "Waived"}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def cancel_orphan_requirement(program_enrollment, sgr_name):
 	"""Registrar action (Orphan Graduation Requirements report): drop an
 	emphasis-scoped requirement row whose scoping emphasis the student no
@@ -716,7 +716,7 @@ def cancel_orphan_requirement(program_enrollment, sgr_name):
 	return {"removed": sgr_name}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def withdraw_orphan_requirement(program_enrollment, sgr_name):
 	"""Registrar action: when the orphan's fulfillment is a linked document
 	(e.g. Internship Application, Culminating Project), withdraw that document
@@ -759,7 +759,7 @@ def _withdraw_linked_doc(doctype, name):
 	frappe.get_doc(doctype, name).db_set("workflow_state", "Withdrawn")
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def submit_student_evidence(program_enrollment, sgr_name, attachment_url):
 	"""Student-portal action: attach evidence and flip status to Submitted."""
 	pe = frappe.get_doc("Program Enrollment", program_enrollment)
@@ -976,7 +976,7 @@ def _check_choice_permission(pe, row):
 		)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def choose_requirement_option(program_enrollment, sgr_name, chosen_grad_req_item):
 	"""Pick which sub-GRI fulfils a 'Choose Option' umbrella. On save this spawns
 	(or replaces) a dedicated requirement row for the chosen option via
@@ -997,7 +997,7 @@ def choose_requirement_option(program_enrollment, sgr_name, chosen_grad_req_item
 	return {"chosen_option": row.chosen_option, "spawned_sgr": row.spawned_sgr}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def choose_project_type(program_enrollment, sgr_name, culminating_project_type):
 	"""Pick the Culminating Project Type for a CP requirement, before the project
 	document is created."""
@@ -1086,7 +1086,7 @@ def get_allowed_culm_types(doctype, txt, searchfield, start, page_len, filters):
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def start_recommendation_letter(
 	program_enrollment,
 	sgr_name,
@@ -1132,7 +1132,7 @@ def start_recommendation_letter(
 	return {"name": letter.name}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def start_culminating_project(
 	program_enrollment,
 	sgr_name,

@@ -973,7 +973,7 @@ def _tell_leader_closed(name):
 # ------------------------------------------------------------ calendar feed
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def calendar_feed_url(cohort):
 	"""The cohort's subscribable feed, made on first ask (section 4.6)."""
 	_require_reader(cohort)

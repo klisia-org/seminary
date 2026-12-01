@@ -123,7 +123,7 @@ def get_timeline_data(doctype, name):
 	return timeline_data
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def update_instructorlog(doc):
 	"""Update Instructor Log from Course Schedule Instructors + Scheduled Course Roster.
 

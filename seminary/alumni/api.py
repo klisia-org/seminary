@@ -193,7 +193,7 @@ def get_my_profile() -> dict | None:
 	return doc.as_dict()
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def mark_as_alumni(program_enrollment: str) -> dict:
 	staff_roles = {"Program Chair", "Registrar", "Seminary Manager", "System Manager"}
 	if not (staff_roles & set(frappe.get_roles())) and not frappe.has_permission("Alumni Profile", "create"):
@@ -257,7 +257,7 @@ def mark_as_alumni(program_enrollment: str) -> dict:
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def update_profile(values: dict) -> dict:
 	if frappe.session.user == "Guest":
 		frappe.throw(_("Login required."), frappe.PermissionError)

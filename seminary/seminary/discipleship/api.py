@@ -262,7 +262,7 @@ def _warn_if_full(cohort):
 		)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def invite_member(
 	cohort,
 	person=None,
@@ -327,7 +327,7 @@ def invite_member(
 	return membership.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def accept_invite(membership):
 	"""Accept a pending invite. Callable by the invited person or by staff."""
 	doc = frappe.get_doc("Cohort Membership", membership)
@@ -386,7 +386,7 @@ def my_pending_invites():
 	return out
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def decline_invite(membership):
 	"""Decline a pending invite (callable by the invited person or staff)."""
 	doc = frappe.get_doc("Cohort Membership", membership)
@@ -401,7 +401,7 @@ def decline_invite(membership):
 	return doc.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def leave_cohort(membership):
 	"""A member leaves their own cohort."""
 	doc = frappe.get_doc("Cohort Membership", membership)
@@ -412,7 +412,7 @@ def leave_cohort(membership):
 	return doc.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def remove_member(membership):
 	"""A leader removes a member from their cohort."""
 	doc = frappe.get_doc("Cohort Membership", membership)
@@ -425,7 +425,7 @@ def remove_member(membership):
 	return doc.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def split_cohort(cohort, new_cohort_name, member_ids, new_leader=None):
 	"""Split a cohort: create a child cohort (inheriting lineage + type), move the
 	selected active memberships into it, and seat its leader. Requires the Cohort
@@ -505,7 +505,7 @@ def split_cohort(cohort, new_cohort_name, member_ids, new_leader=None):
 	return child.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def set_cohort_status(cohort, status):
 	"""Archive or reactivate a cohort.
 
@@ -524,7 +524,7 @@ def set_cohort_status(cohort, status):
 	return status
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_cohort(cohort_name, cohort_type, leader):
 	"""Staff creates a root cohort (parentless). Leaders grow the tree from there
 	via split_cohort."""
@@ -640,7 +640,7 @@ def my_communities():
 	return out
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_my_cohort(cohort_name, cohort_type):
 	"""An alumnus starts their own cohort, without waiting for a staff member.
 
@@ -878,7 +878,7 @@ def search_invitable_alumni(cohort, query="", limit=20):
 	return out
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def reassign_leader(cohort, new_leader):
 	"""Hand cohort leadership to another active member."""
 	_require_leader(cohort)
@@ -1037,7 +1037,7 @@ def cohort_placement_status(course_schedule):
 	return {"cohort_type": cohort_type, "students": students, "cohorts": cohorts}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_cohorts_from_student_groups(
 	course_schedule, include_instructor_as_leader=0, leaders_by_group=None
 ):
@@ -1155,7 +1155,7 @@ def create_cohorts_from_student_groups(
 	return {"created": created, "skipped": skipped}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def place_student_in_cohort(course_schedule, student, cohort):
 	"""Reconciliation action: place a straggler enrolled student into an existing
 	cohort of this course's type, as a pending invite they accept."""

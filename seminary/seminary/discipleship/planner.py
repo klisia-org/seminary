@@ -801,7 +801,7 @@ def _person_label(person):
 	return frappe.db.get_value("Person", person, "full_name") or person
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_cohorts(cohort_type, groups):
 	"""Apply a reviewed plan. All of it, or none of it.
 

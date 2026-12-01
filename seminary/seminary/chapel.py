@@ -98,7 +98,7 @@ def _active_enrollment(student):
 	return frappe.db.get_value("Program Enrollment", {"student": student, "docstatus": 1}, "name")
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 @rate_limit(key="chapel", limit=20, seconds=3600, ip_based=False)
 def check_in(chapel: str, code: str | None = None):
 	"""Student self check-in to a chapel. Validates the chapel is confirmed,

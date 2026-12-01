@@ -174,7 +174,7 @@ def may_decide_waiver(program, user=None):
 	return admissions.is_staff(user) or bool(program and admissions.unit_chair(program) == user)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def decide_waiver(applicant: str, approve: int | str, note: str, percent: float | None = None):
 	doc = frappe.get_doc(APPLICANT, applicant)
 	if not may_decide_waiver(doc.program):

@@ -207,7 +207,7 @@ def criteria_for_lesson(lesson: str) -> dict:
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def set_criteria(lesson: str, criteria: str | None = None) -> dict:
 	"""Map this SCORM lesson's score to `criteria`, or clear the mapping.
 

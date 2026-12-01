@@ -69,7 +69,7 @@ class Course(Document):
 		return topic_data
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def add_course_to_programs(course, programs, mandatory=False):
 	programs = json.loads(programs)
 	credits = frappe.db.get_value("Course", course, "course_credits")
@@ -93,7 +93,7 @@ def add_course_to_programs(course, programs, mandatory=False):
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def bulk_add_courses_to_program(courses, program, mandatory=False):
 	if isinstance(courses, str):
 		courses = json.loads(courses)

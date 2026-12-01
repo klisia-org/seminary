@@ -281,7 +281,7 @@ def lesson_captions(lesson):
 	]
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_progress(lesson: str, chapter: str | None, course: str):
 	membership = frappe.db.exists(
 		"Scheduled Course Roster",

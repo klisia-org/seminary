@@ -399,7 +399,7 @@ def others(doc):
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_review_scores(review: str, scores: str | list):
 	"""Upsert the reviewer's level and comment per criterion."""
 	doc = _own_open_review(review)
@@ -431,7 +431,7 @@ def save_review_scores(review: str, scores: str | list):
 	return {"overall_percent": percent}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def submit_review(review: str, recommendation: str, comments: str | None = None):
 	doc = _own_open_review(review)
 	if recommendation not in RECOMMENDATIONS:
@@ -451,7 +451,7 @@ def submit_review(review: str, recommendation: str, comments: str | None = None)
 	return doc.status
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def recuse(review: str, note: str):
 	doc = _own_open_review(review)
 	note = cstr(note).strip()
@@ -652,7 +652,7 @@ def public_status(applicant, key):
 # --------------------------------------------------------------------------- #
 # Rubric
 # --------------------------------------------------------------------------- #
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def edit_review_rubric(program: str):
 	"""Program button: the rubric to edit. Creates one on the default scale,
 	or a new version when reviewers have scored on the current one."""

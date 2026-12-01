@@ -367,7 +367,7 @@ class CourseSchedule(Document):
 			},
 		)
 
-	@frappe.whitelist()
+	@frappe.whitelist(methods=["POST"])
 	def change_room(self, room, reason):
 		"""Registrar-facing room reassignment that records a reason in the log."""
 		self.flags.room_change_reason = reason
@@ -834,7 +834,7 @@ class CourseSchedule(Document):
 		if not self.calendar_token:
 			self.calendar_token = secrets.token_hex(32)
 
-	@frappe.whitelist()
+	@frappe.whitelist(methods=["POST"])
 	def regenerate_token(self):
 		"""Mint a new calendar token, invalidating existing subscriptions.
 
@@ -914,7 +914,7 @@ class CourseSchedule(Document):
 			row.idx = i
 		return list(self.cs_meetinfo)
 
-	@frappe.whitelist()
+	@frappe.whitelist(methods=["POST"])
 	def schedule_dates(self, days):
 		"""Returns a list of meeting dates and also creates child documents for each meeting date"""
 		# A whitelisted document method is reached through run_doc_method, which
@@ -951,7 +951,7 @@ class CourseSchedule(Document):
 		# meeting_dates_errors is always empty now; kept for the Desk caller.
 		return dict(meeting_dates=meeting_dates, meeting_dates_errors=[])
 
-	@frappe.whitelist()
+	@frappe.whitelist(methods=["POST"])
 	def cancel_course(self, reason):
 		"""Transition a Course Schedule to Cancelled and run the cascade.
 
@@ -1020,7 +1020,7 @@ class CourseSchedule(Document):
 
 		oral_meetings.on_section_gone(self.name)
 
-	@frappe.whitelist()
+	@frappe.whitelist(methods=["POST"])
 	def import_template(self, source_cs: str):
 		"""Copy LMS structure (chapters, lessons, assessment criteria) from
 		another Course Schedule of the same course into this one.

@@ -195,7 +195,7 @@ def get_my_org(org=None) -> dict:
 	return data
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def update_org(values, org=None) -> dict:
 	org = _require_org(org)
 	values = _parse(values)

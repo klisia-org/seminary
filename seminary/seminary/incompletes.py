@@ -100,7 +100,7 @@ def is_open(roster):
 # -- marking -----------------------------------------------------------------------------
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def mark_incomplete(roster: str, reason: str, until: str | date | None = None):
 	"""Mark a student Incomplete before Send Grades."""
 	row = _roster(roster)
@@ -152,7 +152,7 @@ def mark_incomplete(roster: str, reason: str, until: str | date | None = None):
 	return {"incomplete_until": str(until)}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def clear_incomplete(roster: str):
 	"""Take the mark back off, before Send Grades."""
 	row = _roster(roster)
@@ -485,7 +485,7 @@ def _notify(row, template, context=None, registrar=True):
 			frappe.log_error(frappe.get_traceback(), f"{template} notice failed: {row.name}")
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def request_extension(roster: str, requested_until: str | date, reason: str):
 	"""Student portal: ask for more time than the instructor may grant."""
 	from seminary.seminary.guards import current_student
@@ -576,7 +576,7 @@ def _require_registrar():
 		frappe.throw(_("Only the registrar decides extension requests."), frappe.PermissionError)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def approve_extension(name: str, note: str | None = None):
 	from seminary.seminary.financial.backend import get_financial_backend
 
@@ -606,7 +606,7 @@ def approve_extension(name: str, note: str | None = None):
 	return doc.status
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def decline_extension(name: str, note: str):
 	_require_registrar()
 	doc = frappe.get_doc("Incomplete Extension Request", name)
@@ -630,7 +630,7 @@ def decline_extension(name: str, note: str):
 	return doc.status
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def withdraw_extension(name: str):
 	doc = frappe.get_doc("Incomplete Extension Request", name)
 	if doc.owner != frappe.session.user:
