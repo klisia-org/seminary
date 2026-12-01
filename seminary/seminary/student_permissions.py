@@ -47,7 +47,9 @@ from seminary.seminary.guards import (
 #   student rule: ("field", "student") | ("field", "user") | ("name", "student")
 #                 | "student_sections" | "student_sections_of" | None
 #   instructor rule: "course" (scoped by the section in COURSE_FIELD)
-#                 | "students" (Student rows via the roster) | "any" | None
+#                 | "students" (Student rows via the roster)
+#                 | ("students", "field") (rows whose field names a rostered Student)
+#                 | "any" | None
 CONFIG = {
 	"Student": (("name", "student"), "students"),
 	"Scheduled Course Roster": (("stuemail_rc", "user"), "course"),
@@ -83,6 +85,14 @@ CONFIG = {
 	"Incomplete Extension Request": (("student", "student"), "course"),
 	"Grade Change Request": (None, "course"),
 	"Transcript Request": (("student", "student"), None),
+	# Student-keyed records with no section of their own: an instructor reads
+	# the rows of students on their rosters (school-wide for an instructor of
+	# record, own sections for a grader, assistant or mentor), exactly as the
+	# Student row itself; a student their own. Before this every Instructor
+	# read and exported every student's incidents, logs and enrollments.
+	"Disciplinary Incident": (("student", "student"), ("students", "student")),
+	"Student Log": (("student", "student"), ("students", "student")),
+	"Program Enrollment": (("student", "student"), ("students", "student")),
 }
 
 
@@ -247,8 +257,12 @@ def _instructor_allows(doctype, doc, ptype, user, rule):
 	tier = instructor_tier(user)
 	if not tier:
 		return False
-	if rule == "students":
-		student = doc.name
+	if rule == "students" or (isinstance(rule, tuple) and rule[0] == "students"):
+		student = doc.name if rule == "students" else doc.get(rule[1])
+		if not student:
+			# A row not yet tied to a student: nothing on the roster can vouch
+			# for it, so only the school roles above reach it.
+			return False
 		if is_read_ptype(ptype):
 			readable = readable_course_schedules(user)
 			if readable is None:
@@ -345,9 +359,10 @@ def _instructor_condition(doctype, user, rule):
 		return ""
 	if not readable:
 		return None
-	if rule == "students":
+	if rule == "students" or (isinstance(rule, tuple) and rule[0] == "students"):
+		column = "`tabStudent`.name" if rule == "students" else f"`tab{doctype}`.`{rule[1]}`"
 		return (
-			f"`tabStudent`.name in (select student from `tabScheduled Course Roster` "
+			f"{column} in (select student from `tabScheduled Course Roster` "
 			f"where course_sc in ({_esc(readable)}))"  # nosec B608 -- the value is escaped before it reaches the string
 		)
 	field = COURSE_FIELD[doctype]

@@ -164,7 +164,9 @@ def transcript_html(title: str, cues: list[dict], language: str | None = None) -
 def make_transcript(lesson: str, file: str) -> dict:
 	"""A tagged PDF of one caption file, for the lesson's transcript. The editor saves it there."""
 	from seminary.pdf import render
+	from seminary.seminary.captions import _require_editor
 
+	_require_editor()
 	if not frappe.has_permission("Course Lesson", "write", doc=lesson):
 		frappe.throw(_("Not permitted."), frappe.PermissionError)
 	cues = _cues_of(_caption_file(file))

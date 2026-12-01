@@ -160,3 +160,26 @@ class AlumniProfile(Document):
 	# copied the name off the Student — a mirror of a mirror, and empty for an
 	# alumnus who was never a student here. Both are now one `fetch_from
 	# person.*` (ADR 068 phase 4).
+
+
+# The `Alumni` read DocPerm exists so an alumnus can open their own profile in
+# Desk. Without a row rule it also handed every alumnus everyone's email and
+# mailing address through `frappe.client.get_list`, past the `show_in_directory`
+# opt-in. The directory itself reads with `frappe.get_all` and applies that
+# opt-in, so it is unaffected by these hooks.
+def get_permission_query_conditions(user=None):
+	from seminary.seminary.guards import is_school_role
+
+	user = user or frappe.session.user
+	if is_school_role(user):
+		return ""
+	return f"`tabAlumni Profile`.`user` = {frappe.db.escape(user)}"
+
+
+def has_permission(doc, ptype=None, user=None):
+	from seminary.seminary.guards import is_school_role
+
+	user = user or frappe.session.user
+	if is_school_role(user):
+		return True
+	return bool(doc.user) and doc.user == user

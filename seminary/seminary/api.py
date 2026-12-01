@@ -5114,8 +5114,8 @@ def course_event(name):
 # is an attempt *counter*: keyed on the applicant and not the IP, so guesses
 # cannot be spread across addresses (p010 H6, p005a A09-4).
 @frappe.whitelist(allow_guest=True)  # nosemgrep: frappe-semgrep.rules.security.guest-whitelisted-method
-@rate_limit(key="applicant_name", limit=20, seconds=3600, ip_based=False)
-def get_application_payment_url(applicant_name: str, key: str | None = None):
+@rate_limit(key="applicant", limit=20, seconds=3600, ip_based=False)
+def get_application_payment_url(applicant: str, key: str | None = None):
 	"""Payment URL + instructions for an applicant's Application invoice (public
 	web form). Delegates to the financial backend; None on a Frappe-only seminary.
 
@@ -5124,6 +5124,10 @@ def get_application_payment_url(applicant_name: str, key: str | None = None):
 	hand over any applicant's payment link — and confirm that the application
 	exists — to anyone willing to try names. Every caller must match the key
 	except staff with ``has_super_access`` (p006 §2.11).
+
+	The parameter is ``applicant`` because the rate-limit ``key`` names a request
+	form field: the /applicant-payment page is reached with ``?applicant=``, and a
+	key naming a field the request lacks makes the limiter throw on every call.
 	"""
 	import hmac
 
@@ -5131,17 +5135,17 @@ def get_application_payment_url(applicant_name: str, key: str | None = None):
 	from seminary.seminary.utils import has_super_access
 
 	if not has_super_access():
-		expected = frappe.db.get_value("Student Applicant", applicant_name, "access_key")
+		expected = frappe.db.get_value("Student Applicant", applicant, "access_key")
 		if not (expected and key and hmac.compare_digest(str(key), str(expected))):
 			frappe.throw(
 				_("This payment link is invalid or has expired."),
 				frappe.PermissionError,
 			)
 
-	if frappe.db.get_value("Student Applicant", applicant_name, "fee_waiver_status") == "Requested":
+	if frappe.db.get_value("Student Applicant", applicant, "fee_waiver_status") == "Requested":
 		# Nothing to pay while a fee waiver is being decided (decisions/113 §5).
 		return None
-	return get_financial_backend().application_payment_url(applicant_name)
+	return get_financial_backend().application_payment_url(applicant)
 
 
 #: What an app's `seminary_applicant_prefill` may fill on a new application: contact and program

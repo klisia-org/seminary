@@ -44,6 +44,7 @@ def get_request(name, token):
 # This one reads the *entire request body* and inserts a File. Token-gated,
 # but with no per-token quota it was the cheapest way to fill a disk from
 # outside the session (p005a A09-4).
+# Guest by design: token-gated and rate-limited.
 @frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep
 @rate_limit(key="name", limit=20, seconds=3600, ip_based=False)
 def upload_attachment(name, token):
@@ -88,6 +89,7 @@ def upload_attachment(name, token):
 	return {"file_url": file_doc.file_url, "file_name": file_doc.file_name}
 
 
+# Guest by design: token-gated and rate-limited.
 @frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep
 @rate_limit(key="name", limit=20, seconds=3600, ip_based=False)
 def submit_letter(name, token, body, attachment_url=None):
