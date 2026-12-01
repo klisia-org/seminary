@@ -34,7 +34,7 @@
 					{{ __('One WebVTT (.vtt) file per language.') }}
 				</p>
 				<CaptionsEditor compact :captions="rows" :videos="videos" @add="add" @remove="remove"
-					@review="review" />
+					@review="review" @edited="edited" />
 			</div>
 		</div>
 	</NodeViewWrapper>
@@ -93,6 +93,11 @@ const review = (index) => {
 			return rest
 		}),
 	})
+}
+
+// Edited words come back as a new file (decisions/102c).
+const edited = (index, url) => {
+	props.updateAttributes({ captions: captions.value.map((c, i) => (i === index ? { ...c, src: url } : c)) })
 }
 
 const remove = (index) => {

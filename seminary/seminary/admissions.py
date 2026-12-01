@@ -152,6 +152,7 @@ def set_status(applicant, status):
 
 def missing(doc):
 	"""What a saved application still lacks before it can be reviewed."""
+	from seminary.seminary import references
 	from seminary.seminary.financial.backend import get_financial_backend
 
 	out = []
@@ -162,6 +163,8 @@ def missing(doc):
 		if not row.signed_agreement:
 			title = frappe.db.get_value("Agreement Template", row.agreement_template, "title")
 			out.append(_("Agreement: {0}").format(title or row.agreement_template))
+	# Referees' references, received or waived by staff (decisions/124 §7).
+	out.extend(references.missing(doc))
 	if doc.get("fee_waiver_status") == "Requested":
 		out.append(_("Fee waiver decision"))
 	elif not cint(doc.paid):
@@ -351,12 +354,14 @@ def overall_percent(review_doc):
 def review_panel(review: str):
 	"""The review form's rubric grid and, once this reviewer is done, the
 	other reviews."""
-	from seminary.seminary import rubrics
+	from seminary.seminary import references, rubrics
 
 	frappe.has_permission(REVIEW, "read", review, throw=True)
 	doc = frappe.get_doc(REVIEW, review)
 	mine = doc.reviewer == frappe.session.user
 	return {
+		# The referees' references, beside the answers (decisions/124 §8).
+		"references": references.for_review(doc.student_applicant),
 		"rubric": rubrics.rubric_payload(doc.rubric) if doc.rubric else None,
 		"scores": _scores(doc.name),
 		"can_edit": mine and doc.status == "Open",

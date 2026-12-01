@@ -377,12 +377,20 @@ frappe.ready(function () {
                 return;
             }
             wf.set_df_property(fieldname, "label", t.label);
-            wf.set_df_property(fieldname, "reqd", t.required ? 1 : 0);
-            wf.set_df_property(
-                fieldname,
-                "description",
-                [t.help, t.required ? __("Add at least one row.") : ""].filter(Boolean).join(" ")
-            );
+            wf.set_df_property(fieldname, "reqd", t.required || t.count ? 1 : 0);
+            var notes = [t.help];
+            if (fieldname === "references") {
+                // Each referee is emailed a link (decisions/124 §2, §5).
+                notes.push(__("We will email each referee a link to send their reference."));
+                if (t.count) notes.push(__("Add at least {0}.", [t.count]));
+                var grid = fields.references && fields.references.grid;
+                if (grid && grid.update_docfield_property) {
+                    grid.update_docfield_property("waives_access", "default", t.waiver_default ? 1 : 0);
+                }
+            } else if (t.required) {
+                notes.push(__("Add at least one row."));
+            }
+            wf.set_df_property(fieldname, "description", notes.filter(Boolean).join(" "));
         });
     }
 

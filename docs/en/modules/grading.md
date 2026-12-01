@@ -190,6 +190,36 @@ marked Repeated, with no credits and out of the GPA. A program can also
 limit how many times a course may be taken; past it, only the registrar
 can enroll the student.
 
+## Academic standing
+
+Each program can set when a student's grades put them on probation, in
+the **Probation Below GPA**, **Probation Below Term GPA** and **Terms on
+Probation Before Suspension** fields. They are part of the catalog year,
+so students keep the rules they entered under. Leave a field at 0 to skip
+that check.
+
+The system checks a student every time a grade is sent or changed, and
+sets a **Standing Flag** on their program enrollment:
+
+- **Probation risk** (or **Suspension risk** for a student already on
+  probation): the grades sent so far this term are below the minimum.
+  The term is still open, so there is time to help.
+- **Probation due**, **Suspension due** or **Good standing due**: all
+  the term's grades are in, and someone needs to record a standing.
+
+The registrar and the student's mentors get a notice when a flag is set.
+Filter the Program Enrollment list by **Standing Flag** to see everyone
+waiting for review.
+
+The system never changes a standing on its own. To record one, open the
+enrollment and choose **Actions → Record Standing**. The Academic
+Standing record keeps the term, the decision, the GPA and credits it was
+based on, and a note for the student, who gets a notice. A
+**Suspension** places an Academic hold, which blocks a new enrollment.
+Recording Good Standing or Probation in a later term lifts the hold. If
+a grade changes after a decision, the enrollment is flagged again. The
+decision itself stays as it was.
+
 ## Transcripts
 
 Students download an **unofficial transcript** (watermarked) from **My

@@ -62,6 +62,7 @@
   "relations_tab",
   "contacts",
   "references",
+  "reference_requests_sent",
   "questions_tab",
   "answers",
   "agreements_tab",
@@ -428,6 +429,15 @@
    "options": "Student Applicant Reference"
   },
   {
+   "fieldname": "reference_requests_sent",
+   "fieldtype": "Check",
+   "label": "Reference Requests Sent",
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1,
+   "description": "Referees were asked through Reference Requests (decisions/124), so received references count toward a complete application."
+  },
+  {
    "fieldname": "questions_tab",
    "fieldtype": "Tab Break",
    "label": "Questions"
@@ -557,9 +567,14 @@
    "link_doctype": "Admission Decision",
    "link_fieldname": "student_applicant",
    "group": "Admission"
+  },
+  {
+   "link_doctype": "Reference Request",
+   "link_fieldname": "student_applicant",
+   "group": "Admission"
   }
  ],
- "modified": "2026-11-25 22:00:00.000000",
+ "modified": "2026-11-30 12:00:00.000000",
  "modified_by": "murilomelodts@gmail.com",
  "module": "Seminary",
  "name": "Student Applicant",

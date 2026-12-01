@@ -113,3 +113,11 @@ class TestVideoStream(IntegrationTestCase):
 		self.assertEqual(hook.return_value.call_args.kwargs["filename"], "Prologue")
 		with self.assertRaises(frappe.ValidationError):
 			vs.download(VIDEO, "slides")
+
+	def test_a_caption_file_opens_as_utf8(self):
+		"""Opened in a tab, a caption without a charset reads "nÃ£o" for "não"."""
+		from seminary.storage.api import _content_type
+
+		self.assertEqual(_content_type("aula-pt-BR.vtt"), "text/vtt; charset=utf-8")
+		self.assertEqual(_content_type("aula.txt"), "text/plain; charset=utf-8")
+		self.assertEqual(_content_type("aula.mp4"), "video/mp4")

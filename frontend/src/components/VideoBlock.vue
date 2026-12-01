@@ -1,5 +1,7 @@
 <template>
-	<div ref="videoContainer" class="video-block group relative">
+	<div class="video-block">
+		<!-- The controls sit on the video itself, not on the block, which also holds the downloads. -->
+		<div ref="videoContainer" class="group relative">
 		<!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- a click on the video is a mouse shortcut for the Play button below, which the keyboard reaches -->
 		<video
 			@timeupdate="updateTime"
@@ -71,6 +73,7 @@
 					<Maximize class="w-4 h-4 text-ink-gray-9" />
 				</template>
 			</Button>
+		</div>
 		</div>
 		<!-- Offline study where the school and course allow it (a lecture streamed by the site). -->
 		<div v-if="downloadKinds.length" class="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-gray-6">

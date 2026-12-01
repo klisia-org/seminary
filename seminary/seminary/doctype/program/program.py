@@ -41,6 +41,7 @@ class Program(WebsiteGenerator):
 
 		self._hydrate_pacing_mode_default()
 		self._validate_admissions_unit()
+		self._validate_reference_questions()
 		self._validate_application_fee_windows()
 		self._validate_progression_settings()
 		self._stamp_course_disabled_on()
@@ -53,6 +54,16 @@ class Program(WebsiteGenerator):
 		from seminary.seminary.catalog_year import validate_program
 
 		validate_program(self)
+
+	def _validate_reference_questions(self):
+		"""Referees answer plain questions, each once (decisions/124 §4)."""
+		seen = set()
+		for row in self.get("reference_questions") or []:
+			if row.question in seen:
+				frappe.throw(_("Row {0}: this reference question is already listed.").format(row.idx))
+			seen.add(row.question)
+			if frappe.db.get_value("Application Question", row.question, "answer_type") == "Table section":
+				frappe.throw(_("Row {0}: a table section can't be a reference question.").format(row.idx))
 
 	def _validate_application_fee_windows(self):
 		"""One window per date, so an application has one window discount (decisions/113 §2)."""

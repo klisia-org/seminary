@@ -1,0 +1,187 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<div class="sem-page" style="max-width: 720px;">
+	{% if not request %}
+	<div class="sem-panel">
+		<h1>{{ _("This link is not valid any more") }}</h1>
+		<p class="sem-lead">{{ _("The reference may already have been sent, or the link has expired or was copied incompletely. If you still want to give a reference, reply to the email you received and we will send you a new link.") }}</p>
+	</div>
+	{% else %}
+	<div class="sem-panel" id="ref-form-panel">
+		<h1>{{ _("Reference for {0}").format(request.applicant) | e }}</h1>
+		<p class="sem-lead">
+			{{ _("{0} has applied to {1} and named you, {2}, as a reference. Thank you for telling us about them.").format(request.applicant, request.program, request.referee) | e }}
+		</p>
+		<p>
+			{% if request.waived %}
+			{{ _("The applicant has waived the right to read your reference. It is read only by the people who decide on the application.") }}
+			{% else %}
+			{{ _("The applicant has not waived the right to read your reference. If they become a student, they may ask to read it.") }}
+			{% endif %}
+		</p>
+		{% if expires %}
+		<p class="text-muted">{{ _("This link works until {0}.").format(expires) | e }}</p>
+		{% endif %}
+
+		<form id="ref-form" novalidate>
+			{% set ns = namespace(group=None) %}
+			{% for q in request.questions %}
+			{% if q.group and q.group != ns.group %}{% set ns.group = q.group %}<h2 class="h4 mt-4">{{ q.group | e }}</h2>{% endif %}
+			{% set qid = "q-" ~ loop.index %}
+			<div class="form-group" data-question="{{ q.question | e }}" data-type="{{ q.answer_type | e }}">
+				{% if q.answer_type == "Check" %}
+				<div class="form-check">
+					<input id="{{ qid }}" type="checkbox" class="form-check-input" value="1" {% if q.required %}required{% endif %}>
+					<label for="{{ qid }}" class="form-check-label">{{ q.label | e }}{% if q.required %} *{% endif %}</label>
+				</div>
+				{% else %}
+				<label for="{{ qid }}">{{ q.label | e }}{% if q.required %} *{% endif %}</label>
+				{% if q.answer_type == "Long text" %}
+				<textarea id="{{ qid }}" class="form-control" rows="5" maxlength="10000" {% if q.required %}required{% endif %}></textarea>
+				{% elif q.answer_type == "Select" %}
+				<select id="{{ qid }}" class="form-control" {% if q.required %}required{% endif %}>
+					<option value=""></option>
+					{% for value, label in q.choices %}<option value="{{ value | e }}">{{ label | e }}</option>{% endfor %}
+				</select>
+				{% else %}
+				<input id="{{ qid }}" class="form-control" maxlength="500"
+					type="{{ {'Date': 'date', 'Number': 'number', 'Email': 'email', 'Phone': 'tel'}.get(q.answer_type, 'text') }}"
+					{% if q.answer_type == "Number" %}step="any"{% endif %}
+					{% if q.required %}required{% endif %}>
+				{% endif %}
+				{% endif %}
+				{% if q.help %}<small class="form-text text-muted">{{ q.help | e }}</small>{% endif %}
+			</div>
+			{% endfor %}
+
+			<h2 class="h4 mt-4">{{ _("Your letter") }}</h2>
+			<p class="text-muted">
+				{% if request.questions %}{{ _("Optional. Write it here or attach it.") }}{% else %}{{ _("Write your reference here or attach a letter.") }}{% endif %}
+			</p>
+			<div class="form-group">
+				<label for="ref-letter-text">{{ _("Letter") }}</label>
+				<textarea id="ref-letter-text" class="form-control" rows="8" maxlength="20000"></textarea>
+			</div>
+			<div class="form-group">
+				<label for="ref-letter-file">{{ _("Attach a letter (PDF, Word or image, up to 10 MB)") }}</label>
+				<input id="ref-letter-file" type="file" class="form-control" accept="{{ letter_extensions }}">
+			</div>
+			<div class="form-check mb-3">
+				<input id="ref-confirm" type="checkbox" class="form-check-input" required>
+				<label for="ref-confirm" class="form-check-label">
+					{{ _("I am {0}, and this reference is my own.").format(request.referee) | e }}
+				</label>
+			</div>
+			<p class="text-muted">{{ _("You can't change your reference after you send it.") }}</p>
+			<p class="text-danger" id="ref-error" role="alert" style="display: none;"></p>
+			<button type="submit" class="sem-btn" id="ref-submit">{{ _("Send reference") }}</button>
+		</form>
+
+		<details class="mt-4">
+			<summary>{{ _("I can't give a reference") }}</summary>
+			<form id="ref-decline-form" class="mt-2">
+				<div class="form-group">
+					<label for="ref-decline-reason">{{ _("Reason (optional, shared with the school only)") }}</label>
+					<textarea id="ref-decline-reason" class="form-control" rows="3" maxlength="1000"></textarea>
+				</div>
+				<button type="submit" class="btn btn-default">{{ _("Decline") }}</button>
+			</form>
+		</details>
+	</div>
+	<div class="sem-success" id="ref-done" style="display: none;" role="status">
+		<div class="sem-success__check">&#10003;</div>
+		<h1>{{ _("Thank you") }}</h1>
+		<p class="sem-lead">{{ _("We have your reference.") }}</p>
+	</div>
+	<div class="sem-panel" id="ref-declined" style="display: none;" role="status">
+		<h1>{{ _("Thank you for letting us know") }}</h1>
+		<p class="sem-lead">{{ _("We will tell the applicant, so they can ask someone else.") }}</p>
+	</div>
+	{% endif %}
+</div>
+{% endblock %}
+
+{% block script %}
+{% if request %}
+<script>
+frappe.ready(() => {
+	const TOKEN = {{ token | tojson }};
+	const MAX = 10 * 1024 * 1024;
+	const form = document.getElementById("ref-form");
+	const error = document.getElementById("ref-error");
+	const button = document.getElementById("ref-submit");
+
+	function fail(text) {
+		error.textContent = text;
+		error.style.display = "";
+		button.disabled = false;
+	}
+
+	function readFile(file) {
+		return new Promise((resolve, reject) => {
+			const reader = new FileReader();
+			reader.onload = () => resolve(reader.result);
+			reader.onerror = reject;
+			reader.readAsDataURL(file);
+		});
+	}
+
+	form.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		error.style.display = "none";
+		if (!form.checkValidity()) {
+			form.reportValidity();
+			return;
+		}
+		button.disabled = true;
+		const answers = {};
+		form.querySelectorAll("[data-question]").forEach((box) => {
+			const input = box.querySelector("input, textarea, select");
+			answers[box.dataset.question] =
+				box.dataset.type === "Check" ? (input.checked ? "1" : "0") : input.value.trim();
+		});
+		const args = {
+			token: TOKEN,
+			confirmed: 1,
+			answers: JSON.stringify(answers),
+			letter_text: document.getElementById("ref-letter-text").value,
+		};
+		const file = document.getElementById("ref-letter-file").files[0];
+		if (file) {
+			if (file.size > MAX) return fail({{ _("The letter is larger than 10 MB.") | tojson }});
+			try {
+				args.letter_data = await readFile(file);
+				args.letter_name = file.name;
+			} catch (e) {
+				return fail({{ _("The letter could not be read. Choose the file again.") | tojson }});
+			}
+		}
+		frappe.call({
+			method: "seminary.seminary.references.submit",
+			type: "POST",
+			args,
+			callback: () => {
+				document.getElementById("ref-form-panel").style.display = "none";
+				document.getElementById("ref-done").style.display = "";
+			},
+			error: () => fail({{ _("We could not send your reference. Check the fields and try again.") | tojson }}),
+		});
+	});
+
+	document.getElementById("ref-decline-form").addEventListener("submit", (event) => {
+		event.preventDefault();
+		frappe.call({
+			method: "seminary.seminary.references.decline",
+			type: "POST",
+			args: { token: TOKEN, reason: document.getElementById("ref-decline-reason").value },
+			callback: () => {
+				document.getElementById("ref-form-panel").style.display = "none";
+				document.getElementById("ref-declined").style.display = "";
+			},
+		});
+	});
+});
+</script>
+{% endif %}
+{% endblock %}

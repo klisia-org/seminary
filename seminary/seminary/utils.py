@@ -1779,6 +1779,8 @@ def get_lesson_creation_details(course: str, chapter: str | int, lesson: str | i
 				"exam",
 				"allow_discuss",
 				"transcript",
+				# decisions/102c
+				"transcript_source",
 				# decisions/110
 				"lti_tool",
 				"lti_url",

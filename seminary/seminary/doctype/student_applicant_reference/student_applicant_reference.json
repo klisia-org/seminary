@@ -8,7 +8,9 @@
   "full_name",
   "relation",
   "phone",
-  "email"
+  "email",
+  "waives_access",
+  "reference_request"
  ],
  "fields": [
   {
@@ -33,7 +35,7 @@
    "label": "Phone",
    "options": "Phone",
    "in_list_view": 1,
-   "columns": 2
+   "columns": 1
   },
   {
    "fieldname": "email",
@@ -42,10 +44,24 @@
    "options": "Email",
    "in_list_view": 1,
    "columns": 3
+  },
+  {
+   "fieldname": "waives_access",
+   "fieldtype": "Check",
+   "label": "I waive my right to read this reference",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "reference_request",
+   "fieldtype": "Link",
+   "label": "Reference Request",
+   "options": "Reference Request",
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-11-24 12:00:00.000000",
+ "modified": "2026-11-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Student Applicant Reference",

@@ -31,6 +31,50 @@
 	{% endif %}
 	{% endif %}
 
+	{% if references %}
+	<div class="sem-panel" id="references-panel">
+		<h2>{{ _("Your references") }}</h2>
+		<p class="text-muted">{{ _("We email each referee a link. You see whether a reference has arrived, never what it says.") }}</p>
+		<ul class="list-unstyled">
+			{% for r in references %}
+			<li class="mb-3">
+				<strong>{{ r.full_name | e }}</strong>{% if r.relation %} · {{ _(r.relation) }}{% endif %} ·
+				{% if r.status == "Requested" %}{{ _("Waiting for the reference") }}
+				{% elif r.status == "Received" %}{{ _("Received") }}
+				{% elif r.status == "Waived" %}{{ _("Not needed") }}
+				{% elif r.status == "Declined" %}{{ _("Declined. Please name another referee.") }}
+				{% elif r.status == "Expired" %}{{ _("No answer in time. Please name another referee or check the email address.") }}
+				{% endif %}
+				{% if r.can_change %}
+				<details class="mt-1">
+					<summary>{% if r.status == "Requested" %}{{ _("Correct the email or name another referee") }}{% else %}{{ _("Name another referee") }}{% endif %}</summary>
+					<form class="ref-change mt-2" data-request="{{ r.name | e }}">
+						<div class="form-group">
+							<label for="rc-name-{{ loop.index }}">{{ _("Name") }} *</label>
+							<input id="rc-name-{{ loop.index }}" name="full_name" class="form-control" required maxlength="140" value="{{ r.full_name | e if r.status == 'Requested' else '' }}">
+						</div>
+						<div class="form-group">
+							<label for="rc-email-{{ loop.index }}">{{ _("Email") }} *</label>
+							<input id="rc-email-{{ loop.index }}" name="email" type="email" class="form-control" required maxlength="140">
+						</div>
+						<div class="form-group">
+							<label for="rc-relation-{{ loop.index }}">{{ _("Relation") }}</label>
+							<select id="rc-relation-{{ loop.index }}" name="relation" class="form-control">
+								<option value=""></option>
+								{% for rel in relations %}<option value="{{ rel | e }}" {% if rel == r.relation %}selected{% endif %}>{{ _(rel) }}</option>{% endfor %}
+							</select>
+						</div>
+						<p class="text-danger ref-change-error" role="alert" style="display: none;"></p>
+						<button type="submit" class="sem-btn">{{ _("Send the link") }}</button>
+					</form>
+				</details>
+				{% endif %}
+			</li>
+			{% endfor %}
+		</ul>
+	</div>
+	{% endif %}
+
 	{% if waiver_pending %}
 	<div class="sem-panel">
 		<h2>{{ _("Your fee waiver request") }}</h2>
@@ -67,4 +111,34 @@
 	</div>
 	{% endif %}
 </div>
+{% endblock %}
+
+{% block script %}
+{% if references %}
+<script>
+frappe.ready(() => {
+	document.querySelectorAll("form.ref-change").forEach((form) => {
+		form.addEventListener("submit", (event) => {
+			event.preventDefault();
+			const error = form.querySelector(".ref-change-error");
+			error.style.display = "none";
+			const args = Object.fromEntries(new FormData(form).entries());
+			args.applicant = {{ applicant_name | tojson }};
+			args.key = {{ access_key | tojson }};
+			args.request = form.dataset.request;
+			frappe.call({
+				method: "seminary.seminary.references.change_referee",
+				type: "POST",
+				args,
+				callback: () => window.location.reload(),
+				error: () => {
+					error.textContent = {{ _("We could not change this referee. Check the name and email and try again.") | tojson }};
+					error.style.display = "";
+				},
+			});
+		});
+	});
+});
+</script>
+{% endif %}
 {% endblock %}

@@ -43,6 +43,9 @@
   "min_graduation_gpa",
   "repeat_policy",
   "max_attempts",
+  "standing_min_gpa",
+  "standing_min_term_gpa",
+  "standing_probation_terms",
   "column_break_gpa",
   "honors_levels",
   "cbe_section",
@@ -93,6 +96,9 @@
   "application_fee_windows",
   "questions_section",
   "application_questions",
+  "references_section",
+  "references_required",
+  "reference_questions",
   "connections_tab"
  ],
  "fields": [
@@ -648,6 +654,25 @@
    "options": "Program Application Question"
   },
   {
+   "fieldname": "references_section",
+   "fieldtype": "Section Break",
+   "label": "References"
+  },
+  {
+   "fieldname": "references_required",
+   "fieldtype": "Int",
+   "label": "References Required",
+   "non_negative": 1,
+   "description": "How many references must be received before the application is reviewed. Left at 0, one is required when the References section is required."
+  },
+  {
+   "fieldname": "reference_questions",
+   "fieldtype": "Table",
+   "label": "Reference Questions",
+   "options": "Program Application Question",
+   "description": "What referees answer. Without questions, referees are asked only for a letter."
+  },
+  {
    "depends_on": "eval:!doc.is_free",
    "fieldname": "application_fee_section",
    "fieldtype": "Section Break",
@@ -666,6 +691,32 @@
    "fieldtype": "Table",
    "label": "Discount Windows",
    "options": "Application Fee Window"
+  },
+  {
+   "fieldname": "standing_min_gpa",
+   "fieldtype": "Float",
+   "label": "Probation Below GPA",
+   "precision": "2",
+   "non_negative": 1,
+   "description": "Flag a student for probation when their cumulative GPA falls below this. 0 = not checked.",
+   "depends_on": "eval:!doc.is_ongoing"
+  },
+  {
+   "fieldname": "standing_min_term_gpa",
+   "fieldtype": "Float",
+   "label": "Probation Below Term GPA",
+   "precision": "2",
+   "non_negative": 1,
+   "description": "Flag a student for probation when their GPA for one term falls below this. 0 = not checked.",
+   "depends_on": "eval:!doc.is_ongoing"
+  },
+  {
+   "fieldname": "standing_probation_terms",
+   "fieldtype": "Int",
+   "label": "Terms on Probation Before Suspension",
+   "non_negative": 1,
+   "description": "After this many terms on probation, a student still below the minimum is flagged for suspension. 0 = never flag for suspension.",
+   "depends_on": "eval:!doc.is_ongoing"
   }
  ],
  "has_web_view": 1,
@@ -690,7 +741,7 @@
   }
  ],
  "make_attachments_public": 1,
- "modified": "2026-11-28 12:00:00.000000",
+ "modified": "2026-11-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Program",

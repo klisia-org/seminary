@@ -60,11 +60,21 @@ def presign_ttl() -> int:
 	return int(frappe.conf.get("storage_presign_ttl") or DEFAULT_PRESIGN_TTL)
 
 
+#: Text the browser shows in a tab. Without a charset it guesses Latin-1, so "não" reads "nÃ£o".
+#: WebVTT is UTF-8 by definition; Seminary writes its transcripts in UTF-8 too.
+UTF8_TYPES = ("text/vtt", "text/plain")
+
+
+def _content_type(file_name):
+	content_type = mimetypes.guess_type(file_name)[0]
+	return f"{content_type}; charset=utf-8" if content_type in UTF8_TYPES else content_type
+
+
 # Generous on purpose: one lesson page can pull dozens of objects, and a
 # limit that breaks a video scrub is worse than no limit. What this stops is
 # the unauthenticated flood p005a A09-2 describes, not a student watching a
 # lecture (p010 H6).
-@frappe.whitelist(allow_guest=True, methods=["GET", "HEAD"])
+@frappe.whitelist(allow_guest=True, methods=["GET", "HEAD"])  # nosemgrep -- read access checked below
 @rate_limit(limit=600, seconds=60, ip_based=True)
 def download_file(key: str, fid: str | None = None, download: int | str = 0):
 	"""Resolve `key` to a File, check read permission, redirect to a presigned URL."""
@@ -101,7 +111,7 @@ def download_file(key: str, fid: str | None = None, download: int | str = 0):
 		key,
 		ttl=ttl,
 		file_name=file_name,
-		content_type=mimetypes.guess_type(file_name)[0],
+		content_type=_content_type(file_name),
 		as_attachment=as_attachment,
 	)
 

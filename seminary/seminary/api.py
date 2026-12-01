@@ -1987,8 +1987,25 @@ def _best_attempt_per_course(pec_rows):
 			"grade_code": pec.pec_finalgradecode,
 			"grade_num": pec.pec_finalgradenum,
 			"status": pec.status,
+			"transfer": _transfer_source(pec),
 		}
 	return best
+
+
+def _transfer_source(pec):
+	"""Where a transfer row came from (decisions/117 §4), or None for a course taken here."""
+	if not pec.get("is_transfer"):
+		return None
+	partner = pec.get("partner_seminary")
+	return {
+		"partner_seminary": partner,
+		"partner_name": (
+			frappe.db.get_value("Partner Seminary", partner, "partner_seminary_name") if partner else None
+		)
+		or partner,
+		"source_course_code": pec.get("source_course_code"),
+		"source_term": pec.get("source_term"),
+	}
 
 
 _SATISFIED_STATUSES = ("Completed", "Exempt", "Waived")
@@ -2046,7 +2063,232 @@ def _mandatory_course_line(course, student_courses, in_progress_courses, exempte
 			(shown["credits"] if shown else 0) if substituted and status == "Completed" else None
 		),
 		"exception": exception,
+		# Met by a transfer row (decisions/117 §4).
+		"transfer": shown["transfer"] if shown and status == "Completed" else None,
 	}
+
+
+def _audit_disclaimer(program, catalog_year, emphases):
+	"""Name what the audit was read against (decisions/117 §1)."""
+	if catalog_year and emphases:
+		return _(
+			"This audit reads the {0} catalog of {1} and the emphases declared when it was generated: {2}."
+		).format(catalog_year, program, ", ".join(emphases))
+	if catalog_year:
+		return _(
+			"This audit reads the {0} catalog of {1}, with no emphasis declared when it was generated."
+		).format(catalog_year, program)
+	if emphases:
+		return _("This audit reads {0} and the emphases declared when it was generated: {1}.").format(
+			program, ", ".join(emphases)
+		)
+	return _("This audit reads {0}, with no emphasis declared when it was generated.").format(program)
+
+
+def _audit_leveling(pe, student_courses, in_progress_courses):
+	"""The leveling plan (058), one line per row. A Required leveling course not yet
+	passed blocks, as it does in graduation_candidate (decisions/117 §2)."""
+	from seminary.seminary.leveling import (
+		COURSE_EXEMPTION,
+		LEVELING_COURSE,
+		PLACEMENT_ASSESSMENT,
+		REQUIREMENT_WAIVER,
+	)
+
+	rows = []
+	for row in pe.get("leveling") or []:
+		passed = bool(row.course) and (student_courses.get(row.course) or {}).get("status") == "Pass"
+		blocking = False
+		if row.kind == LEVELING_COURSE:
+			label = _course_title(row.course)
+			if passed:
+				status = "Completed"
+			elif row.resolution == "Exempt":
+				status = "Exempt"
+			elif row.resolution == "Pending":
+				status = "Pending"
+			elif row.course in in_progress_courses or (
+				row.course in student_courses and not student_courses[row.course]["status"]
+			):
+				status = "In Progress"
+			else:
+				status = "Not Started"
+			blocking = row.resolution == "Required" and not passed
+		elif row.kind == COURSE_EXEMPTION:
+			label, status = _course_title(row.course), "Exempt"
+		elif row.kind == PLACEMENT_ASSESSMENT:
+			label = row.gating_assessment
+			status = "Scored" if row.score is not None else "Pending"
+		elif row.kind == REQUIREMENT_WAIVER:
+			label = row.graduation_requirement_item
+			status = "Waived"
+		else:
+			continue
+		rows.append(
+			{
+				"kind": row.kind,
+				"label": label or row.course or "",
+				"course": row.course,
+				"resolution": row.resolution,
+				"score": row.score,
+				"status": status,
+				"required": row.kind == LEVELING_COURSE and row.resolution == "Required",
+				"blocking": blocking,
+			}
+		)
+	return rows
+
+
+def _course_title(course):
+	if not course:
+		return ""
+	return frappe.db.get_value("Course", course, "course_name") or course
+
+
+def _audit_other_courses(
+	pe,
+	program,
+	active_emphases,
+	program_courses,
+	courses_in_emphases,
+	student_courses,
+	in_progress_courses,
+	exceptions,
+):
+	"""Passed and in-progress courses that aren't listed under the program's or a track's
+	required courses (decisions/117 §5). Each says what it counts toward: the electives, an
+	emphasis's credits, or nothing (a leveling course)."""
+	from seminary.seminary.catalog_year import course_credits, track, track_courses
+	from seminary.seminary.leveling import leveling_sets
+
+	listed = {c for c, pc in program_courses.items() if pc["required"]} | courses_in_emphases
+	# A substitute is shown under the course it stands in for (098).
+	listed |= {
+		ex.substitute_course
+		for course, ex in exceptions.items()
+		if course in listed and ex.status == "Approved" and ex.kind == "Substitution" and ex.substitute_course
+	}
+	leveling_courses = leveling_sets(pe.name)[2]
+	track_of = {}
+	for emphasis in active_emphases:
+		emphasis_track = track(program, emphasis.emphasis_track)
+		if not emphasis_track:
+			continue
+		for row in track_courses(program, emphasis.emphasis_track):
+			track_of.setdefault(row.program_track_course, emphasis_track.track_name)
+
+	taken = {}
+	for course, sc in student_courses.items():
+		if sc["status"] == "Pass":
+			taken[course] = ("Completed", sc)
+		elif not sc["status"] or sc["status"] == "Enrolled":
+			taken[course] = ("In Progress", sc)
+	for course in in_progress_courses:
+		taken.setdefault(course, ("In Progress", None))
+
+	rows = []
+	for course, (status, sc) in taken.items():
+		if course in listed:
+			continue
+		credits = (sc or {}).get("credits") or (program_courses.get(course) or {}).get("credits")
+		if not credits:
+			credits = course_credits(pe, course)
+		if course in leveling_courses:
+			counts_toward = None
+		elif course in track_of:
+			counts_toward = track_of[course]
+		else:
+			counts_toward = "Elective"
+		rows.append(
+			{
+				"course": course,
+				"course_name": (program_courses.get(course) or {}).get("course_name")
+				or _course_title(course),
+				"credits": credits_of(credits),
+				"status": status,
+				"grade_code": (sc or {}).get("grade_code"),
+				"academic_term": (sc or {}).get("academic_term"),
+				"counts_toward": counts_toward,
+				"leveling": course in leveling_courses,
+				"transfer": (sc or {}).get("transfer") if status == "Completed" else None,
+			}
+		)
+	rows.sort(key=lambda r: (r["status"] != "Completed", r["course_name"]))
+	return rows
+
+
+def _audit_limits(pe, program, transfer_credits):
+	"""The floors and limits a catalog sets, as lines (decisions/117 §3). Only the GPA
+	minimum blocks; the transfer cap and the time limit are shown."""
+	limits = []
+	min_gpa = flt(program.get("min_graduation_gpa"))
+	if min_gpa > 0 and not program.is_ongoing:
+		gpa = flt(pe.current_gpa)
+		below = gpa < min_gpa
+		limits.append(
+			{
+				"key": "gpa",
+				"label": _("GPA"),
+				"value": gpa,
+				"limit": min_gpa,
+				"detail": _("Minimum {0}").format(min_gpa),
+				"state": "over" if below else "ok",
+				"blocking_label": (
+					_("GPA {0} is below the minimum of {1}").format(flt(gpa, 2), min_gpa) if below else None
+				),
+			}
+		)
+	cap = credits_of(program.get("max_transfer_credits"))
+	if cap > 0:
+		limits.append(
+			{
+				"key": "transfer",
+				"label": _("Transfer credits"),
+				"value": transfer_credits,
+				"limit": cap,
+				"detail": _("{0} of {1} allowed").format(transfer_credits, cap),
+				"state": "over" if transfer_credits > cap else "ok",
+			}
+		)
+	if pe.max_graduation_date and not program.is_ongoing:
+		state = _graduate_by_state(pe.max_graduation_date)
+		limits.append(
+			{
+				"key": "graduate_by",
+				"label": _("Graduate by"),
+				"value": pe.max_graduation_date,
+				"limit": pe.max_graduation_date,
+				"detail": {
+					"over": _("The time limit has passed"),
+					"warn": _("This is the last term before the time limit"),
+				}.get(state, ""),
+				"state": state,
+			}
+		)
+	return limits
+
+
+def _graduate_by_state(deadline, on=None):
+	"""'over' once the graduate-by date has passed, 'warn' from the start of the last term
+	that begins before it, else 'ok' (decisions/117 §3). When the school hasn't set up terms
+	that far ahead, no term is known to be the last one, and it stays 'ok'."""
+	on, deadline = getdate(on), getdate(deadline)
+	if on > deadline:
+		return "over"
+	last = frappe.get_all(
+		"Academic Term",
+		filters={"term_start_date": ("<=", deadline)},
+		fields=["term_start_date", "term_end_date"],
+		order_by="term_start_date desc",
+		limit=1,
+	)
+	if not last:
+		return "ok"
+	last = last[0]
+	ends_before = not last.term_end_date or getdate(last.term_end_date) < deadline
+	if ends_before and not frappe.db.exists("Academic Term", {"term_start_date": (">", deadline)}):
+		return "ok"
+	return "warn" if on >= getdate(last.term_start_date) else "ok"
 
 
 def _program_audit(program_enrollment):
@@ -2149,6 +2391,7 @@ def _program_audit(program_enrollment):
 					"status": status,
 					"grade_code": line["grade_code"],
 					"exception": line["exception"],
+					"transfer": line["transfer"],
 				}
 			)
 			courses_in_emphases.add(tc.program_track_course)
@@ -2199,6 +2442,7 @@ def _program_audit(program_enrollment):
 				"grade_num": line["grade_num"],
 				"earned_credits": line["earned_credits"],
 				"exception": line["exception"],
+				"transfer": line["transfer"],
 			}
 		)
 
@@ -2206,8 +2450,9 @@ def _program_audit(program_enrollment):
 	mandatory_courses.sort(key=lambda x: (x["course_term"], x["course_name"]))
 	result["mandatory_courses"] = mandatory_courses
 
-	# Add disclaimer
-	result["disclaimer"] = "This audit reflects the declared emphasis at the time of generation."
+	# What the audit reads (decisions/117 §1): the program, its catalog year, the declared emphases.
+	result["declared_emphases"] = [e["track_name"] for e in emphases_data]
+	result["disclaimer"] = _audit_disclaimer(pe.program, program.catalog_year, result["declared_emphases"])
 	# The school's letter head, rendered server-side for the printable view.
 	from seminary.seminary.doctype.seminary_announcement.seminary_announcement import letterhead_head_html
 
@@ -2244,6 +2489,32 @@ def _program_audit(program_enrollment):
 		else 0
 	)
 
+	# Transfer credit (decisions/117 §4): the share of earned credits that came from another school.
+	transfer_credits = credits_of(
+		sum(
+			flt(sc["credits"]) for sc in student_courses.values() if sc["transfer"] and sc["status"] == "Pass"
+		)
+	)
+	result["transfer_credits_earned"] = transfer_credits
+
+	# Leveling (058), each row with its status (decisions/117 §2).
+	result["leveling"] = _audit_leveling(pe, student_courses, in_progress_courses)
+
+	# Courses outside the requirements (decisions/117 §5).
+	result["other_courses"] = _audit_other_courses(
+		pe,
+		program,
+		active_emphases,
+		program_courses,
+		courses_in_emphases,
+		student_courses,
+		in_progress_courses,
+		exceptions,
+	)
+
+	# Floors and limits (decisions/117 §3).
+	result["limits"] = _audit_limits(pe, program, transfer_credits)
+
 	# Ongoing programs have no graduation concept — short-circuit the eligibility
 	# block and return `graduation_eligible=None` so frontends can distinguish
 	# "not applicable" from "blocked".
@@ -2251,36 +2522,54 @@ def _program_audit(program_enrollment):
 		result["graduation_requirements"] = []
 		result["graduation_policy"] = pe.graduation_policy
 		result["expected_graduation_date"] = pe.expected_graduation_date
+		result["blocking"] = []
 		result["graduation_eligible"] = None
 		return result
 
-	# Graduation eligibility check
-	graduation_eligible = True
-
-	# GPA floor (ADR 057): a minimum cumulative GPA can gate graduation.
-	min_gpa = float(program.get("min_graduation_gpa") or 0)
-	if min_gpa > 0 and float(pe.current_gpa or 0) < min_gpa:
-		graduation_eligible = False
+	# One answer to "eligible" (decisions/117 §2): every unmet condition is a labelled line,
+	# and the student is eligible only when there are none. It reads what the graduation
+	# check (graduation_candidate) reads.
+	blocking = [limit["blocking_label"] for limit in result["limits"] if limit.get("blocking_label")]
 
 	if program.program_type == "Credits-based":
 		if credits_of(pe.totalcredits) < effective_total:
-			graduation_eligible = False
+			blocking.append(
+				_("Credits: {0} of {1} earned").format(
+					credits_of(pe.totalcredits), credits_of(effective_total)
+				)
+			)
 	elif program.program_type == "Time-based":
 		if (pe.current_std_term or 0) < (program.terms_complete or 0):
-			graduation_eligible = False
+			blocking.append(
+				_("Terms: term {0} of {1}").format(pe.current_std_term or 0, program.terms_complete or 0)
+			)
 
-	# All mandatory program courses passed?
-	if any(mc["status"] not in _SATISFIED_STATUSES for mc in mandatory_courses):
-		graduation_eligible = False
+	unmet = [
+		mc["course_name"] or mc["course"]
+		for mc in mandatory_courses
+		if mc["status"] not in _SATISFIED_STATUSES
+	]
+	if unmet:
+		blocking.append(_("Required courses not completed: {0}").format(", ".join(unmet)))
 
-	# All emphasis requirements met?
 	for emph in emphases_data:
 		if emph["advisory_only"]:
 			continue
 		if emph["credits_capped"] < emph["credits_required"]:
-			graduation_eligible = False
+			blocking.append(
+				_("{0}: {1} of {2} credits").format(
+					emph["track_name"], emph["credits_capped"], emph["credits_required"]
+				)
+			)
 		if emph["mandatory_remaining"]:
-			graduation_eligible = False
+			names = [
+				mc["course_name"]
+				for mc in emph["mandatory_courses"]
+				if mc["status"] not in _SATISFIED_STATUSES
+			]
+			blocking.append(
+				_("{0}: required courses not completed: {1}").format(emph["track_name"], ", ".join(names))
+			)
 
 	# Fallback emphasis check
 	if not active_emphases and program.fallback_emphasis:
@@ -2293,19 +2582,30 @@ def _program_audit(program_enrollment):
 			if fallback_track.max_credits and fallback_track.max_credits > 0:
 				fallback_credits = min(fallback_credits, fallback_track.max_credits)
 			if fallback_credits < (fallback_track.addcredits or 0):
-				graduation_eligible = False
+				blocking.append(
+					_("{0}: {1} of {2} credits").format(
+						fallback_track.track_name or program.fallback_emphasis,
+						credits_of(fallback_credits),
+						credits_of(fallback_track.addcredits),
+					)
+				)
+
+	unmet_leveling = [row["label"] for row in result["leveling"] if row["blocking"]]
+	if unmet_leveling:
+		blocking.append(_("Leveling courses not passed: {0}").format(", ".join(unmet_leveling)))
 
 	# Graduation requirements (non-course evidence: letters, theses, manual
 	# verifications, etc.) — see seminary/seminary/graduation.py
 	from seminary.seminary.graduation import evaluate_activation
 
 	grad_requirements = []
-	grad_requirements_blocking = False
 	for sgr in pe.graduation_requirements or []:
 		active = evaluate_activation(sgr, pe)
 		satisfied = sgr.status in ("Fulfilled", "Waived")
-		if sgr.mandatory and active and not satisfied:
-			grad_requirements_blocking = True
+		# A row that blocks the graduation request blocks whether or not it is active yet,
+		# as graduation_candidate._has_pending_blocker reads it.
+		if sgr.mandatory and not satisfied and (active or sgr.blocks_graduation_request):
+			blocking.append(_("Graduation requirement not met: {0}").format(sgr.requirement_name))
 		has_choice, chosen_label = _requirement_choice_summary(sgr)
 		grad_requirements.append(
 			{
@@ -2350,9 +2650,6 @@ def _program_audit(program_enrollment):
 	result["graduation_policy"] = pe.graduation_policy
 	result["expected_graduation_date"] = pe.expected_graduation_date
 
-	if grad_requirements_blocking:
-		graduation_eligible = False
-
 	# Sections other apps add to the audit: each `program_audit_sections` hook is
 	# fn(pe, program_view) -> [{title, items: [{label, status, detail}], blocking}].
 	result["counts_credits"] = program.get("counts_credits", True)
@@ -2361,9 +2658,10 @@ def _program_audit(program_enrollment):
 		for section in frappe.get_attr(path)(pe, program) or []:
 			result["extra_sections"].append(section)
 			if section.get("blocking"):
-				graduation_eligible = False
+				blocking.append(_("Not met: {0}").format(section.get("title")))
 
-	result["graduation_eligible"] = graduation_eligible
+	result["blocking"] = blocking
+	result["graduation_eligible"] = not blocking
 
 	# Graduation Request CTA inputs (consumed by ProgramAudit.vue).
 	from seminary.seminary.graduation_candidate import (
@@ -3377,47 +3675,19 @@ def courses_for_student(program_ce: str):
 	# Get available scheduled courses for the student based on program enrollment,
 	# emphasis tracks (from child table), academic term, and prerequisites
 
+	# What the student may register for (decisions/117 §6): their catalog's courses and the
+	# track courses of their active emphases, plus the live Program's, so a course their
+	# catalog requires stays registrable after the Program drops it.
+	registrable = registrable_courses(pgen_name)
+	if not registrable:
+		return []
 	courses = frappe.db.sql(
 		"""SELECT cs.course
         FROM `tabCourse Schedule` cs
         INNER JOIN `tabAcademic Term` aterm ON aterm.name = cs.academic_term
         WHERE cs.workflow_state = 'Open for Enrollment'
             AND aterm.open = '1'
-            AND cs.course IN (
-                (SELECT pc.course
-                FROM `tabProgram Enrollment` pe
-                INNER JOIN `tabProgram Course` pc ON pe.program = pc.parent
-                WHERE pe.name = %s AND pc.disabled = 0)
-                UNION
-                (SELECT ptc.program_track_course
-                FROM `tabProgram Enrollment` pe
-                INNER JOIN `tabProgram Enrollment Emphasis` pee ON pee.parent = pe.name
-                INNER JOIN `tabProgram Track Courses` ptc
-                    ON ptc.parent = pe.program
-                    AND ptc.program_track = pee.emphasis_track
-                WHERE pe.pgmenrol_active = '1'
-                    AND pee.status = 'Active'
-                    AND pe.name = %s)
-            )
-            AND cs.course NOT IN (
-                SELECT pc.course
-                FROM `tabProgram` p
-                INNER JOIN `tabProgram Course` pc ON p.name = pc.parent
-                INNER JOIN `tabProgram Enrollment` pe ON p.name = pe.program
-                WHERE pe.name = %s
-                    AND p.program_type = 'Time-based'
-                    AND pc.course_term > pe.current_std_term
-                    AND pc.disabled = 0
-            )
-            AND cs.course NOT IN (
-                SELECT ptc.program_track_course
-                FROM `tabProgram` p
-                INNER JOIN `tabProgram Track Courses` ptc ON p.name = ptc.parent
-                INNER JOIN `tabProgram Enrollment` pe ON p.name = pe.program
-                WHERE pe.name = %s
-                    AND p.program_type = 'Time-based'
-                    AND ptc.term > pe.current_std_term
-            )
+            AND cs.course IN %s
             AND cs.course NOT IN (
                 SELECT cei.course_data
                 FROM `tabCourse Enrollment Individual` cei
@@ -3431,7 +3701,7 @@ def courses_for_student(program_ce: str):
                     AND COALESCE(pec.status, '') != 'Fail'
                     AND cei.program_ce = %s
             )""",
-		(pgen_name, pgen_name, pgen_name, pgen_name, pgen_name),
+		(tuple(registrable), pgen_name),
 		as_list=1,
 	)
 	# Prerequisites and replaced courses are checked by the same functions as
@@ -3451,6 +3721,61 @@ def courses_for_student(program_ce: str):
 		for course in dict.fromkeys(row[0] for row in courses)
 		if not unmet_prerequisites(pgen_name, course, satisfied) and not replaces_passed(course, passed)
 	]
+
+
+def registrable_courses(program_enrollment):
+	"""Courses a Program Enrollment may register for (decisions/117 §6, amending 115 §5): the
+	courses of the student's catalog and of the live Program, with the track courses of their
+	active emphases from both. For a time-based program a course past the student's current
+	term is held back; a catalog course's term comes from the catalog."""
+	from seminary.seminary.catalog_year import for_enrollment, track_courses
+
+	pe = frappe.db.get_value(
+		"Program Enrollment",
+		program_enrollment,
+		[
+			"name",
+			"program",
+			"graduation_policy",
+			"academic_term",
+			"enrollment_date",
+			"pgmenrol_active",
+			"current_std_term",
+		],
+		as_dict=True,
+	)
+	if not pe or not pe.program:
+		return set()
+	live = frappe.get_cached_doc("Program", pe.program)
+	catalog = for_enrollment(pe)
+	tracks = set()
+	if cint(pe.pgmenrol_active):
+		tracks = set(
+			frappe.get_all(
+				"Program Enrollment Emphasis",
+				filters={"parent": pe.name, "parenttype": "Program Enrollment", "status": "Active"},
+				pluck="emphasis_track",
+			)
+		)
+
+	def terms(source):
+		out = {}
+		for row in source.courses or []:
+			if not row.disabled:
+				out[row.course] = max(out.get(row.course, 0), cint(row.course_term))
+		for row in track_courses(source):
+			if row.program_track in tracks:
+				course = row.program_track_course
+				out[course] = max(out.get(course, 0), cint(row.term))
+		return out
+
+	term_of = terms(live)
+	if catalog and catalog.catalog:
+		term_of.update(terms(catalog))
+	if live.program_type != "Time-based" or pe.current_std_term is None:
+		return set(term_of)
+	current = cint(pe.current_std_term)
+	return {course for course, term in term_of.items() if term <= current}
 
 
 def copy_data_to_scheduled_course_roster(doc, method):

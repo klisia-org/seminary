@@ -1,0 +1,311 @@
+{
+ "actions": [],
+ "autoname": "APREF-.#####",
+ "creation": "2026-11-30 12:00:00.000000",
+ "description": "One referee's reference for one application (decisions/124).",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "student_applicant",
+  "applicant_name",
+  "program",
+  "column_break_main",
+  "status",
+  "waived_access",
+  "referee_section",
+  "full_name",
+  "relation",
+  "column_break_referee",
+  "email",
+  "phone",
+  "reference_row",
+  "tracking_section",
+  "requested_on",
+  "expires_on",
+  "column_break_tracking",
+  "reminders_sent",
+  "last_sent_on",
+  "column_break_tracking_2",
+  "received_on",
+  "recorded_by",
+  "staff_note",
+  "reference_section",
+  "answers",
+  "letter_text",
+  "letter",
+  "decline_reason",
+  "evidence_section",
+  "confirmed_name",
+  "column_break_evidence",
+  "submitted_ip",
+  "token_hashes"
+ ],
+ "fields": [
+  {
+   "fieldname": "student_applicant",
+   "fieldtype": "Link",
+   "label": "Applicant",
+   "options": "Student Applicant",
+   "reqd": 1,
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "applicant_name",
+   "fieldtype": "Data",
+   "label": "Applicant Name",
+   "fetch_from": "student_applicant.title",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "program",
+   "fieldtype": "Link",
+   "label": "Program",
+   "options": "Program",
+   "fetch_from": "student_applicant.program",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Requested\nReceived\nDeclined\nExpired\nWaived\nCancelled",
+   "default": "Requested",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "waived_access",
+   "fieldtype": "Check",
+   "label": "Applicant Waived Access",
+   "read_only": 1,
+   "description": "The applicant waived the right to read this reference."
+  },
+  {
+   "fieldname": "referee_section",
+   "fieldtype": "Section Break",
+   "label": "Referee"
+  },
+  {
+   "fieldname": "full_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "relation",
+   "fieldtype": "Select",
+   "label": "Relation",
+   "options": "\nPastor\nChurch Leader\nProfessional\nPersonal\nOther",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_referee",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email",
+   "read_only": 1
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "label": "Phone",
+   "options": "Phone",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_row",
+   "fieldtype": "Data",
+   "label": "Reference Row",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "tracking_section",
+   "fieldtype": "Section Break",
+   "label": "Tracking"
+  },
+  {
+   "fieldname": "requested_on",
+   "fieldtype": "Datetime",
+   "label": "Requested On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "expires_on",
+   "fieldtype": "Date",
+   "label": "Expires On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_tracking",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reminders_sent",
+   "fieldtype": "Int",
+   "label": "Reminders Sent",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "last_sent_on",
+   "fieldtype": "Datetime",
+   "label": "Last Sent On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_tracking_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "received_on",
+   "fieldtype": "Datetime",
+   "label": "Received On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "recorded_by",
+   "fieldtype": "Link",
+   "label": "Recorded By",
+   "options": "User",
+   "read_only": 1,
+   "description": "Set when staff recorded a reference that came by post or email, or waived it."
+  },
+  {
+   "fieldname": "staff_note",
+   "fieldtype": "Small Text",
+   "label": "Staff Note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_section",
+   "fieldtype": "Section Break",
+   "label": "Reference"
+  },
+  {
+   "fieldname": "answers",
+   "fieldtype": "Table",
+   "label": "Answers",
+   "options": "Student Applicant Answer",
+   "read_only": 1
+  },
+  {
+   "fieldname": "letter_text",
+   "fieldtype": "Text",
+   "label": "Letter",
+   "read_only": 1
+  },
+  {
+   "fieldname": "letter",
+   "fieldtype": "Attach",
+   "label": "Letter File",
+   "read_only": 1
+  },
+  {
+   "fieldname": "decline_reason",
+   "fieldtype": "Small Text",
+   "label": "Reason for Declining",
+   "read_only": 1,
+   "depends_on": "eval:doc.status=='Declined'"
+  },
+  {
+   "fieldname": "evidence_section",
+   "fieldtype": "Section Break",
+   "label": "Evidence",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "confirmed_name",
+   "fieldtype": "Data",
+   "label": "Referee Confirmed As",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_evidence",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "submitted_ip",
+   "fieldtype": "Data",
+   "label": "Submitted From",
+   "read_only": 1
+  },
+  {
+   "fieldname": "token_hashes",
+   "fieldtype": "Small Text",
+   "label": "Link Hashes",
+   "hidden": 1,
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-11-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Seminary",
+ "name": "Reference Request",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "write": 1,
+   "export": 1,
+   "email": 1,
+   "share": 1,
+   "delete": 1
+  },
+  {
+   "role": "Seminary Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "write": 1,
+   "export": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Registrar",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "write": 1,
+   "export": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Desk User",
+   "read": 1,
+   "report": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "applicant_name,full_name",
+ "show_title_field_in_link": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "full_name",
+ "track_changes": 1
+}

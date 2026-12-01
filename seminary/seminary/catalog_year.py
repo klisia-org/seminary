@@ -35,6 +35,9 @@ SCALARS = (
 	"max_transfer_credits",
 	"max_time_enrolled",
 	"emphasis_overlap_policy",
+	"standing_min_gpa",
+	"standing_min_term_gpa",
+	"standing_probation_terms",
 )
 
 # Fields another app adds to both the Program and the catalog, through the `catalog_fields` hook: a
@@ -554,8 +557,9 @@ def curriculum(source):
 	out = {field: source.get(field) for field in SCALARS}
 	for field in ("credits_complete", "max_transfer_credits"):
 		out[field] = credits_of(out[field])
-	out["terms_complete"] = cint(out["terms_complete"])
-	for field in ("min_graduation_gpa", "max_time_enrolled"):
+	for field in ("terms_complete", "standing_probation_terms"):
+		out[field] = cint(out[field])
+	for field in ("min_graduation_gpa", "max_time_enrolled", "standing_min_gpa", "standing_min_term_gpa"):
 		out[field] = flt(out[field])
 	courses = {}
 	rows = [r for r in source.courses or [] if not r.disabled] if is_program else source.catalog_courses
@@ -612,6 +616,9 @@ def _scalar_labels():
 		"max_transfer_credits": _("Max transfer credits"),
 		"max_time_enrolled": _("Max years to graduate"),
 		"emphasis_overlap_policy": _("Emphasis overlap policy"),
+		"standing_min_gpa": _("Probation below GPA"),
+		"standing_min_term_gpa": _("Probation below term GPA"),
+		"standing_probation_terms": _("Terms on probation before suspension"),
 	}
 
 

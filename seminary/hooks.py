@@ -108,6 +108,8 @@ website_route_rules = [
 	},
 	{"from_route": "/seminary", "to_route": "seminary"},
 	{"from_route": "/seminary/<path:app_path>", "to_route": "seminary"},
+	# decisions/124 §3: a referee's link, no account needed.
+	{"from_route": "/reference/<token>", "to_route": "reference"},
 ]
 
 # Recommendation requests sent before the link moved under /seminary keep working.
@@ -339,6 +341,8 @@ permission_query_conditions = {
 	"Student Applicant": "seminary.seminary.admissions.applicant_query",
 	"Application Review": "seminary.seminary.admissions.review_query",
 	"Admission Decision": "seminary.seminary.admissions.decision_query",
+	# decisions/124 §8: references are read by the application's reviewers and deciders.
+	"Reference Request": "seminary.seminary.references.query",
 	"Partner Organization": "seminary.partner.permissions.org_query",
 	"Partner Organization Location": "seminary.partner.permissions.location_query",
 	"Partner Job Opening": "seminary.partner.permissions.opening_query",
@@ -413,6 +417,7 @@ has_permission = {
 	"Student Applicant": "seminary.seminary.admissions.applicant_has",
 	"Application Review": "seminary.seminary.admissions.review_has",
 	"Admission Decision": "seminary.seminary.admissions.decision_has",
+	"Reference Request": "seminary.seminary.references.has_permission",
 	"Plagiarism Check Result": "seminary.seminary.plagiarism.permissions.has_permission",
 	"Partner Organization": "seminary.partner.permissions.org_has",
 	"Partner Organization Location": "seminary.partner.permissions.location_has",
@@ -920,6 +925,8 @@ scheduler_events = {
 		"seminary.seminary.catalog_year.activate_due",
 		# decisions/112 §2: a fee paid elsewhere completes an application.
 		"seminary.seminary.admissions.daily",
+		# decisions/124 §6: remind referees, and expire links nobody answered.
+		"seminary.seminary.references.daily",
 		# A geocode that failed because the provider was down that afternoon
 		# would otherwise stay missing until the address happened to change
 		# again (ADR 068 §7). Retries `Failed` only, never `Unresolvable`.

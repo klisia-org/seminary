@@ -41,6 +41,11 @@
   "transcript_signature",
   "transcript_signatory_name",
   "transcript_signatory_title",
+  "references_settings_section",
+  "reference_waiver_default",
+  "column_break_references_settings",
+  "reference_reminder_days",
+  "reference_expiry_days",
   "section_break_qqak",
   "default_gradescale",
   "prerequisite_override_section",
@@ -298,6 +303,35 @@
    "fieldtype": "Data",
    "label": "Signatory Title",
    "default": "Registrar"
+  },
+  {
+   "fieldname": "references_settings_section",
+   "fieldtype": "Section Break",
+   "label": "Applicant References"
+  },
+  {
+   "fieldname": "reference_waiver_default",
+   "fieldtype": "Check",
+   "label": "Applicants Waive Access by Default",
+   "description": "Ticks the waiver on new reference rows. The applicant can untick it."
+  },
+  {
+   "fieldname": "column_break_references_settings",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reference_reminder_days",
+   "fieldtype": "Int",
+   "label": "Remind Referees After (Days)",
+   "default": "7",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "reference_expiry_days",
+   "fieldtype": "Int",
+   "label": "Reference Links Expire After (Days)",
+   "default": "30",
+   "non_negative": 1
   },
   {
    "fieldname": "section_break_7",
@@ -1079,7 +1113,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-11-27 18:00:00.000000",
+ "modified": "2026-11-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Seminary Settings",

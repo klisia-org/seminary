@@ -1,7 +1,7 @@
 # 117 — Degree audit and registration against the student's catalog year
 
 **Date:** 2026-11-25
-**Status:** Accepted 2026-11-25
+**Status:** Accepted 2026-11-25; implemented 2026-11-30
 **Delivers:** SIS-AUD-01 (Yes), SIS-REG-01 (Yes), SIS-REC-02 (Yes)
 **Amends:** 115 §5 (the course picker reads the student's catalog)
 **Related:** 005 (partner transcripts), 038 (seats and waitlist), 057 (GPA floor, transfer cap), 058

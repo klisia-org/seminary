@@ -87,6 +87,25 @@ frappe.ui.form.on("Program Enrollment", {
 				show_full_audit(frm);
 			});
 
+			if (frappe.model.can_create("Academic Standing")) {
+				frm.add_custom_button(
+					__("Record Standing"),
+					function () {
+						const suggested = {
+							"Probation due": "Probation",
+							"Suspension due": "Suspension",
+							"Good standing due": "Good Standing",
+						}[frm.doc.standing_flag];
+						frappe.new_doc("Academic Standing", {
+							program_enrollment: frm.doc.name,
+							academic_term: frm.doc.standing_flag_term || undefined,
+							standing: suggested || undefined,
+						});
+					},
+					__("Actions")
+				);
+			}
+
 			frm.add_custom_button(
 				__("Schedule Required Event"),
 				function () {
@@ -264,6 +283,12 @@ function render_audit_summary(frm, audit) {
 		grad_bg +
 		'">' +
 		grad_text +
+		(audit.catalog_year
+			? ' <span style="font-weight:400;color:#6b7280">· ' +
+			  audit_catalog_html(audit) +
+			  "</span>"
+			: "") +
+		audit_blocking_html(audit) +
 		"</div>";
 
 	// Cards row
@@ -284,6 +309,11 @@ function render_audit_summary(frm, audit) {
 			audit.effective_credits_required +
 			"</div>" +
 			progress_bar(pct) +
+			(audit.transfer_credits_earned
+				? '<div style="margin-top:4px;font-size:11px;color:#6b7280">' +
+				  __("{0} of them transfer credits", [audit.transfer_credits_earned]) +
+				  "</div>"
+				: "") +
 			"</div>";
 	}
 
@@ -364,6 +394,31 @@ function render_audit_summary(frm, audit) {
 		elec_needed +
 		"</div></div>";
 
+	// Limits card (decisions/117 §3)
+	if (audit.limits && audit.limits.length) {
+		html +=
+			"<div " +
+			card +
+			">" +
+			'<div style="font-size:12px;color:#6b7280;margin-bottom:2px">' +
+			__("Limits") +
+			"</div>";
+		audit.limits.forEach(function (limit) {
+			html +=
+				'<div style="display:flex;justify-content:space-between;gap:12px;font-size:12px">' +
+				"<span>" +
+				audit_esc(limit.label) +
+				'</span><span style="font-weight:600;color:' +
+				audit_limit_color(limit) +
+				'" title="' +
+				audit_esc(limit.detail || "") +
+				'">' +
+				audit_esc(audit_limit_value(limit)) +
+				"</span></div>";
+		});
+		html += "</div>";
+	}
+
 	html += "</div>"; // close cards row
 	html += "</div>";
 	frm.fields_dict.audit_summary.$wrapper.html(html);
@@ -402,6 +457,7 @@ function show_full_audit(frm) {
 					__("Program") +
 					": " +
 					audit.program +
+					(audit.catalog_year ? " | " + audit_catalog_html(audit) : "") +
 					" | " +
 					__("Generated on") +
 					": " +
@@ -421,6 +477,7 @@ function show_full_audit(frm) {
 					(audit.graduation_eligible ? "#f0fdf4" : "#fff7ed") +
 					'">' +
 					grad_text +
+					audit_blocking_html(audit) +
 					"</div>";
 
 				// Credits summary
@@ -432,6 +489,11 @@ function show_full_audit(frm) {
 						audit.credits_earned +
 						" / " +
 						audit.effective_credits_required +
+						(audit.transfer_credits_earned
+							? " (" +
+							  __("{0} of them transfer credits", [audit.transfer_credits_earned]) +
+							  ")"
+							: "") +
 						"</p>";
 				}
 				if (audit.program_type === "Time-based") {
@@ -479,6 +541,7 @@ function show_full_audit(frm) {
 							color +
 							';font-weight:bold">' +
 							mc.status +
+							audit_transfer_note(mc.transfer) +
 							"</td>" +
 							"<td>" +
 							(mc.grade_code || "") +
@@ -538,6 +601,7 @@ function show_full_audit(frm) {
 								color +
 								';font-weight:bold">' +
 								mc.status +
+								audit_transfer_note(mc.transfer) +
 								"</td>" +
 								"<td>" +
 								(mc.grade_code || "") +
@@ -554,6 +618,9 @@ function show_full_audit(frm) {
 					audit.elective_credits_needed != null ? audit.elective_credits_needed : "—";
 				html += "<h4>" + __("Elective Credits") + "</h4>";
 				html += "<p>" + elec_earned + " / " + elec_needed + "</p>";
+
+				// Limits, leveling and other courses (decisions/117 §2, §3, §5)
+				html += audit_extra_tables_html(audit);
 
 				// Graduation Requirements (non-course evidence: letters, theses, manual verifications)
 				let grad_reqs = audit.graduation_requirements || [];
@@ -1066,4 +1133,140 @@ function change_term(frm) {
 		},
 	});
 	d.show();
+}
+
+// decisions/117: the parts of the audit the summary and the full audit both show.
+function audit_esc(value) {
+	return frappe.utils.escape_html(value == null ? "" : String(value));
+}
+
+function audit_blocking_html(audit) {
+	if (!audit.blocking || !audit.blocking.length) return "";
+	return (
+		'<ul style="margin:6px 0 0 18px;font-weight:400">' +
+		audit.blocking.map((line) => "<li>" + audit_esc(line) + "</li>").join("") +
+		"</ul>"
+	);
+}
+
+function audit_catalog_html(audit) {
+	if (!audit.catalog_year) return "";
+	return __("Catalog {0}", [audit_esc(audit.catalog_year)]);
+}
+
+function audit_transfer_note(transfer) {
+	if (!transfer) return "";
+	let parts = [transfer.partner_name, transfer.source_course_code, transfer.source_term].filter(
+		Boolean
+	);
+	return (
+		'<div style="font-size:11px;color:#2563eb;font-weight:400">' +
+		__("Transfer") +
+		(parts.length ? ": " + audit_esc(parts.join(" · ")) : "") +
+		"</div>"
+	);
+}
+
+function audit_limit_value(limit) {
+	if (limit.key === "gpa") return flt(limit.value, 2) + " / " + limit.limit;
+	if (limit.key === "transfer") return limit.value + " / " + limit.limit;
+	return frappe.datetime.str_to_user(limit.value);
+}
+
+function audit_limit_color(limit) {
+	if (limit.state === "over") return "#dc2626";
+	if (limit.state === "warn") return "#d97706";
+	return "#1f2937";
+}
+
+function audit_limits_rows(audit) {
+	return (audit.limits || [])
+		.map(function (limit) {
+			return (
+				"<tr><td>" +
+				audit_esc(limit.label) +
+				'</td><td style="font-weight:600;color:' +
+				audit_limit_color(limit) +
+				'">' +
+				audit_esc(audit_limit_value(limit)) +
+				"</td><td>" +
+				audit_esc(limit.detail || "") +
+				"</td></tr>"
+			);
+		})
+		.join("");
+}
+
+function audit_extra_tables_html(audit) {
+	let html = "";
+	if (audit.limits && audit.limits.length) {
+		html += "<h4>" + __("Limits") + "</h4>";
+		html +=
+			'<table class="table table-bordered table-condensed"><tbody>' +
+			audit_limits_rows(audit) +
+			"</tbody></table>";
+	}
+	if (audit.leveling && audit.leveling.length) {
+		html += "<h4>" + __("Leveling") + "</h4>";
+		html +=
+			'<table class="table table-bordered table-condensed"><thead><tr><th>' +
+			__("Item") +
+			"</th><th>" +
+			__("Kind") +
+			"</th><th>" +
+			__("Status") +
+			"</th></tr></thead><tbody>";
+		audit.leveling.forEach(function (row) {
+			html +=
+				"<tr><td>" +
+				audit_esc(row.label) +
+				(row.required ? ' <span style="color:#dc2626">*</span>' : "") +
+				"</td><td>" +
+				__(row.kind) +
+				'</td><td style="font-weight:bold;color:' +
+				(row.blocking ? "#ea580c" : "inherit") +
+				'">' +
+				__(row.status) +
+				(row.score != null ? " (" + __("Score") + ": " + row.score + ")" : "") +
+				"</td></tr>";
+		});
+		html += "</tbody></table>";
+	}
+	if (audit.other_courses && audit.other_courses.length) {
+		html += "<h4>" + __("Other Courses") + "</h4>";
+		html +=
+			'<table class="table table-bordered table-condensed"><thead><tr><th>' +
+			__("Course") +
+			"</th><th>" +
+			__("Credits") +
+			"</th><th>" +
+			__("Status") +
+			"</th><th>" +
+			__("Grade") +
+			"</th><th>" +
+			__("Counts toward") +
+			"</th></tr></thead><tbody>";
+		audit.other_courses.forEach(function (oc) {
+			let counts = oc.leveling
+				? "<em>" + __("Doesn't count toward the degree") + "</em>"
+				: oc.counts_toward === "Elective"
+				? __("Electives")
+				: audit_esc(oc.counts_toward || "—");
+			html +=
+				"<tr><td>" +
+				audit_esc(oc.course_name) +
+				audit_transfer_note(oc.transfer) +
+				"</td><td>" +
+				(oc.credits || "") +
+				"</td><td>" +
+				__(oc.status) +
+				"</td><td>" +
+				audit_esc(oc.grade_code || "") +
+				"</td><td>" +
+				counts +
+				"</td></tr>";
+		});
+		html += "</tbody></table>";
+	}
+	return html;
 }
