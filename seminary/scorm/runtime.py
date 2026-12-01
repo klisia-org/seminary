@@ -31,7 +31,7 @@ from seminary.scorm import cmi, grades, lessons, limits, tokens
 from seminary.scorm.launch import MODE_NORMAL
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def commit(token: str, sco: str, data=None) -> dict:
 	"""Persist what a SCO reported. Returns a result the runtime can read."""
 	from seminary.seminary import security_log

@@ -84,7 +84,7 @@ def _assert_owns_submission(doc):
 		)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_exam_comment(submission_name: str | None, row_name: str, comments: str | None):
 	"""Save a single question comment on an Exam Submission.
 
@@ -112,7 +112,7 @@ def save_exam_comment(submission_name: str | None, row_name: str, comments: str 
 	frappe.db.set_value("Exam Question Result", row_name, "comments", _clean_rich_text(comments))
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_exam_grade(
 	submission_name: str,
 	status: str | None,
@@ -189,7 +189,7 @@ def _merge_answers(doc, answers):
 			doc.append("result", {"question": question, "answer": text, "points": ""})
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_exam_draft(exam, course, member, answers, time_taken, submission_name=None):
 	"""Save or update an exam draft (docstatus=0).
 
@@ -248,7 +248,7 @@ def save_exam_draft(exam, course, member, answers, time_taken, submission_name=N
 	return doc
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def submit_exam(submission_name):
 	"""Mark exam as submitted (not Frappe submit, just status change)."""
 	doc = frappe.get_doc("Exam Submission", submission_name)
@@ -295,7 +295,7 @@ def get_exam_grading_comments(submission_name):
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def add_exam_grading_comment(submission_name: str, comment: str):
 	"""Add a grading comment to an Exam Submission."""
 	if not submission_name or not comment:

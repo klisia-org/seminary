@@ -31,7 +31,7 @@ def _post_of(target_doctype, target_name):
 # --------------------------------------------------------------------------- #
 # Flagging (any reader)
 # --------------------------------------------------------------------------- #
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def flag_content(target_doctype, target_name, reason, detail=None):
 	person = _my_person()
 	if target_doctype not in _TARGETS:
@@ -88,7 +88,7 @@ def _preview(target_doctype, target_name):
 	return text[:140]
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def resolve_flag(flag, action, note=None):
 	"""action: dismiss | block | review. Blocking hides the target from the feed."""
 	doc = frappe.get_doc("Cohort Content Flag", flag)
@@ -118,7 +118,7 @@ def _set_target_status(target_doctype, target_name, status):
 # --------------------------------------------------------------------------- #
 # Direct moderation actions (leaders + staff)
 # --------------------------------------------------------------------------- #
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def set_post_status(post, status):
 	"""Pin, unpin (published), or block a post."""
 	if status not in ("published", "pinned", "blocked"):
@@ -130,7 +130,7 @@ def set_post_status(post, status):
 	return status
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def moderate_comment(comment, blocked=1):
 	cohort = frappe.db.get_value("Cohort Post Comment", comment, "cohort")
 	if not _can_moderate_cohort(cohort):

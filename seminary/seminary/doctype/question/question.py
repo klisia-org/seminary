@@ -207,7 +207,7 @@ def question_rows(questions):
 	return out
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_question(name: str, values: str | dict) -> dict:
 	"""Update a question's fields and replace its Options, Accepted Answers and
 	matching pairs in one save. The frontend uses this because
@@ -252,7 +252,7 @@ def save_question(name: str, values: str | dict) -> dict:
 	return {"name": doc.name}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def replace_matching_items(question, items):
 	"""Replace all matching_items child rows for a Question, then re-save.
 
@@ -274,7 +274,7 @@ def replace_matching_items(question, items):
 	return {"name": doc.name, "count": len(doc.matching_items)}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def refresh_scripture_text(name):
 	"""Force-refetch verse text for a Scripture Matching/Memorization question.
 

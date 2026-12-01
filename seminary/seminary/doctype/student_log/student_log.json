@@ -350,7 +350,7 @@
  "issingle": 0,
  "istable": 0,
  "max_attachments": 0,
- "modified": "2018-08-21 16:15:47.027649",
+ "modified": "2026-12-01 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Student Log",
@@ -408,7 +408,7 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "title_field": "student_name",
- "track_changes": 0,
+ "track_changes": 1,
  "track_seen": 1,
  "track_views": 0
 }

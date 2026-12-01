@@ -209,7 +209,7 @@ def leveling_excluded_courses(pe_name):
 # ---------------------------------------------------------------------------
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def apply_leveling_profile(program_enrollment, profile):
 	"""Seed (append) a Leveling Profile's items onto a Program Enrollment as an
 	editable plan, then resolve. Skips items already present (by kind + course +
@@ -254,7 +254,7 @@ def apply_leveling_profile(program_enrollment, profile):
 	return {"added": added}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def mark_placement_scored(program_enrollment, assessment, score, attachment_url=None):
 	"""Record a placement assessment's score (ADR 060), then resolve the plan via
 	the PE save hook (gated leveling courses place out immediately). Authorized
@@ -281,7 +281,7 @@ def mark_placement_scored(program_enrollment, assessment, score, attachment_url=
 	return {"assessment": assessment, "score": flt(score), "status": row.status}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def resolve_leveling_plan(program_enrollment):
 	"""Recompute resolutions from current exam scores and apply effects.
 	Mostly redundant now that the PE save hook does the same — kept as an

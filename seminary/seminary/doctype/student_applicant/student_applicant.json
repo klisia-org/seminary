@@ -574,7 +574,7 @@
    "group": "Admission"
   }
  ],
- "modified": "2026-11-30 12:00:00.000000",
+ "modified": "2026-12-01 12:00:00.000000",
  "modified_by": "murilomelodts@gmail.com",
  "module": "Seminary",
  "name": "Student Applicant",
@@ -668,5 +668,6 @@
  "sort_order": "DESC",
  "states": [],
  "title_field": "title",
- "translated_doctype": 1
+ "translated_doctype": 1,
+ "track_changes": 1
 }

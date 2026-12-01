@@ -58,8 +58,15 @@ def get_context(context):
 			# the `seminary.security` logger).
 			frappe.clear_last_message()
 			context.invalid_link = True
-		except Exception:
-			frappe.log_error(frappe.get_traceback(), "applicant_payment.get_context")
+		except frappe.RateLimitExceededError:
+			# Too many tries on this applicant: the same page as a bad link, no log row.
+			frappe.clear_last_message()
+			context.invalid_link = True
+		except frappe.ValidationError:
+			# A financial backend refusing (no fee set up, missing account). Worth a log
+			# row for staff; anything unexpected is left to Frappe's own error page.
+			frappe.log_error(title="applicant_payment.get_context")
+			frappe.clear_last_message()
 			context.invalid_link = True
 	elif frappe.form_dict.get("applicant") is not None:
 		context.invalid_link = True

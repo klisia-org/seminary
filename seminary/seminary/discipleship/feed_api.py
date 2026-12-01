@@ -66,7 +66,7 @@ def _is_member(cohort, person):
 # --------------------------------------------------------------------------- #
 # Posts
 # --------------------------------------------------------------------------- #
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_post(
 	cohort,
 	channel,
@@ -387,7 +387,7 @@ def _mark_thread_seen(person, post):
 # --------------------------------------------------------------------------- #
 # Comments
 # --------------------------------------------------------------------------- #
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def add_comment(
 	post,
 	content,
@@ -437,7 +437,7 @@ def add_comment(
 # --------------------------------------------------------------------------- #
 # Reactions
 # --------------------------------------------------------------------------- #
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def toggle_save(post):
 	"""Bookmark / un-bookmark a post for the current person."""
 	person = _my_person()
@@ -451,7 +451,7 @@ def toggle_save(post):
 	return {"saved": True}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def toggle_reaction(reaction_type, post=None, comment=None):
 	person = _my_person()
 	if comment and not post:
@@ -630,7 +630,7 @@ def _require_author_or_staff(post):
 	frappe.throw(_("Only the author can do this."), frappe.PermissionError)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def mark_prayer_answered(post, note=None):
 	"""Move a prayer request into Answered prayers, with an optional testimony."""
 	_require_author_or_staff(post)
@@ -709,7 +709,7 @@ def tell_praying_partners(post):
 				frappe.log_error(title=f"Answered prayer notice failed: {post}")
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def reopen_prayer(post):
 	"""Return an answered prayer to the active list."""
 	_require_author_or_staff(post)
@@ -719,7 +719,7 @@ def reopen_prayer(post):
 	return doc.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def link_post(post, linked_post, relation_type="reflection"):
 	"""Connect another post (e.g. a private journal/reflection) to this one, so
 	it can resurface when a prayer is answered."""
@@ -736,7 +736,7 @@ def link_post(post, linked_post, relation_type="reflection"):
 	return post
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def unlink_post(post, linked_post):
 	_require_author_or_staff(post)
 	doc = frappe.get_doc("Cohort Post", post)
@@ -784,7 +784,7 @@ def _require_comment_author_or_staff(comment):
 	frappe.throw(_("Only the author can do this."), frappe.PermissionError)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def edit_post(
 	post,
 	title=None,
@@ -823,7 +823,7 @@ def edit_post(
 	return doc.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def delete_post(post):
 	_require_author_or_staff(post)
 	comment_names = frappe.get_all("Cohort Post Comment", filters={"post": post}, pluck="name")
@@ -841,7 +841,7 @@ def delete_post(post):
 	return True
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def edit_comment(comment, content):
 	_require_comment_author_or_staff(comment)
 	doc = frappe.get_doc("Cohort Post Comment", comment)

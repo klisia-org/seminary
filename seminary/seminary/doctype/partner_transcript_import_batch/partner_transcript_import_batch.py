@@ -169,7 +169,7 @@ class PartnerTranscriptImportBatch(Document):
 
 		return {"course_codes": course_codes, "grade_codes": grade_codes}
 
-	@frappe.whitelist()
+	@frappe.whitelist(methods=["POST"])
 	def dry_run(self):
 		"""Resolve every row: internal course via equivalence, credit via credit_unit_ratio × source_credit_value
 		(or credit_override), converted grade via the policy's convert() service. Flags warnings without creating

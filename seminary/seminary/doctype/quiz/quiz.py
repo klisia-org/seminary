@@ -83,7 +83,7 @@ def set_total_points(questions):
 	return points
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def quiz_summary(
 	quiz,
 	course=None,

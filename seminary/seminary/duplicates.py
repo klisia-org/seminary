@@ -365,7 +365,7 @@ def merge_preview(pair: str):
 # --------------------------------------------------------------------------- #
 # Deciding
 # --------------------------------------------------------------------------- #
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def not_the_same(pair: str):
 	pair = _pair(pair)
 	allowed, why = can_merge(pair)

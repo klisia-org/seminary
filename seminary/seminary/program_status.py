@@ -172,7 +172,7 @@ def _set_payers_active(pe_name, active):
 	get_financial_backend().set_enrollment_payers_active(pe_name, active)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def place_on_leave(
 	program_enrollment,
 	effective_date=None,

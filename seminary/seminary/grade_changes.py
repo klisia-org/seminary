@@ -198,7 +198,7 @@ def _require_registrar():
 		frappe.throw(_("Only the registrar approves grade changes."), frappe.PermissionError)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def approve(name: str, note: str | None = None):
 	"""The registrar's approval, or the second approver's. Applies the change once
 	every approval it needs is in."""
@@ -236,7 +236,7 @@ def approve(name: str, note: str | None = None):
 	return doc.status
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def reject(name: str, note: str):
 	doc = frappe.get_doc("Grade Change Request", name)
 	roles = set(frappe.get_roles())
@@ -254,7 +254,7 @@ def reject(name: str, note: str):
 	return doc.status
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def withdraw(name: str):
 	doc = frappe.get_doc("Grade Change Request", name)
 	if doc.owner != frappe.session.user:

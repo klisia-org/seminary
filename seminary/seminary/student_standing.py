@@ -97,7 +97,7 @@ def recompute_standing(student):
 	frappe.db.set_value("Student", student, "student_standing", standing, update_modified=False)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def lift_hold(student, hold_row_name):
 	"""Deactivate a hold and recompute standing (registrar roles only, p006 F5)."""
 	require_registrar()

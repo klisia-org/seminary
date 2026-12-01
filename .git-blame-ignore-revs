@@ -1,3 +1,5 @@
 # One-time formatting sweeps: git blame skips them.
 # git config blame.ignoreRevsFile .git-blame-ignore-revs
 9ad905489c67b182ff493bd2ce680cd508855dd4
+# Writer endpoints made POST-only (decorator lines only; semgrep baseline moves past it).
+e982e4664673bd836b2ef155a50c8104d8e0a062

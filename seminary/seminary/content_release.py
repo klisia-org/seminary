@@ -715,7 +715,7 @@ def get_chapter_overrides(chapter: str):
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_chapter_override(data: str | dict):
 	"""Create or edit one student's opening on one chapter. The doctype's
 	validate checks the section, the roster and the caller."""
@@ -744,7 +744,7 @@ def save_chapter_override(data: str | dict):
 	return doc.as_dict()
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def delete_chapter_override(name: str):
 	from seminary.seminary.guards import GRADE
 

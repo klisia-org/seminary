@@ -486,7 +486,7 @@ def import_into(target, package):
 	return {"created": created, "skipped": skipped, "notes": notes, "found": len(items)}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def import_questions(doctype: str, name: str, file_url: str) -> dict:
 	"""Import a QTI package, uploaded as a private File, into a quiz or exam. The
 	upload is deleted afterwards; the package is not kept."""

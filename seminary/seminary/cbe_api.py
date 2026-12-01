@@ -624,7 +624,7 @@ def get_review_news(course_schedule):
 	]
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def mark_review_seen(course_schedule, competencies):
 	"""The student has opened these competencies' reviews."""
 	student = _current_student()
@@ -1462,7 +1462,7 @@ def _latest_submissions(course_schedule, criteria_names):
 # ---------------------------------------------------------------- staff writes
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_activity_grade(
 	roster,
 	assess_criteria,
@@ -1562,7 +1562,7 @@ def save_mentor_assessment(roster, course_competency, ratings, narrative=None, s
 	return saved
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def set_result_override(result, dimension_code, override_value, override_reason):
 	"""Replace a computed value, on the record, with a reason attached."""
 	_assert_staff()
@@ -2575,7 +2575,7 @@ def _plan_payload(doc, framework, course_schedule):
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def get_development_plan(course_schedule, student=None):
 	"""A student's plan for one section, with the framework's prompts.
 
@@ -2634,7 +2634,7 @@ def get_development_plan(course_schedule, student=None):
 	return payload
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_development_plan(course_schedule, goals, reflection=None, submit=0):
 	"""Write the student's own plan. Submitting is not reversible by the student.
 
@@ -2688,7 +2688,7 @@ def save_development_plan(course_schedule, goals, reflection=None, submit=0):
 	return {"name": doc.name, "status": doc.status}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def review_development_plan(plan, mentor_feedback=None, accept=0):
 	"""A mentor's response to a submitted plan.
 
@@ -2971,7 +2971,7 @@ def get_development_notes(student=None, limit=200):
 	return notes
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_development_note(
 	note,
 	name=None,
@@ -3009,7 +3009,7 @@ def save_development_note(
 	return {"name": doc.name}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def delete_development_note(name):
 	student = _current_student()
 	owner = frappe.db.get_value("Personal Development Note", name, "student")

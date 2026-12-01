@@ -389,17 +389,23 @@ permission_query_conditions = {
 	"Incomplete Extension Request": "seminary.seminary.student_permissions.query_incomplete_extension_request",
 	"Grade Change Request": "seminary.seminary.student_permissions.query_grade_change_request",
 	"Transcript Request": "seminary.seminary.student_permissions.query_transcript_request",
+	"Disciplinary Incident": "seminary.seminary.student_permissions.query_disciplinary_incident",
+	"Student Log": "seminary.seminary.student_permissions.query_student_log",
+	"Program Enrollment": "seminary.seminary.student_permissions.query_program_enrollment",
 	"Student Chapter Release Override": "seminary.seminary.student_permissions.query_student_chapter_release_override",
 	"Oral Recording": "seminary.seminary.oral.get_permission_query_conditions",
 	"Oral Defense Question": "seminary.seminary.oral_defense.get_permission_query_conditions",
 	"Oral Moment": "seminary.seminary.student_permissions.query_oral_moment",
 	"Oral Step Result": "seminary.seminary.student_permissions.query_oral_step_result",
+	# An alumnus reads only their own profile; the directory has its own opt-in.
+	"Alumni Profile": "seminary.alumni.doctype.alumni_profile.alumni_profile.get_permission_query_conditions",
 }
 # Instructors can only see their own records
 # Students can only see Sales Invoices where custom_student matches their own Student record
 # Students can only see their own Diplomas
 has_permission = {
 	"Library Lesson": "seminary.seminary.library.has_permission",
+	"Alumni Profile": "seminary.alumni.doctype.alumni_profile.alumni_profile.has_permission",
 	"Instructor": "seminary.seminary.doctype.instructor.instructor.has_permission",
 	"Course Folder": "seminary.seminary.doctype.course_folder.course_folder.has_permission",
 	"Competency Assessment": "seminary.seminary.doctype.competency_assessment.competency_assessment.has_permission",
@@ -464,6 +470,9 @@ has_permission = {
 	"Incomplete Extension Request": "seminary.seminary.student_permissions.has_permission_incomplete_extension_request",
 	"Grade Change Request": "seminary.seminary.student_permissions.has_permission_grade_change_request",
 	"Transcript Request": "seminary.seminary.student_permissions.has_permission_transcript_request",
+	"Disciplinary Incident": "seminary.seminary.student_permissions.has_permission_disciplinary_incident",
+	"Student Log": "seminary.seminary.student_permissions.has_permission_student_log",
+	"Program Enrollment": "seminary.seminary.student_permissions.has_permission_program_enrollment",
 	"Student Chapter Release Override": "seminary.seminary.student_permissions.has_permission_student_chapter_release_override",
 	"Oral Recording": "seminary.seminary.oral.has_permission",
 	"Oral Defense Question": "seminary.seminary.oral_defense.has_permission",

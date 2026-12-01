@@ -562,7 +562,7 @@ def _discussion_requires_replies(discussion):
 	return bool(activity and activity.post_before and cint(activity.min_replies_required) > 0)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_late_policy(course: str, policy: str | list | dict):
 	"""Write the section's late policy. The Course Schedule controller refuses
 	it on a scale it cannot apply to, and its on_update re-prices the cards."""
@@ -579,7 +579,7 @@ def save_late_policy(course: str, policy: str | list | dict):
 	return {f: doc.get(f) for f in POLICY_FIELDS}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_override(data: str | list | dict):
 	"""Create or edit one student's override. The doctype's validate checks
 	the section, the roster, the dates and the caller."""
@@ -623,7 +623,7 @@ def _is_registrar_only(course):
 	return not is_course_staff(course) and "Registrar" in frappe.get_roles()
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def delete_override(name):
 	course = frappe.db.get_value("Student Due Date Override", name, "course_schedule")
 	_require_staff(course)
@@ -633,7 +633,7 @@ def delete_override(name):
 	return {"deleted": name}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def set_late_adjustment(card: str, deduction: float | int | str | None = None, reason: str | None = None):
 	"""Waive (0) or change the late deduction on one student's grade, or pass
 	no deduction to go back to the policy. A reason is required to change it."""

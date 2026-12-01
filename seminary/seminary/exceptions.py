@@ -272,7 +272,7 @@ def _program_of(program_enrollment):
 # --------------------------------------------------------------------------- #
 # Actions
 # --------------------------------------------------------------------------- #
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def request(
 	program_enrollment,
 	kind,
@@ -309,7 +309,7 @@ def request(
 	return {"name": doc.name, "status": doc.status}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def decide(name, approve, note=None):
 	doc = frappe.get_doc("Requirement Exception", name)
 	require_decider(doc.program)
@@ -327,7 +327,7 @@ def decide(name, approve, note=None):
 	return {"status": doc.status}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def withdraw(name):
 	doc = frappe.get_doc("Requirement Exception", name)
 	if doc.requested_by != frappe.session.user and not can_decide(doc.program):
@@ -339,7 +339,7 @@ def withdraw(name):
 	return {"status": doc.status}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def revoke(name, note):
 	doc = frappe.get_doc("Requirement Exception", name)
 	require_decider(doc.program)

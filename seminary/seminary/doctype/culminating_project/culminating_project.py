@@ -215,7 +215,7 @@ class CulminatingProject(Document):
 			pe.save(ignore_permissions=True)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def add_submission(name, attachment, student_note=None, milestone_row=None, submission_type=None):
 	"""Student endpoint to add a submission round against a milestone. The type
 	is derived server-side (students don't choose it): Proposal for a Proposal
@@ -272,7 +272,7 @@ def _user_owns_project(doc):
 	return user_email == student_email
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_abstract(name, abstract):
 	"""Student edits their own abstract until the project is defended. The HTML
 	is sanitized server-side (student-supplied, rendered to readers as HTML)."""
@@ -390,7 +390,7 @@ def _compute_milestone_due(tmpl, base_context, prev_due):
 	return date_rules.resolve(tmpl.anchor, tmpl.offset_value, tmpl.offset_unit, context)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def resnapshot_milestones(name):
 	"""Registrar action: rebuild the milestone snapshot from the current type
 	template (e.g. after editing the template). Clears existing rows."""
@@ -404,7 +404,7 @@ def resnapshot_milestones(name):
 	return {"milestones": len(project.milestones)}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def record_signoff(
 	culminating_project,
 	milestone_row,
@@ -503,7 +503,7 @@ def _recompute_milestone_status(project, row):
 		row.status = "In Progress"
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def assign_advisor(culminating_project, advisor):
 	"""Department action (ADR 059/060): assign the Thesis/CP Advisor from the
 	project's Academic Unit pool, claim their capacity, and (best-effort) activate
@@ -551,7 +551,7 @@ def assign_advisor(culminating_project, advisor):
 	return {"advisor": advisor, "activated": activated}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def enroll_in_project_course(name: str, course_schedule: str):
 	"""Provision and link a Course Enrollment Individual for this project's
 	backing course (the course mapped on its Culminating Project Type).
@@ -1156,7 +1156,7 @@ def _require_advisor(project):
 		frappe.throw(_("Only the advisor may manage the committee."), frappe.PermissionError)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def add_committee_member(
 	culminating_project,
 	instructor=None,
@@ -1200,7 +1200,7 @@ def add_committee_member(
 	return {"committee": _committee(project)}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def remove_committee_member(culminating_project, row):
 	"""Advisor removes a committee member (child row name)."""
 	project = frappe.get_doc("Culminating Project", culminating_project)
@@ -1210,7 +1210,7 @@ def remove_committee_member(culminating_project, row):
 	return {"committee": _committee(project)}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_milestone_event(culminating_project, milestone_row, starts_on, ends_on=None, location=None):
 	"""Advisor schedules the calendar Event for a milestone (e.g. the Defense).
 	Participants are the student + readers + committee (internal by Instructor,
@@ -1358,7 +1358,7 @@ def _student_action(project, active):
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def review_submission(culminating_project, round, decision, comment=None, attachment=None):
 	"""Reader/staff action: record a review decision on a submission round."""
 	project = frappe.get_doc("Culminating Project", culminating_project)

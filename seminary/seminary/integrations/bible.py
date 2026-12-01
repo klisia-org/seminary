@@ -364,7 +364,7 @@ def get_available_bibles_for_user() -> dict:
 	return {"bibles": bibles, "current": current}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def set_user_bible(bible_id: str | None = None) -> dict:
 	"""Set (or clear, with an empty value) the current user's preferred Bible."""
 	frappe.db.set_value("User", frappe.session.user, "preferred_bible_id", bible_id or None)

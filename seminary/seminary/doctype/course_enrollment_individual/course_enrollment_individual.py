@@ -339,7 +339,7 @@ class CourseEnrollmentIndividual(Document):
 	def get_credits2(self):
 		return self._catalog_credits()
 
-	@frappe.whitelist()
+	@frappe.whitelist(methods=["POST"])
 	def get_inv_data_ce(self):
 		"""(Re)raise this enrollment's Sales Invoice via the financial backend.
 

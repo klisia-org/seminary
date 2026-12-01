@@ -553,7 +553,7 @@ def _clean_steps(steps):
 	return out
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_plan(title, plan_type="Bible", description=None, steps=None, plan=None):
 	"""Create a plan, or update one the caller wrote. Once a cohort has started a
 	plan only the step messages may change; the controller enforces it."""
@@ -588,7 +588,7 @@ def save_plan(title, plan_type="Bible", description=None, steps=None, plan=None)
 	return doc.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def duplicate_plan(plan):
 	_require_author_role()
 	_require_plan_visible(plan)
@@ -618,7 +618,7 @@ def _unique_title(title):
 	return candidate
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def delete_plan(plan):
 	_require_author_role()
 	doc = frappe.get_doc("Reading Plan", plan)
@@ -639,7 +639,7 @@ def _apply_days(doc, days):
 		doc.set(f, 1 if f in chosen else 0)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def start_plan(cohort, reading_plan, start_date, days=None, skip_public_holidays=0):
 	_require_leader(cohort)
 	_assert_not_archived(cohort)
@@ -659,7 +659,7 @@ def start_plan(cohort, reading_plan, start_date, days=None, skip_public_holidays
 	return doc.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def update_run(run, start_date=None, days=None, skip_public_holidays=None, status=None):
 	doc = frappe.get_doc("Cohort Reading Plan", run)
 	_require_leader(doc.cohort)
@@ -772,7 +772,7 @@ def get_run(run):
 	return _run_view(row, person, {})
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def mark_step(run, step, read=1):
 	doc = frappe.get_doc("Cohort Reading Plan", run)
 	person = _my_person()

@@ -365,7 +365,7 @@ def _copy_rows(source, target, fieldname):
 		target.append(fieldname, values)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def new_catalog_year(program: str, academic_term: str | None = None):
 	"""Draft the next catalog year of `program` (decisions/115 §3). Returns the open draft if
 	there is one. The academic section is copied from the Program, the other requirement rows

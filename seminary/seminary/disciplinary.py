@@ -222,7 +222,7 @@ def list_portal_reasons(mode="course"):
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def report_incident(
 	reason,
 	cei=None,
@@ -317,7 +317,7 @@ def report_incident(
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def record_incident_action(incident, action):
 	"""Record an instructor-authorized action on a pending incident (the To-Do).
 

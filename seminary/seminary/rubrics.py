@@ -275,7 +275,7 @@ def get_rubric(rubric):
 	return rubric_payload(rubric)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_rubric(activity_doctype, activity, scale, criteria):
 	"""Create or edit the activity's rubric. A rubric someone was graded on
 	is never edited: the save becomes a new version and earlier grades keep
@@ -337,7 +337,7 @@ def save_rubric(activity_doctype, activity, scale, criteria):
 	return get_editor(activity_doctype, activity)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def remove_rubric(activity_doctype, activity):
 	"""Detach the rubric. An unused one is deleted; a used one stays for the
 	grades it gave."""
@@ -386,7 +386,7 @@ def get_grading(submission_doctype, submission):
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_scores(submission_doctype: str, submission: str, scores: str | list | dict):
 	"""Upsert the grader's levels and comments, then re-save the submission so
 	its grade (and from there the gradebook) follows."""

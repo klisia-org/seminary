@@ -214,7 +214,7 @@ class PersonImportBatch(Document):
 		"""Return the canonical CSV header line for the import template."""
 		return ",".join(CSV_COLUMNS) + "\n"
 
-	@frappe.whitelist()
+	@frappe.whitelist(methods=["POST"])
 	def load_from_csv(self):
 		"""Parse the attached Source CSV into rows, replacing any existing ones."""
 		from frappe.utils.csvutils import read_csv_content
@@ -265,7 +265,7 @@ class PersonImportBatch(Document):
 			frappe.msgprint(_("Ignored unrecognised column(s): {0}").format(", ".join(unknown)))
 		return {"rows": added, "ignored_columns": unknown}
 
-	@frappe.whitelist()
+	@frappe.whitelist(methods=["POST"])
 	def dry_run(self):
 		"""Validate every row without writing anything. Sets per-row status and
 		the batch gate. Returns a summary the form uses for its alert."""

@@ -114,6 +114,9 @@ REVIEWED_MODULES = (
 	"seminary.seminary.telemetry",
 	"seminary.seminary.web_form.student_applicant.student_applicant",
 	"seminary.seminary.withdrawal",
+	"seminary.seminary.caption_files",
+	"seminary.seminary.references",
+	"seminary.seminary.video_stream",
 	"seminary.storage.api",
 	"seminary.storage.direct",
 	"seminary.workspace_i18n",
@@ -170,9 +173,19 @@ GUEST_ALLOWED = {
 	# @rate_limit 30/3600s ip_based; the emailed random key under compare_digest is the
 	# authorization, and it expires (decisions/119 §5)
 	"seminary.seminary.transcripts.download",
+	# decisions/124 §3: the referee's emailed token under lookup(), @rate_limit 20/3600s
+	# keyed on the token, so guessing tokens buys nothing
+	"seminary.seminary.references.submit",
+	"seminary.seminary.references.decline",
+	# decisions/124 §6: the application's access key under compare_digest, @rate_limit
+	# 20/3600s ip_based, and only while the application is still asking for references
+	"seminary.seminary.references.change_referee",
 }
 
 STUDENT_ALLOWED = {
+	# decisions/101a: refuse Guest, and with a lesson check that the viewer may watch it
+	"seminary.seminary.video_stream.play",
+	"seminary.seminary.video_stream.download",
 	# privatedocs p029 §6: each checks read permission on the submission or assignment.
 	"seminary.seminary.video_submissions.video_limits",
 	"seminary.seminary.video_submissions.video_of",
@@ -346,6 +359,16 @@ STAFF_ONLY = {
 	# privatedocs p029 §8: instructors and school roles only.
 	"seminary.seminary.captions.caption_requests",
 	"seminary.seminary.captions.request_captions",
+	# seminary 102c: the same editor gate (instructors, moderators, school roles), then
+	# read permission on the caption File
+	"seminary.seminary.caption_files.caption_cues",
+	"seminary.seminary.caption_files.save_caption_cues",
+	# the same editor gate, then write permission on the Course Lesson
+	"seminary.seminary.caption_files.make_transcript",
+	# decisions/124 §7: admissions.is_staff()
+	"seminary.seminary.references.resend",
+	"seminary.seminary.references.record_received",
+	"seminary.seminary.references.waive",
 	# decisions/120: require_grader, then the section's GRADE capability.
 	"seminary.seminary.peer_reviews.get_manage",
 	"seminary.seminary.peer_reviews.save_group",

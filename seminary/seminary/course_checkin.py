@@ -385,7 +385,7 @@ def get_open_course_checkins():
 # ---------------------------------------------------------------------------
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def ensure_meeting_checkin_code(course_schedule, meeting_date, meeting=None):
 	"""Return the meeting's check-in code, generating + persisting one the first
 	time the instructor displays it. Kept once set so it stays stable for the

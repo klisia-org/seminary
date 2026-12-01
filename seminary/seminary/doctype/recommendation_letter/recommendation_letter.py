@@ -135,7 +135,7 @@ def _advance_state(doc, target_state):
 	doc.db_set("workflow_state", target_state, update_modified=False)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def regenerate_token(name):
 	"""Issue a new token (e.g. when the recommender lost the email) and email
 	it to the recommender (p006 F12).
