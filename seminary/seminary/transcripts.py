@@ -435,11 +435,39 @@ def _issue(doc, user):
 		values["download_expires"] = add_days(today(), DOWNLOAD_DAYS)
 	doc.db_set(values)
 	doc.reload()
+	if doc.delivery in ("Email", "Printed copy"):
+		# Logged before it leaves: a disclosure that cannot be logged is not sent
+		# (privatedocs p030 §4).
+		_log_disclosure(doc)
 	if doc.delivery == "Email":
 		_send_to_recipient(doc)
 	elif doc.delivery == "Student":
 		_notify_student(doc, "transcript-issued", {"code": code})
 	return doc.status
+
+
+def _log_disclosure(doc):
+	"""An official transcript sent to someone other than the student."""
+	from seminary.privacy import CONSENT, log_disclosure
+
+	address = (doc.mailing_address or "").strip().splitlines()
+	name = (doc.recipient_name or "").strip()
+	if doc.delivery == "Email" and doc.recipient_email:
+		recipient = f"{name} ({doc.recipient_email})" if name else doc.recipient_email
+	else:
+		recipient = name or (address[0] if address else _("Mailing address on the request"))
+	student_user = frappe.db.get_value("Student", doc.student, "user")
+	requested_by_student = bool(student_user) and doc.owner == student_user
+	log_disclosure(
+		doc.student,
+		recipient,
+		["Transcript"],
+		basis=CONSENT if requested_by_student else None,
+		source="seminary.seminary.transcripts",
+		note=_("Official transcript {0}").format(doc.name)
+		if requested_by_student
+		else _("Official transcript {0}, requested by the registrar").format(doc.name),
+	)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -577,6 +605,7 @@ def _by_code(code):
 		{"verification_code": code, "status": "Issued"},
 		[
 			"name",
+			"student",
 			"student_name",
 			"issued_on",
 			"pdf_sha256",
@@ -607,12 +636,15 @@ def download(code: str | None = None, key: str | None = None):
 
 
 def verify(code):
-	"""What the public page may show: never the grades."""
+	"""What the public page may show: never the grades, and the name only when the
+	student has not withheld it (privatedocs p030 §2). The hash still verifies."""
+	from seminary.privacy import may_show
+
 	row = _by_code(code)
 	if not row:
 		return None
 	return frappe._dict(
-		student_name=row.student_name,
+		student_name=row.student_name if may_show(row.student, "Name") else None,
 		issued_on=row.issued_on,
 		sha256=row.pdf_sha256,
 		request=row.name,

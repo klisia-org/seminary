@@ -22,7 +22,7 @@
 	{% if result %}
 	<div class="sem-panel" role="status">
 		<h2>{{ _("Transcript found") }}</h2>
-		<p>{{ _("Student") }}: <strong>{{ result.student_name }}</strong></p>
+		<p>{{ _("Student") }}: {% if result.student_name %}<strong>{{ result.student_name }}</strong>{% else %}{{ _("the student named on the transcript (they have asked us not to publish their name)") }}{% endif %}</p>
 		<p>{{ _("Issued") }}: <strong>{{ frappe.format(result.issued_on, {"fieldtype": "Date"}) }}</strong></p>
 		<p style="word-break: break-all;">{{ _("SHA-256") }}: <code id="expected">{{ result.sha256 }}</code></p>
 		<label for="pdf">{{ _("Check a PDF copy against it") }}</label>

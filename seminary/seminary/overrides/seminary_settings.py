@@ -27,6 +27,11 @@ def on_update(doc, method=None):
 
 	limits.clear_cache()
 
+	# Two-factor sign-in for staff (privatedocs p030 §1).
+	from seminary.seminary import two_factor
+
+	two_factor.on_settings_update(doc)
+
 	# Instructor-payroll provisioning (Salary Slip custom fields + Instructor Pay
 	# component) is owned by the oikonomos bridge, which subscribes to Seminary
 	# Settings on_update. Nothing payroll-related runs here on a Frappe-only install.

@@ -65,6 +65,12 @@ def _staff_roles():
 	return len(held), len(roles)
 
 
+def _two_factor():
+	from seminary.seminary.two_factor import setup_check
+
+	return setup_check()
+
+
 def _term_ahead():
 	return _exists("Academic Term", {"term_end_date": [">=", today()]})
 
@@ -106,6 +112,19 @@ def setup_steps():
 				"check": _staff_roles,
 				"route": "/desk/user",
 				"manual": f"{GUIDE}#13-user-roles",
+				"roles": MANAGERS,
+			},
+			{
+				"key": "two-factor",
+				"title": _("Two-factor sign-in"),
+				"description": _(
+					"Turn on Require two-factor sign-in for staff in Seminary Settings. Every staff user "
+					"sets up an authenticator app at their next sign-in; students are not asked."
+				),
+				"tier": "Go-live",
+				"check": _two_factor,
+				"route": "/desk/seminary-settings",
+				"manual": f"{GUIDE}#2-seminary-settings",
 				"roles": MANAGERS,
 			},
 			{

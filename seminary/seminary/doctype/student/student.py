@@ -26,6 +26,10 @@ def _current_academic_term():
 class Student(Document):
 	def validate(self):
 		self.validate_dates()
+		# One row per directory item, Released unless withheld (privatedocs p030 §2).
+		from seminary.privacy import sync_directory_items
+
+		sync_directory_items(self)
 
 		if self.student_applicant:
 			self.check_unique()

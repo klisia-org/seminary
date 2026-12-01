@@ -45,6 +45,8 @@
   "student_standing",
   "student_holds",
   "student_name",
+  "privacy_tab",
+  "directory_information",
   "connections_tab"
  ],
  "fields": [
@@ -240,6 +242,20 @@
    "label": "Exit"
   },
   {
+   "fieldname": "privacy_tab",
+   "fieldtype": "Tab Break",
+   "label": "Privacy"
+  },
+  {
+   "fieldname": "directory_information",
+   "fieldtype": "Table",
+   "label": "Directory Information",
+   "options": "Student Directory Item",
+   "cannot_add_rows": 1,
+   "cannot_delete_rows": 1,
+   "description": "What the school may show about this student outside the staff. The student can withhold an item on the portal, or ask the registrar to."
+  },
+  {
    "fieldname": "connections_tab",
    "fieldtype": "Tab Break",
    "label": "Connections",
@@ -294,7 +310,7 @@
    "link_fieldname": "student"
   }
  ],
- "modified": "2026-11-24 12:00:00.000000",
+ "modified": "2026-12-01 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Student",

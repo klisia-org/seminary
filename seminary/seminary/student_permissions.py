@@ -93,6 +93,11 @@ CONFIG = {
 	"Disciplinary Incident": (("student", "student"), ("students", "student")),
 	"Student Log": (("student", "student"), ("students", "student")),
 	"Program Enrollment": (("student", "student"), ("students", "student")),
+	# privatedocs p030 §3-§5: a student reads their own releases, disclosures and
+	# record requests; staff with a DocPerm read all. Instructors have none.
+	"Records Release": (("student", "student"), None),
+	"Disclosure Log": (("student", "student"), None),
+	"Student Record Request": (("student", "student"), None),
 }
 
 

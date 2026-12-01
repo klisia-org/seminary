@@ -58,7 +58,7 @@
 <script setup>
 import { useStorage } from '@vueuse/core'
 import SidebarLink from '@/components/SidebarLink.vue'
-import { CircleHelp, GraduationCap, Banknote, ArrowLeftToLine, ArrowRightToLine, BookOpen, MonitorCog, ClipboardCheck, ListChecks, Sun, Moon, Inbox, SlidersHorizontal, Users, ScrollText, Briefcase, Handshake, Building2, MessagesSquare, BookMarked, Sprout, LayoutGrid, FilePen, Library } from 'lucide-vue-next';
+import { CircleHelp, GraduationCap, Banknote, ArrowLeftToLine, ArrowRightToLine, BookOpen, MonitorCog, ClipboardCheck, ListChecks, Sun, Moon, Inbox, SlidersHorizontal, Users, ScrollText, Briefcase, Handshake, Building2, MessagesSquare, BookMarked, Sprout, LayoutGrid, FilePen, Library, FolderLock } from 'lucide-vue-next';
 import UserDropdown from './UserDropdown.vue';
 import PortalHelpDialog from './PortalHelpDialog.vue';
 import { createResource } from 'frappe-ui';
@@ -168,6 +168,12 @@ const links = computed(() => {
 				label: __('Fees'),
 				to: '/fees',
 				icon: Banknote,
+			},
+			// privatedocs p030 §5: releases, disclosures and record requests.
+			{
+				label: __('My Records'),
+				to: '/my-records',
+				icon: FolderLock,
 			},
 		] : []),
 		...(userResource?.data?.has_cbe_overview ? [{

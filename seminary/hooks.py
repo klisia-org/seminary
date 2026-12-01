@@ -393,6 +393,9 @@ permission_query_conditions = {
 	"Student Log": "seminary.seminary.student_permissions.query_student_log",
 	"Program Enrollment": "seminary.seminary.student_permissions.query_program_enrollment",
 	"Student Chapter Release Override": "seminary.seminary.student_permissions.query_student_chapter_release_override",
+	"Records Release": "seminary.seminary.student_permissions.query_records_release",
+	"Disclosure Log": "seminary.seminary.student_permissions.query_disclosure_log",
+	"Student Record Request": "seminary.seminary.student_permissions.query_student_record_request",
 	"Oral Recording": "seminary.seminary.oral.get_permission_query_conditions",
 	"Oral Defense Question": "seminary.seminary.oral_defense.get_permission_query_conditions",
 	"Oral Moment": "seminary.seminary.student_permissions.query_oral_moment",
@@ -474,6 +477,9 @@ has_permission = {
 	"Student Log": "seminary.seminary.student_permissions.has_permission_student_log",
 	"Program Enrollment": "seminary.seminary.student_permissions.has_permission_program_enrollment",
 	"Student Chapter Release Override": "seminary.seminary.student_permissions.has_permission_student_chapter_release_override",
+	"Records Release": "seminary.seminary.student_permissions.has_permission_records_release",
+	"Disclosure Log": "seminary.seminary.student_permissions.has_permission_disclosure_log",
+	"Student Record Request": "seminary.seminary.student_permissions.has_permission_student_record_request",
 	"Oral Recording": "seminary.seminary.oral.has_permission",
 	"Oral Defense Question": "seminary.seminary.oral_defense.has_permission",
 	"Oral Moment": "seminary.seminary.student_permissions.has_permission_oral_moment",
@@ -517,7 +523,19 @@ delete_file_data_content = "seminary.storage.hooks.delete_file_data_content"
 
 doc_events = {
 	# Person.is_staff follows the user's roles and enabled state (decisions/085).
-	"User": {"on_update": "seminary.seminary.staff.on_user_update"},
+	"User": {
+		# A freshly generated API secret is visible only before Frappe masks it
+		# on save (privatedocs p030 §8).
+		"validate": "seminary.seminary.security_signals.on_user_validate",
+		"on_update": [
+			"seminary.seminary.staff.on_user_update",
+			# A staff role or System Manager granted, an API key issued (p030 §8).
+			"seminary.seminary.security_signals.on_user_update",
+		],
+	},
+	# Two-factor turned off for a staff role or the whole site (p030 §8).
+	"Role": {"on_update": "seminary.seminary.security_signals.on_role_update"},
+	"System Settings": {"on_update": "seminary.seminary.security_signals.on_system_settings_update"},
 	"Person": {
 		"on_update": [
 			"seminary.seminary.staff.on_person_update",
@@ -690,7 +708,10 @@ doc_events = {
 	# different backend (e.g. a QBO bridge) could drive the same academic flow.
 	"Seminary Settings": {
 		"validate": "seminary.seminary.overrides.seminary_settings.validate",
-		"on_update": "seminary.seminary.overrides.seminary_settings.on_update",
+		"on_update": [
+			"seminary.seminary.overrides.seminary_settings.on_update",
+			"seminary.seminary.security_signals.on_seminary_settings_update",
+		],
 	},
 	# Salary Slip (instructor payroll) is owned by the oikonomos bridge — it
 	# subscribes to Salary Slip's lifecycle from its own hooks.py.
@@ -972,6 +993,8 @@ scheduler_events = {
 		# Peer reviews and teammate ratings open at the due date and are
 		# released when they are due (decisions/120 §5, §6).
 		"seminary.seminary.peer_reviews.hourly",
+		# Exports and failed sign-ins per user above their thresholds (p030 §8).
+		"seminary.seminary.security_signals.scan",
 	],
 	# 	"weekly": [
 	# 		"seminary.tasks.weekly"
@@ -1024,6 +1047,80 @@ override_whitelisted_methods = {
 
 # User Data Protection
 # --------------------
+
+# Frappe's personal-data download and deletion requests cover a student's own
+# records (privatedocs p030 §6). `filter_by` holds the user's e-mail; the
+# redacted fields are the personal ones that are text, dates or images, so the
+# anonymised values Frappe writes fit their columns. Links (gender, country,
+# ethnic group) and selects are left as they are.
+user_data_fields = [
+	{
+		"doctype": "Person",
+		"filter_by": "primary_email",
+		"redact_fields": [
+			"first_name",
+			"middle_name",
+			"last_name",
+			"full_name",
+			"phonetic_name",
+			"image",
+			"web_bio",
+			"primary_mobile",
+			"preferred_application_email",
+			"preferred_application_phone",
+			"address_line_1",
+			"address_line_2",
+			"pincode",
+			"city",
+			"state",
+			"date_of_birth",
+			"tax_id",
+			"resume",
+		],
+	},
+	{
+		"doctype": "Student",
+		"filter_by": "student_email_id",
+		"redact_fields": [
+			"first_name",
+			"middle_name",
+			"last_name",
+			"student_name",
+			"student_mobile_number",
+			"image",
+		],
+	},
+	{
+		"doctype": "Student Applicant",
+		"filter_by": "student_email_id",
+		"redact_fields": [
+			"first_name",
+			"middle_name",
+			"last_name",
+			"title",
+			"image",
+			"date_of_birth",
+			"tax_id",
+			"student_mobile_number",
+			"address_line_1",
+			"address_line_2",
+			"city",
+			"state",
+			"pincode",
+		],
+	},
+]
+
+# Records releases (privatedocs p030 §3, §7): another app adds
+# `seminary_release_bases = ["its.module.fn"]`, where fn() returns
+# [{"value": ..., "label": ...}]. A Records Release may name Student consent or
+# any of those. Code that sends a student's records outside the school calls
+# `seminary.privacy.log_disclosure(...)`, and a page that shows a student
+# outside the staff asks `seminary.privacy.may_show(student, item)`.
+
+# Security signals (privatedocs p030 §8): another app adds
+# `seminary_security_signal = ["its.module.fn"]`, called as
+# fn(kind, summary, details) -> bool. With none, System Managers are mailed.
 
 # user_data_fields = [
 # 	{

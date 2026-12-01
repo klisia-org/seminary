@@ -73,6 +73,11 @@
   "uploads_section",
   "default_max_upload_mb",
   "upload_limits",
+  "security_section",
+  "require_two_factor_for_staff",
+  "column_break_security",
+  "export_alert_threshold",
+  "failed_login_alert_threshold",
   "portal_tab",
   "student_course_management_section",
   "allow_portal_enroll",
@@ -246,52 +251,52 @@
    "label": "Incompletes, Grade Changes and Transcripts"
   },
   {
+   "default": "30",
+   "description": "The completion date offered when an instructor marks a student Incomplete, counted from the course end.",
    "fieldname": "incomplete_default_days",
    "fieldtype": "Int",
    "label": "Incomplete: Default Days to Finish",
-   "default": "30",
-   "non_negative": 1,
-   "description": "The completion date offered when an instructor marks a student Incomplete, counted from the course end."
+   "non_negative": 1
   },
   {
+   "default": "60",
+   "description": "The latest completion date an instructor may set, counted from the course end. A later date needs an extension request approved by the registrar.",
    "fieldname": "incomplete_instructor_max_days",
    "fieldtype": "Int",
    "label": "Incomplete: Longest Instructor Grant (Days)",
-   "default": "60",
-   "non_negative": 1,
-   "description": "The latest completion date an instructor may set, counted from the course end. A later date needs an extension request approved by the registrar."
+   "non_negative": 1
   },
   {
+   "default": "2",
+   "description": "The student and the instructor are emailed this many days before the completion date while work is unsubmitted. 0 sends no reminder.",
    "fieldname": "incomplete_reminder_days",
    "fieldtype": "Int",
    "label": "Incomplete: Reminder Days Before",
-   "default": "2",
-   "non_negative": 1,
-   "description": "The student and the instructor are emailed this many days before the completion date while work is unsubmitted. 0 sends no reminder."
+   "non_negative": 1
   },
   {
    "fieldname": "column_break_grades_transcripts",
    "fieldtype": "Column Break"
   },
   {
+   "description": "Leave empty and the registrar approves grade changes alone.",
    "fieldname": "grade_change_second_approver_role",
    "fieldtype": "Link",
-   "options": "Role",
    "label": "Grade Change: Second Approver Role",
-   "description": "Leave empty and the registrar approves grade changes alone."
+   "options": "Role"
   },
   {
+   "description": "A change requested more than this many days after the grade was sent also needs the second approver. Leave at 0 for none.",
    "fieldname": "grade_change_second_approval_days",
    "fieldtype": "Int",
    "label": "Grade Change: Second Approval After (Days)",
-   "non_negative": 1,
-   "description": "A change requested more than this many days after the grade was sent also needs the second approver. Leave at 0 for none."
+   "non_negative": 1
   },
   {
+   "description": "The signature printed on official transcripts.",
    "fieldname": "transcript_signature",
    "fieldtype": "Attach Image",
-   "label": "Transcript Signature",
-   "description": "The signature printed on official transcripts."
+   "label": "Transcript Signature"
   },
   {
    "fieldname": "transcript_signatory_name",
@@ -299,10 +304,10 @@
    "label": "Transcript Signed By"
   },
   {
+   "default": "Registrar",
    "fieldname": "transcript_signatory_title",
    "fieldtype": "Data",
-   "label": "Signatory Title",
-   "default": "Registrar"
+   "label": "Signatory Title"
   },
   {
    "fieldname": "references_settings_section",
@@ -310,27 +315,27 @@
    "label": "Applicant References"
   },
   {
+   "description": "Ticks the waiver on new reference rows. The applicant can untick it.",
    "fieldname": "reference_waiver_default",
    "fieldtype": "Check",
-   "label": "Applicants Waive Access by Default",
-   "description": "Ticks the waiver on new reference rows. The applicant can untick it."
+   "label": "Applicants Waive Access by Default"
   },
   {
    "fieldname": "column_break_references_settings",
    "fieldtype": "Column Break"
   },
   {
+   "default": "7",
    "fieldname": "reference_reminder_days",
    "fieldtype": "Int",
    "label": "Remind Referees After (Days)",
-   "default": "7",
    "non_negative": 1
   },
   {
+   "default": "30",
    "fieldname": "reference_expiry_days",
    "fieldtype": "Int",
    "label": "Reference Links Expire After (Days)",
-   "default": "30",
    "non_negative": 1
   },
   {
@@ -1016,12 +1021,12 @@
    "non_negative": 1
   },
   {
+   "default": "60",
+   "description": "The most an instructor may allow for a video assignment. Videos are recorded at 720p, about 10 MB a minute.",
    "fieldname": "video_max_minutes",
    "fieldtype": "Int",
    "label": "Longest Video Assignment (minutes)",
-   "default": "60",
-   "non_negative": 1,
-   "description": "The most an instructor may allow for a video assignment. Videos are recorded at 720p, about 10 MB a minute."
+   "non_negative": 1
   },
   {
    "fieldname": "column_break_oral",
@@ -1093,10 +1098,10 @@
   },
   {
    "default": "50",
+   "description": "When the meeting provider reports who joined a school meeting, Mark Present on the attendance sheet marks only students who were in it for at least this share of its time. The others show their times.",
    "fieldname": "meeting_attendance_min_share",
    "fieldtype": "Percent",
-   "label": "Suggested attendance: least share of the meeting",
-   "description": "When the meeting provider reports who joined a school meeting, Mark Present on the attendance sheet marks only students who were in it for at least this share of its time. The others show their times."
+   "label": "Suggested attendance: least share of the meeting"
   },
   {
    "fieldname": "teammate_ratings_section",
@@ -1104,16 +1109,48 @@
    "label": "Teammate Ratings"
   },
   {
+   "description": "What group members rate each other on, each from 1 to 5.",
    "fieldname": "teammate_rating_criteria",
    "fieldtype": "Table",
    "label": "Teammate Rating Criteria",
-   "options": "Teammate Rating Criterion",
-   "description": "What group members rate each other on, each from 1 to 5."
+   "options": "Teammate Rating Criterion"
+  },
+  {
+   "fieldname": "security_section",
+   "fieldtype": "Section Break",
+   "label": "Sign-in and Security"
+  },
+  {
+   "default": "0",
+   "description": "Turns on two-factor sign-in with an authenticator app and asks it of every staff role (Registrar, Seminary Manager, Program Chair, Bursar, Instructor, Advancement Officer, the Accounts roles and System Manager). Students and other portal users are not asked. Each staff user sets up the authenticator at their next sign-in. Turning this off stops asking the staff roles and leaves the System Settings as they are.",
+   "fieldname": "require_two_factor_for_staff",
+   "fieldtype": "Check",
+   "label": "Require two-factor sign-in for staff"
+  },
+  {
+   "fieldname": "column_break_security",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "50",
+   "description": "An hourly check tells the System Managers when one user exports or prints more than this many times in an hour. 0 turns this check off.",
+   "fieldname": "export_alert_threshold",
+   "fieldtype": "Int",
+   "label": "Export alert threshold",
+   "non_negative": 1
+  },
+  {
+   "default": "10",
+   "description": "An hourly check tells the System Managers when one user fails to sign in more than this many times in an hour. 0 turns this check off.",
+   "fieldname": "failed_login_alert_threshold",
+   "fieldtype": "Int",
+   "label": "Failed sign-in alert threshold",
+   "non_negative": 1
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-11-30 12:00:00.000000",
+ "modified": "2026-12-01 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Seminary Settings",

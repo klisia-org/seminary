@@ -707,7 +707,7 @@ def create_my_cohort(cohort_name, cohort_type):
 
 
 @frappe.whitelist()
-def cohort_members(cohort):
+def cohort_members(cohort: str):
 	"""The 'My Cohort' roster: each active member with contact + engagement
 	signals (last visit, last post) so a leader can see who's disengaged."""
 	user = frappe.session.user
@@ -716,6 +716,11 @@ def cohort_members(cohort):
 	if not _is_staff(user) and not is_member:
 		frappe.throw(_("You are not a member of this cohort."), frappe.PermissionError)
 
+	# Another member sees an address only when the student has not withheld it;
+	# staff see it either way (privatedocs p030 §2).
+	from seminary.privacy import withheld_persons
+
+	no_email = set() if _is_staff(user) else withheld_persons("E-mail")
 	members = []
 	for m in frappe.get_all(
 		"Cohort Membership",
@@ -736,7 +741,7 @@ def cohort_members(cohort):
 				"membership": m.name,
 				"person": m.person,
 				"name": info.get("full_name") or m.person,
-				"email": info.get("primary_email"),
+				"email": None if m.person in no_email else info.get("primary_email"),
 				"mobile": info.get("primary_mobile"),
 				"role": m.role,
 				"is_leader": m.is_leader,
@@ -776,7 +781,7 @@ def cohort_members(cohort):
 
 
 @frappe.whitelist()
-def search_invitable_alumni(cohort, query="", limit=20):
+def search_invitable_alumni(cohort: str, query: str = "", limit: int = 20):
 	"""Find alumni a leader could invite into this cohort (ADR 070).
 
 	Candidates who are already committed elsewhere come back too, marked
@@ -798,6 +803,10 @@ def search_invitable_alumni(cohort, query="", limit=20):
 		return []
 
 	like = f"%{query}%"
+	# A student who withholds their name is not offered (privatedocs p030 §2).
+	from seminary.privacy import withheld_persons
+
+	hidden = withheld_persons("Name")
 	rows = frappe.get_all(
 		"Alumni Profile",
 		filters={
@@ -828,6 +837,7 @@ def search_invitable_alumni(cohort, query="", limit=20):
 		order_by="full_name asc",
 		limit_page_length=min(cint(limit) or 20, 50),
 	)
+	rows = [r for r in rows if r.person not in hidden]
 	if not rows:
 		return []
 

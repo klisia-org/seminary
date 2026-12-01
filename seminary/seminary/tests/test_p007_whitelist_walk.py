@@ -121,6 +121,8 @@ REVIEWED_MODULES = (
 	"seminary.storage.direct",
 	"seminary.workspace_i18n",
 	"seminary.workspace_save_fix",
+	# privatedocs p030 §2-§5: directory information, releases, disclosures, record requests.
+	"seminary.privacy",
 )
 
 GUEST_ALLOWED = {
@@ -195,6 +197,15 @@ STUDENT_ALLOWED = {
 	"seminary.seminary.extensions.lesson_panels",
 	"seminary.seminary.extensions.question_panels",
 	"seminary.seminary.extensions.enrollment_notice",
+	# privatedocs p030: the caller's own directory items, releases, disclosures and
+	# record requests, resolved from the session's Student and never from an
+	# argument; anyone else gets empty lists or a refusal. record_choices lists only
+	# the caller's own records of the kind asked for. Covered by test_p030_records.
+	"seminary.privacy.my_directory_items",
+	"seminary.privacy.set_my_directory_item",
+	"seminary.privacy.my_records",
+	"seminary.privacy.record_choices",
+	"seminary.privacy.open_record_request",
 	# decisions/119: the caller's own Incompletes and transcript requests, resolved
 	# from the session's Student; anyone else gets an empty answer or a refusal.
 	"seminary.seminary.incompletes.my_incompletes",
@@ -586,6 +597,9 @@ STAFF_ONLY = {
 	"seminary.seminary.library.get",
 	"seminary.seminary.library.save",
 	"seminary.seminary.library.my_chapters",
+	# privatedocs p030 §3, §5: Registrar, Seminary Manager or System Manager.
+	"seminary.privacy.release_bases",
+	"seminary.privacy.decide_record_request",
 }
 
 # Whitelisted functions in the walked modules that are neither student-facing
@@ -643,6 +657,12 @@ OWN_RULE = (
 		)
 	}
 	| {"seminary.seminary.grade_changes." + n for n in ("approve", "reject", "withdraw")}
+	| {
+		# privatedocs p030 §5: the request's own student or the registrar, resolved
+		# from the request (an unknown name is DoesNotExist for everyone, so not
+		# STAFF_ONLY). Covered by test_p030_records.
+		"seminary.privacy.withdraw_record_request",
+	}
 	| {
 		"seminary.seminary.transcripts." + n
 		for n in ("unofficial", "issue", "waive_fee", "recheck", "cancel_request")

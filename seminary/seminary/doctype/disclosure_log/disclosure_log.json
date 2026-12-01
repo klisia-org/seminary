@@ -1,0 +1,213 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "student",
+  "student_name",
+  "disclosed_on",
+  "disclosed_by",
+  "column_break_main",
+  "recipient",
+  "release",
+  "basis",
+  "source",
+  "records_section",
+  "transcript",
+  "grades",
+  "enrollment",
+  "disciplinary",
+  "column_break_records",
+  "financial",
+  "recommendation",
+  "attendance",
+  "column_break_summary",
+  "record_types",
+  "note_section",
+  "note"
+ ],
+ "fields": [
+  {
+   "fieldname": "student",
+   "fieldtype": "Link",
+   "label": "Student",
+   "options": "Student",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "student_name",
+   "fieldtype": "Data",
+   "label": "Student Name",
+   "read_only": 1,
+   "fetch_from": "student.student_name",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "disclosed_on",
+   "fieldtype": "Datetime",
+   "label": "Disclosed On",
+   "reqd": 1,
+   "default": "Now",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "disclosed_by",
+   "fieldtype": "Link",
+   "label": "Disclosed By",
+   "options": "User"
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "recipient",
+   "fieldtype": "Data",
+   "label": "Recipient",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "release",
+   "fieldtype": "Link",
+   "label": "Records Release",
+   "options": "Records Release"
+  },
+  {
+   "fieldname": "basis",
+   "fieldtype": "Data",
+   "label": "Basis",
+   "description": "Leave empty when a Records Release is named; its basis is used."
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Data",
+   "label": "Source",
+   "read_only": 1,
+   "description": "The path that sent it, or empty when entered by hand."
+  },
+  {
+   "fieldname": "records_section",
+   "fieldtype": "Section Break",
+   "label": "Records Disclosed"
+  },
+  {
+   "fieldname": "transcript",
+   "fieldtype": "Check",
+   "label": "Transcript"
+  },
+  {
+   "fieldname": "grades",
+   "fieldtype": "Check",
+   "label": "Grades"
+  },
+  {
+   "fieldname": "enrollment",
+   "fieldtype": "Check",
+   "label": "Enrollment"
+  },
+  {
+   "fieldname": "disciplinary",
+   "fieldtype": "Check",
+   "label": "Disciplinary"
+  },
+  {
+   "fieldname": "column_break_records",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "financial",
+   "fieldtype": "Check",
+   "label": "Financial"
+  },
+  {
+   "fieldname": "recommendation",
+   "fieldtype": "Check",
+   "label": "Recommendation"
+  },
+  {
+   "fieldname": "attendance",
+   "fieldtype": "Check",
+   "label": "Attendance"
+  },
+  {
+   "fieldname": "column_break_summary",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "record_types",
+   "fieldtype": "Data",
+   "label": "Record Types",
+   "read_only": 1,
+   "in_list_view": 1,
+   "description": "Filled in from the boxes."
+  },
+  {
+   "fieldname": "note_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-01 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Seminary",
+ "name": "Disclosure Log",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "Registrar",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "Seminary Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "Student",
+   "read": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "DSC-.YYYY.-.#####",
+ "naming_rule": "Expression",
+ "title_field": "recipient",
+ "show_title_field_in_link": 0,
+ "description": "One disclosure of a student's records to someone outside the school. Never changed or deleted (privatedocs p030 §4)."
+}
