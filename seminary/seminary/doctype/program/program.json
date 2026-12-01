@@ -43,6 +43,9 @@
   "min_graduation_gpa",
   "repeat_policy",
   "max_attempts",
+  "standing_min_gpa",
+  "standing_min_term_gpa",
+  "standing_probation_terms",
   "column_break_gpa",
   "honors_levels",
   "cbe_section",
@@ -688,6 +691,32 @@
    "fieldtype": "Table",
    "label": "Discount Windows",
    "options": "Application Fee Window"
+  },
+  {
+   "fieldname": "standing_min_gpa",
+   "fieldtype": "Float",
+   "label": "Probation Below GPA",
+   "precision": "2",
+   "non_negative": 1,
+   "description": "Flag a student for probation when their cumulative GPA falls below this. 0 = not checked.",
+   "depends_on": "eval:!doc.is_ongoing"
+  },
+  {
+   "fieldname": "standing_min_term_gpa",
+   "fieldtype": "Float",
+   "label": "Probation Below Term GPA",
+   "precision": "2",
+   "non_negative": 1,
+   "description": "Flag a student for probation when their GPA for one term falls below this. 0 = not checked.",
+   "depends_on": "eval:!doc.is_ongoing"
+  },
+  {
+   "fieldname": "standing_probation_terms",
+   "fieldtype": "Int",
+   "label": "Terms on Probation Before Suspension",
+   "non_negative": 1,
+   "description": "After this many terms on probation, a student still below the minimum is flagged for suspension. 0 = never flag for suspension.",
+   "depends_on": "eval:!doc.is_ongoing"
   }
  ],
  "has_web_view": 1,

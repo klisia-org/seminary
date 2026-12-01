@@ -29,6 +29,7 @@ def recompute_program_enrollment_gpa(pe_name):
 		_recompute_gpa_only(pe_name)
 	finally:
 		_evaluate_candidacy(pe_name)
+		_evaluate_standing(pe_name)
 
 
 def _recompute_gpa_only(pe_name):
@@ -39,9 +40,26 @@ def _recompute_gpa_only(pe_name):
 	program = for_enrollment(pe)
 	if program.is_ongoing:
 		return
+	gpa = gpa_of_rows(pe, program)
+	if gpa is None:
+		return
+	honor = _resolve_honor(program, gpa)
+
+	frappe.db.set_value(
+		"Program Enrollment",
+		pe_name,
+		{"current_gpa": gpa, "current_honor": honor},
+		update_modified=False,
+	)
+
+
+def gpa_of_rows(pe, program, academic_term=None):
+	"""The GPA of an enrollment's counted rows, rounded to 2 places; only the rows of
+	`academic_term` when given (the term GPA, decisions/125 §3). None when the program
+	has no GPA basis. A term with no counted rows has a GPA of 0."""
 	basis = float(program.basis_for_gpa or 0)
 	if basis <= 0:
-		return
+		return None
 
 	weighted_sum = 0.0
 	credit_sum = 0.0
@@ -51,12 +69,15 @@ def _recompute_gpa_only(pe_name):
 	# Leveling / remedial courses (ADR 058) never count toward GPA.
 	from seminary.seminary.leveling import leveling_excluded_courses
 
-	excluded = leveling_excluded_courses(pe_name)
+	excluded = leveling_excluded_courses(pe.name)
+	terms = row_terms(pe) if academic_term else {}
 
 	for pec in pe.courses or []:
 		if not pec.count_in_gpa:
 			continue
 		if pec.course in excluded:
+			continue
+		if academic_term and terms.get(pec.name) != academic_term:
 			continue
 		if pec.pec_finalgradenum is None:
 			continue
@@ -83,16 +104,26 @@ def _recompute_gpa_only(pe_name):
 		gpa = weighted_sum / credit_sum if credit_sum else 0.0
 	else:
 		gpa = point_sum / counted_rows
+	return round(gpa, 2)
 
-	gpa = round(gpa, 2)
-	honor = _resolve_honor(program, gpa)
 
-	frappe.db.set_value(
-		"Program Enrollment",
-		pe_name,
-		{"current_gpa": gpa, "current_honor": honor},
-		update_modified=False,
+def row_terms(pe):
+	"""{PEC row name: Academic Term} for an enrollment's rows: the row's own term, else its
+	section's. Transfer rows without either have none."""
+	sections = {pec.course for pec in pe.courses or [] if pec.course and not pec.academic_term}
+	by_section = (
+		dict(
+			frappe.get_all(
+				"Course Schedule",
+				filters={"name": ("in", list(sections))},
+				fields=["name", "academic_term"],
+				as_list=True,
+			)
+		)
+		if sections
+		else {}
 	)
+	return {pec.name: pec.academic_term or by_section.get(pec.course) for pec in pe.courses or []}
 
 
 def _evaluate_candidacy(pe_name):
@@ -101,6 +132,13 @@ def _evaluate_candidacy(pe_name):
 	from seminary.seminary.graduation_candidate import evaluate_candidacy_safe
 
 	evaluate_candidacy_safe(pe_name)
+
+
+def _evaluate_standing(pe_name):
+	"""Re-flag academic standing (decisions/125 §3). Logged, never raised, like candidacy."""
+	from seminary.seminary.academic_standing import evaluate_safe
+
+	evaluate_safe(pe_name)
 
 
 def _resolve_grading_scale(pec):

@@ -31,6 +31,9 @@
   "max_transfer_credits",
   "max_time_enrolled",
   "emphasis_overlap_policy",
+  "standing_min_gpa",
+  "standing_min_term_gpa",
+  "standing_probation_terms",
   "section_catalog_courses",
   "catalog_courses",
   "section_catalog_tracks",
@@ -251,13 +254,36 @@
    "fieldtype": "Table",
    "label": "Honors Levels",
    "options": "Honors Levels"
+  },
+  {
+   "fieldname": "standing_min_gpa",
+   "fieldtype": "Float",
+   "label": "Probation Below GPA",
+   "precision": "2",
+   "non_negative": 1,
+   "description": "Flag a student for probation when their cumulative GPA falls below this. 0 = not checked."
+  },
+  {
+   "fieldname": "standing_min_term_gpa",
+   "fieldtype": "Float",
+   "label": "Probation Below Term GPA",
+   "precision": "2",
+   "non_negative": 1,
+   "description": "Flag a student for probation when their GPA for one term falls below this. 0 = not checked."
+  },
+  {
+   "fieldname": "standing_probation_terms",
+   "fieldtype": "Int",
+   "label": "Terms on Probation Before Suspension",
+   "non_negative": 1,
+   "description": "After this many terms on probation, a student still below the minimum is flagged for suspension. 0 = never flag for suspension."
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-28 12:00:00.000000",
+ "modified": "2026-11-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Program Graduation Requirement",

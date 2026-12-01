@@ -87,6 +87,25 @@ frappe.ui.form.on("Program Enrollment", {
 				show_full_audit(frm);
 			});
 
+			if (frappe.model.can_create("Academic Standing")) {
+				frm.add_custom_button(
+					__("Record Standing"),
+					function () {
+						const suggested = {
+							"Probation due": "Probation",
+							"Suspension due": "Suspension",
+							"Good standing due": "Good Standing",
+						}[frm.doc.standing_flag];
+						frappe.new_doc("Academic Standing", {
+							program_enrollment: frm.doc.name,
+							academic_term: frm.doc.standing_flag_term || undefined,
+							standing: suggested || undefined,
+						});
+					},
+					__("Actions")
+				);
+			}
+
 			frm.add_custom_button(
 				__("Schedule Required Event"),
 				function () {

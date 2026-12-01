@@ -860,6 +860,28 @@ def seed_communication_templates():
 				"<p>{{ holds }}</p><p>Contact the office that placed the hold. The request goes ahead once it is lifted.</p>"
 			),
 		},
+		# decisions/125: academic standing.
+		{
+			"template_key": "academic-standing-flag",
+			"category": "Transactional",
+			"description": "Registrar/mentor notice: a student's grades put their academic standing up for review.",
+			"subject": "{{ flag }}: {{ student }}",
+			"body": (
+				"<p><b>{{ student }}</b> ({{ program }}) is flagged <b>{{ flag }}</b> for {{ term }}.</p>"
+				"<p>{{ reasons }}</p>"
+				'<p><a href="{{ url }}">Open the enrollment</a> to record a standing.</p>'
+			),
+		},
+		{
+			"template_key": "academic-standing-decided",
+			"category": "Transactional",
+			"description": "Student notice: staff recorded the student's academic standing for a term.",
+			"subject": "Your academic standing: {{ standing }}",
+			"body": (
+				"<p>Your academic standing in {{ program }} for {{ term }} is <b>{{ standing }}</b>.</p>"
+				"<p>{{ note }}</p><p>Contact the registrar if you have questions.</p>"
+			),
+		},
 		{
 			"template_key": "transcript-request-ready",
 			"category": "Transactional",

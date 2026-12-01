@@ -129,6 +129,12 @@ that fall short are flagged — **At Risk** or **Under Review** — and the
 registrars are notified, so a human decides whether to suspend or continue the
 award. Nothing is suspended automatically.
 
+Credits per term means the credits the student is **enrolled in** while
+the term is open. Once all the term's grades are sent, it means the
+credits they **earned**, so a failed or dropped course counts against
+the minimum. The GPA and credit figures are the same ones the program
+uses for academic standing (see [Grading](grading.md#academic-standing)).
+
 ## Reports
 
 - **Scholarship Budget vs Given** — how much of each fund's budget has been

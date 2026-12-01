@@ -34,6 +34,10 @@
   "totalcredits",
   "current_gpa",
   "current_honor",
+  "academic_standing",
+  "standing_flag",
+  "standing_flag_term",
+  "standing_flag_note",
   "column_break_unkt",
   "inactiveuntil",
   "inactive_motive",
@@ -468,6 +472,40 @@
    "label": "Application",
    "options": "Student Applicant",
    "read_only": 1
+  },
+  {
+   "fieldname": "academic_standing",
+   "fieldtype": "Select",
+   "label": "Academic Standing",
+   "options": "Good Standing\nProbation\nSuspension",
+   "default": "Good Standing",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "description": "The latest standing staff recorded for this program."
+  },
+  {
+   "fieldname": "standing_flag",
+   "fieldtype": "Select",
+   "label": "Standing Flag",
+   "options": "\nProbation risk\nSuspension risk\nProbation due\nSuspension due\nGood standing due",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "description": "Set from the grades. A risk flag means grades sent so far in an open term miss the program's minimum. A due flag means the term is closed and staff should record a standing."
+  },
+  {
+   "fieldname": "standing_flag_term",
+   "fieldtype": "Link",
+   "label": "Flag Term",
+   "options": "Academic Term",
+   "read_only": 1,
+   "depends_on": "standing_flag"
+  },
+  {
+   "fieldname": "standing_flag_note",
+   "fieldtype": "Small Text",
+   "label": "Flag Reasons",
+   "read_only": 1,
+   "depends_on": "standing_flag"
   }
  ],
  "image_field": "image",
