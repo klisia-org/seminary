@@ -162,6 +162,18 @@ class TestSecuritySignals(IdentityCleanup, IntegrationTestCase):
 		user.add_roles("System Manager")
 		self.assertEqual(self.emitted, ["privileged_role"])
 
+	def test_new_user_with_a_privileged_role_and_the_welcome_mail(self):
+		frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"zz-new-{frappe.generate_hash(length=6)}@example.com",
+				"first_name": "ZZ",
+				"send_welcome_email": 1,
+				"roles": [{"role": "System Manager"}],
+			}
+		).insert(ignore_permissions=True)
+		self.assertEqual(self.emitted, ["privileged_role"])
+
 	def test_ordinary_role_is_not_a_signal(self):
 		if not frappe.db.exists("Role", "Student"):
 			self.skipTest("no Student role")
