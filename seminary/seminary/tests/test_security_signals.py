@@ -256,11 +256,12 @@ class TestSecuritySignals(IdentityCleanup, IntegrationTestCase):
 	def test_no_handler_mails_system_managers(self):
 		frappe.get_doc("User", self.user).add_roles("System Manager")
 		with _hooks_with(), patch.object(signals.frappe, "sendmail") as sendmail:
-			signals.deliver("failed_logins", "Many failures", {"user": "someone", "api_secret": "x"})
+			secret = frappe.generate_hash(length=16)
+			signals.deliver("failed_logins", "Many failures", {"user": "someone", "api_secret": secret})
 		recipients = sendmail.call_args.kwargs["recipients"]
 		self.assertIn(self.user, recipients)
 		# Secrets never reach the mail.
-		self.assertNotIn(">x<", sendmail.call_args.kwargs["message"])
+		self.assertNotIn(secret, sendmail.call_args.kwargs["message"])
 
 	def test_disabled_system_manager_is_not_mailed(self):
 		user = frappe.get_doc("User", self.user)
