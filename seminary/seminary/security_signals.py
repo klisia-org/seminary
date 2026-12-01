@@ -256,7 +256,9 @@ def on_user_validate(doc, method=None) -> None:
 
 
 def on_user_update(doc, method=None) -> None:
-	before = doc.get_doc_before_save()
+	# A new user had no roles. Not the doc before save: the welcome mail's db_set
+	# during the insert loads it from the row just written, roles and all.
+	before = None if doc.flags.in_insert else doc.get_doc_before_save()
 	had = {r.role for r in (before.get("roles") or [])} if before else set()
 	granted = sorted(({r.role for r in doc.get("roles") or []} & PRIVILEGED_ROLES) - had)
 	if granted and doc.name not in ("Administrator", "Guest"):
