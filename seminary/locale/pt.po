@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: seminary-erp\n"
 "Report-Msgid-Bugs-To: support@seminaryerp.org\n"
 "POT-Creation-Date: 2026-11-30 19:57-0609\n"
-"PO-Revision-Date: 2026-11-27 19:22+0000\n"
+"PO-Revision-Date: 2026-12-01 16:25+0000\n"
 "Last-Translator: Automatic translation add-on <noreply-addon-"
 "autotranslate@weblate.org>\n"
 "Language-Team: Portuguese <https://translate.seminaryerp.org/projects/klisia/"
@@ -21853,7 +21853,7 @@ msgstr "Inscrito em cursos finais"
 #: seminary/seminary/academic_standing.py:91
 #, python-brace-format
 msgid "Enrolled in {0} credits this term; {1} required."
-msgstr ""
+msgstr "Inscrito em {0} créditos neste período; são necessários {1}."
 
 #: seminary/seminary/doctype/bulk_course_enrollment/bulk_course_enrollment.js:50
 msgid "Enrolling in the background. The results appear here when it finishes."
@@ -24917,7 +24917,7 @@ msgstr "GPA {0}"
 #: seminary/seminary/academic_standing.py:86
 #, python-brace-format
 msgid "GPA {0} below the {1} required."
-msgstr ""
+msgstr "GPA {0} abaixo do {1} exigido."
 
 #: seminary/seminary/api.py:2237
 #, fuzzy, python-brace-format
@@ -35055,7 +35055,7 @@ msgstr "GPA Mínima"
 #: seminary/seminary/academic_standing.py:104
 #, python-brace-format
 msgid "Minimum {0} total credits required (current {1})."
-msgstr ""
+msgstr "É necessário um total mínimo de {0} créditos (atualmente, {1})."
 
 #. Label of the ministry_setting (Data) field in DocType 'Internship Position'
 #. Label of the ministry_setting (Data) field in DocType 'Partner Job Opening'
