@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.14'
 
       - name: Install tools
         run: pip install bandit==1.9.3 pip-audit
@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.14'
       - run: pip install detect-secrets==1.5.0
       # Same exclusions as `.pre-commit-config.yaml`, but stricter: it ignores
       # the pre-commit baseline, since this scan is clean today. Fails if that
