@@ -1,6 +1,7 @@
 <template>
-  <div v-if="isStudent">
-    <PageHeader :title="__('Program Audit')" />
+  <div v-if="isStudent || viewing">
+    <!-- An advisor opens an advisee's audit read-only (decisions/127 §5). -->
+    <PageHeader :title="readOnly && audit.data ? __('Degree Audit: {0}', [audit.data.student_name]) : __('Program Audit')" />
 
     <div class="px-5 py-4">
       <!-- PE Selector -->
@@ -27,6 +28,15 @@
           <span v-if="audit.data.catalog_year" class="text-sm font-normal text-ink-gray-5">
             · {{ __('Catalog {0}', [audit.data.catalog_year]) }}
           </span>
+        </div>
+        <div v-if="!readOnly && audit.data.academic_advisor" class="mb-2 text-sm text-ink-gray-6">
+          {{ __('Academic advisor:') }}
+          <span class="font-medium text-ink-gray-8">{{ audit.data.academic_advisor.name }}</span>
+          <template v-if="audit.data.academic_advisor.person">
+            ·
+            <router-link :to="{ name: 'Inbox', query: { compose: 1, recipient: audit.data.academic_advisor.person } }"
+              class="text-ink-blue-3 hover:underline">{{ __('Send a message') }}</router-link>
+          </template>
         </div>
         <div v-if="audit.data.disclaimer" class="mb-3 text-xs text-ink-gray-4 italic">
           {{ audit.data.disclaimer }}
@@ -207,7 +217,7 @@
                       @click="openExceptionDialog(mc)">
                       {{ __('Request substitution or waiver') }}
                     </button>
-                    <button v-else-if="mc.exception && mc.exception.status === 'Requested'"
+                    <button v-else-if="!readOnly && mc.exception && mc.exception.status === 'Requested'"
                       class="text-ink-blue-3 hover:underline text-xs"
                       @click="withdrawException(mc)">
                       {{ __('Withdraw request') }}
@@ -261,7 +271,7 @@
                       @click="openExceptionDialog(mc)">
                       {{ __('Request substitution or waiver') }}
                     </button>
-                    <button v-else-if="mc.exception && mc.exception.status === 'Requested'"
+                    <button v-else-if="!readOnly && mc.exception && mc.exception.status === 'Requested'"
                       class="text-ink-blue-3 hover:underline text-xs"
                       @click="withdrawException(mc)">
                       {{ __('Withdraw request') }}
@@ -527,6 +537,10 @@
         </div>
       </div>
 
+      <div v-else-if="readOnly && audit.error">
+        <MissingData :message="__('You cannot view this audit.')" />
+      </div>
+
       <!-- No data -->
       <div v-else-if="!enrollments.loading">
         <MissingData :message="__('No program enrollment found')" />
@@ -708,6 +722,7 @@ import { userLocale } from '@seminary/portal-shell'
 import PageHeader from '@/components/PageHeader.vue'
 import { Badge, Button, Dialog, FileUploader, FormControl, LoadingIndicator, call, createResource, toast } from 'frappe-ui'
 import { computed, inject, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import ProgressBar from '@/components/ProgressBar.vue'
 import MissingData from '@/components/MissingData.vue'
@@ -718,7 +733,13 @@ const user = inject('$user')
 const isStudent = user.data?.is_student
 const student = user.data?.student
 
-const selectedPE = ref(null)
+const route = useRoute()
+// ?enrollment=<PE> opens one enrollment read-only; the server lets the
+// student's advisor through (decisions/127 §5).
+const viewing = typeof route.query.enrollment === 'string' ? route.query.enrollment : null
+const readOnly = !!viewing
+
+const selectedPE = ref(viewing)
 
 const enrollments = createResource({
   url: 'seminary.seminary.api.get_pgmenrollments',
@@ -730,7 +751,7 @@ const enrollments = createResource({
       selectedPE.value = data[0].name
     }
   },
-  auto: !!student,
+  auto: !!student && !viewing,
 })
 
 const audit = createResource({
@@ -738,7 +759,7 @@ const audit = createResource({
   makeParams() {
     return { program_enrollment: selectedPE.value }
   },
-  auto: false,
+  auto: !!viewing,
 })
 
 const unpaidInvoices = createResource({
@@ -764,14 +785,14 @@ const openChapels = computed(() => {
 watch(selectedPE, (val) => {
   if (val) {
     audit.reload()
-    unpaidInvoices.reload()
+    if (!readOnly) unpaidInvoices.reload()
   }
 })
 
 function loadAudit() {
   if (selectedPE.value) {
     audit.reload()
-    unpaidInvoices.reload()
+    if (!readOnly) unpaidInvoices.reload()
   }
 }
 
@@ -872,6 +893,7 @@ const hasGradRequirements = computed(
 )
 
 const showGradRequestSection = computed(() => {
+  if (readOnly) return false
   if (!audit.data || !audit.data.students_can_request_graduation) return false
   // Show when there's an active request, OR the student is currently a candidate.
   return Boolean(audit.data.graduation_request) || Boolean(audit.data.grad_candidate)
@@ -967,12 +989,14 @@ function requirementDisplayName(req) {
 }
 
 function canStudentUpload(req) {
+  if (readOnly) return false
   if (req.requirement_type !== 'Manual Verification') return false
   if (req.status === 'Fulfilled' || req.status === 'Waived') return false
   return true
 }
 
 function canStartRecommendation(req) {
+  if (readOnly) return false
   return (
     req.requirement_type === 'Linked Document' &&
     req.link_doctype === 'Recommendation Letter' &&
@@ -1000,6 +1024,7 @@ function isAttendanceRequirement(req) {
 }
 
 function canCheckInChapel(req) {
+  if (readOnly) return false
   return (
     req.requirement_type === 'Chapel Attendance' &&
     req.status !== 'Fulfilled' &&
@@ -1080,6 +1105,7 @@ async function submitRecommendation() {
 // A pending choice the student makes here (decisions/026). A made choice is
 // locked: changing it replaces the spawned requirement, so it's the registrar's.
 function canChoose(req) {
+  if (readOnly) return false
   return Boolean(req.student_choice && req.choice_pending && req.options?.length)
 }
 
@@ -1129,6 +1155,7 @@ async function submitChoice() {
 }
 
 function canStartProject(req) {
+  if (readOnly) return false
   return (
     req.requirement_type === 'Linked Document' &&
     req.link_doctype === 'Culminating Project' &&
@@ -1211,6 +1238,7 @@ function exceptionNote(mc) {
 }
 
 function canRequestException(mc) {
+  if (readOnly) return false
   return !mc.exception && !SATISFIED.includes(mc.status) && !!audit.data?.active
 }
 

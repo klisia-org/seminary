@@ -486,6 +486,14 @@ def seed_faculty_capabilities():
 			1,
 			_("Advises culminating projects."),
 		),
+		# One student's whole program, as against one project (decisions/127).
+		(
+			"Academic Advisor",
+			"Academic Advisor",
+			1,
+			1,
+			_("Advises students through their program."),
+		),
 		("Internship Advisor", "Internship Advisor", 1, 1, _("Oversees internships.")),
 		(
 			"Placement Examiner",
@@ -1181,6 +1189,7 @@ def seed_portal_messaging_rules():
 		return
 	defaults = [
 		("Student", "Course Instructors"),
+		("Student", "Academic Advisor"),
 		("Student", "Support User"),
 		("Instructor", "All Instructors"),
 		("Instructor", "All Students"),

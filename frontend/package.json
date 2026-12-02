@@ -63,6 +63,7 @@
   },
   "resolutions": {
     "**/radix-vue/nanoid": "^5.1.16",
+    "@tiptap/core": "^2.27.3",
     "@xmldom/xmldom": "^0.8.15",
     "baseline-browser-mapping": "^2.11.25",
     "brace-expansion": "^5.0.12",
@@ -80,7 +81,7 @@
     "postcss/nanoid": "^3.3.19",
     "socket.io-parser": "^4.2.7",
     "source-map-js": "^1.2.2",
-    "ws": "^8.21.0",
+    "ws": "^8.23.0",
     "yaml": "^2.8.3"
   }
 }

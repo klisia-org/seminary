@@ -110,6 +110,45 @@ def execute(filters=None):
 					}
 				)
 
+		rows += _unadvised(u)
+
 	if only_issues:
 		rows = [r for r in rows if r["issue"]]
 	return columns, rows
+
+
+def _unadvised(u):
+	"""Students in this unit's programs with no academic advisor (decisions/127 §3).
+
+	Only for a unit that advises through the pool. A school that doesn't wire
+	advisors has made no promise, so it gets no finding.
+	"""
+	from seminary.seminary import faculty
+	from seminary.seminary.advising import ACADEMIC_ADVISOR_ROUTE, ADVISED_STATUSES
+
+	if not faculty.wired_instructors(u.name, ACADEMIC_ADVISOR_ROUTE):
+		return []
+	programs = frappe.get_all("Program", filters={"academic_unit": u.name}, pluck="name")
+	if not programs:
+		return []
+	count = frappe.db.count(
+		"Program Enrollment",
+		{
+			"program": ("in", programs),
+			"docstatus": 1,
+			"status": ("in", ADVISED_STATUSES),
+			"academic_advisor": ("is", "not set"),
+		},
+	)
+	if not count:
+		return []
+	return [
+		{
+			"academic_unit": u.name,
+			"unit_type": u.unit_type,
+			"member": "",
+			"capability": "",
+			"capacity": "",
+			"issue": _("Students without an advisor: {0}").format(count),
+		}
+	]

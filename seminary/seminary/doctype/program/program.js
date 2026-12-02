@@ -27,6 +27,47 @@ frappe.ui.form.on("Program", {
 		});
 	},
 	refresh: function (frm) {
+		// Draw advisors for enrollments that have none; never automatic (decisions/127 §4).
+		if (
+			!frm.is_new() &&
+			frm.doc.academic_unit &&
+			frappe.user.has_role([
+				"Registrar",
+				"Program Chair",
+				"Seminary Manager",
+				"System Manager",
+			])
+		) {
+			frm.add_custom_button(
+				__("Assign Advisors"),
+				() =>
+					frappe.confirm(
+						__(
+							"Give an academic advisor from {0} to every active student in this program who has none?",
+							[frm.doc.academic_unit]
+						),
+						() =>
+							frappe
+								.call({
+									method: "seminary.seminary.advising.assign_advisors",
+									args: { program: frm.doc.name },
+									freeze: true,
+								})
+								.then((r) => {
+									const m = r.message || {};
+									frappe.msgprint(
+										m.without
+											? __(
+													"{0} students got an advisor. {1} still have none: no one in the unit has room.",
+													[m.assigned, m.without]
+											  )
+											: __("{0} students got an advisor.", [m.assigned])
+									);
+								})
+					),
+				__("Actions")
+			);
+		}
 		// The rubric reviewers score applications with (decisions/112 §4).
 		if (!frm.is_new() && frappe.model.can_create("Rubric")) {
 			frm.add_custom_button(

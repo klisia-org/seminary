@@ -1,0 +1,1 @@
+import{Br as e,Lr as t,bi as n,ti as r}from"./frappe-ui-ynV0NcqK.js";var i={class:`flex items-center justify-center h-[250px]`},a={class:`text-ink-gray-5`},o={__name:`MissingData`,props:{message:{type:String,default:__(`No data found`)}},setup(o){return(s,c)=>(r(),e(`div`,i,[t(`p`,a,n(o.message),1)]))}};export{o as t};

@@ -76,6 +76,7 @@ const TITLES = {
 	StudentGroup: () => __('Student Groups'),
 	CourseCalendar: () => __('Course Calendar'),
 	ProgramAudit: () => __('Program Audit'),
+	MySchedule: () => __('My Schedule'),
 	CulminatingProject: () => __('Culminating Project'),
 	FacultyWorklist: () => __('Faculty Worklist'),
 	Enrollment: () => __('Enrollment'),

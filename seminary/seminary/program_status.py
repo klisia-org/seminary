@@ -113,6 +113,10 @@ def set_program_status(
 
 	if to_status in TERMINAL_STATUSES:
 		_on_terminal(pe_doc, to_status, reason, effective_date, source_doctype, source_name)
+		# The advisor's place is given back here, not on save: db_set skips the hooks (decisions/127 §3).
+		from seminary.seminary import advising
+
+		advising.release(pe_doc)
 
 	# Absences on leave days stop (or start again) counting (ADR 081).
 	if LEAVE_STATUS in (current, to_status):

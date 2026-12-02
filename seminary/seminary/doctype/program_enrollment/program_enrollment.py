@@ -56,6 +56,15 @@ class ProgramEnrollment(Document):
 		from seminary.seminary.student_standing import recompute_standing
 
 		recompute_standing(self.student)
+		from seminary.seminary import advising
+
+		# Drawn from the program's unit when left blank (decisions/127 §3).
+		advising.on_submit(self)
+
+	def on_cancel(self):
+		from seminary.seminary import advising
+
+		advising.release(self)
 
 	def before_update_after_submit(self):
 		# validate() doesn't run on update-after-submit saves, so resolve
@@ -84,6 +93,9 @@ class ProgramEnrollment(Document):
 		# every save (side effects — Exempt rows, waivers — run at explicit points).
 		resolve_rows_hook(self)
 		ordination.refresh_statuses(self)
+		from seminary.seminary import advising
+
+		advising.before_update_after_submit(self)
 
 	def _guard_emphasis_change_after_grad_request(self):
 		"""Block user-initiated emphasis changes once a non-cancelled Graduation
