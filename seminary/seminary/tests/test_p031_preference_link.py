@@ -106,7 +106,7 @@ class TestPreferenceLink(IntegrationTestCase):
 
 	def test_a_guest_with_a_token_may_open_the_page(self):
 		frappe.set_user("Guest")
-		frappe.local.form_dict = frappe._dict(token="t")
+		frappe.local.form_dict = frappe._dict(token="t")  # nosec B106 -- a dummy link token, not a password
 		with patch.object(
 			portal.frappe, "request", SimpleNamespace(path="/seminary/preference-link"), create=True
 		):

@@ -128,7 +128,7 @@ class TestRecommenderUpload(IntegrationTestCase):
 
 
 # Throwaway test values, not credentials.
-SECRET = "s3cret"  # pragma: allowlist secret
+SECRET = "s3cret"  # pragma: allowlist secret  # nosec B105 -- a throwaway test value
 TYPED = "typed"  # pragma: allowlist secret
 
 
