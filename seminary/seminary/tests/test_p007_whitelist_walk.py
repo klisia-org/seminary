@@ -150,6 +150,13 @@ GUEST_ALLOWED = {
 	"seminary.seminary.recommender.upload_attachment",
 	# same token; only accepts an attachment upload_attachment made for that letter
 	"seminary.seminary.recommender.submit_letter",
+	# p031: HMAC-signed Person + 90-day expiry under compare_digest; consent only,
+	# never addresses; @rate_limit ip_based
+	"seminary.seminary.preference_link.get_link_preferences",
+	"seminary.seminary.preference_link.update_link_preferences",
+	# p031: emails a link only to the primary email on file and answers the same
+	# either way; @rate_limit 10/3600s per IP and 3/3600s per address
+	"seminary.seminary.preference_link.request_link",
 	# @rate_limit 60/60s ip_based; static rules, says nothing about records on file
 	"seminary.seminary.tax_ids.get_tax_id_rule",
 	# @rate_limit 30/60s ip_based; format check only

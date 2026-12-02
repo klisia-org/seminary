@@ -570,6 +570,13 @@ const routes = [
     props: true,
   },
   {
+    // p031: reached from an email link; the signed token stands in for a login.
+    path: '/preference-link',
+    name: 'PreferenceLink',
+    component: () => import('@/pages/PreferenceLink.vue'),
+    meta: { guest: true },
+  },
+  {
     path :'/:catchAll(.*)',
     redirect: '/courses',
   }

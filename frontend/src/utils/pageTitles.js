@@ -90,6 +90,7 @@ const TITLES = {
 	PartnerOrganizationDetail: () => __('Partner Organization'),
 	AlumniProfile: () => __('Alumni Profile'),
 	RecommenderForm: () => __('Recommendation'),
+	PreferenceLink: () => __('Communication Preferences'),
 }
 
 /** "Lesson · Systematic Theology I · Seminary" for a route. */

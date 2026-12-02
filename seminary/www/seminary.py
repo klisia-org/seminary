@@ -14,7 +14,11 @@ DEV_SERVER_ENV_KEY = "SEMINARY_DEV_SERVER_URL"
 #: Portal routes a signed-out visitor may open, when the link carries a token. The recommender
 #: form is reached from an emailed link, and every request the page makes checks the token
 #: (seminary.seminary.recommender); without one, a guest goes to the sign-in page as before.
-GUEST_ROUTES = (re.compile(r"^/seminary/recommender-form/[^/]+/?$"),)
+GUEST_ROUTES = (
+	re.compile(r"^/seminary/recommender-form/[^/]+/?$"),
+	# p031: the communication-preferences link (seminary.seminary.preference_link).
+	re.compile(r"^/seminary/preference-link/?$"),
+)
 
 
 def _guest_may_open():
