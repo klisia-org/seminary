@@ -1952,13 +1952,17 @@ def _requirement_choice_summary(sgr):
 
 
 @frappe.whitelist()
-def get_program_audit(program_enrollment):
+def get_program_audit(program_enrollment: str):
 	"""Return comprehensive program progress data for a given Program Enrollment.
 
 	Includes credit progress, emphasis status, mandatory course completion,
 	and graduation eligibility.
 	"""
-	require_own_enrollment(program_enrollment)
+	from seminary.seminary import advising
+
+	# The student's academic advisor reads it too, read-only (decisions/127 §5).
+	if not advising.advises(program_enrollment):
+		require_own_enrollment(program_enrollment)
 	return _program_audit(program_enrollment)
 
 
@@ -2315,6 +2319,9 @@ def _program_audit(program_enrollment):
 		"emphasis_overlap_policy": program.emphasis_overlap_policy or "Shared Credit Pool",
 		"active": pe.pgmenrol_active,
 	}
+	from seminary.seminary.advising import advisor_card
+
+	result["academic_advisor"] = advisor_card(pe.name)
 
 	# Get all program courses with their mandatory/required status
 	program_courses = {

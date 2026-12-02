@@ -471,6 +471,12 @@ const routes = [
 		props: true,
 	},
   {
+    // decisions/127 §7: the session student's meetings and due dates.
+    path: "/schedule",
+    name: "MySchedule",
+    component: () => import('@/pages/MySchedule.vue'),
+  },
+  {
     path: "/program-audit",
     name: "ProgramAudit",
     component: () => import('@/pages/ProgramAudit.vue'),

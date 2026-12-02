@@ -58,7 +58,7 @@
 <script setup>
 import { useStorage } from '@vueuse/core'
 import SidebarLink from '@/components/SidebarLink.vue'
-import { CircleHelp, GraduationCap, Banknote, ArrowLeftToLine, ArrowRightToLine, BookOpen, MonitorCog, ClipboardCheck, ListChecks, Sun, Moon, Inbox, SlidersHorizontal, Users, ScrollText, Briefcase, Handshake, Building2, MessagesSquare, BookMarked, Sprout, LayoutGrid, FilePen, Library, FolderLock } from 'lucide-vue-next';
+import { CircleHelp, GraduationCap, Banknote, ArrowLeftToLine, ArrowRightToLine, BookOpen, MonitorCog, ClipboardCheck, ListChecks, Sun, Moon, Inbox, SlidersHorizontal, Users, ScrollText, Briefcase, Handshake, Building2, MessagesSquare, BookMarked, Sprout, LayoutGrid, FilePen, Library, FolderLock, CalendarDays } from 'lucide-vue-next';
 import UserDropdown from './UserDropdown.vue';
 import PortalHelpDialog from './PortalHelpDialog.vue';
 import { createResource } from 'frappe-ui';
@@ -144,6 +144,12 @@ const links = computed(() => {
 			icon: BookMarked,
 		}] : []),
 		...(isStudent ? [
+			// Every class meeting and due date in one place (decisions/127 §7).
+			{
+				label: __('My Schedule'),
+				to: '/schedule',
+				icon: CalendarDays,
+			},
 			{
 				label: __('Transcripts'),
 				to: '/grades',

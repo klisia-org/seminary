@@ -122,6 +122,7 @@ declare module 'vue' {
     RubricGrading: typeof import('./src/components/RubricGrading.vue')['default']
     RubricView: typeof import('./src/components/RubricView.vue')['default']
     SafeHtml: typeof import('./src/components/SafeHtml.vue')['default']
+    ScheduleItem: typeof import('./src/components/ScheduleItem.vue')['default']
     ScormGradeMapping: typeof import('./src/components/ScormGradeMapping.vue')['default']
     ScormPlayer: typeof import('./src/components/ScormPlayer.vue')['default']
     ScriptureMatching: typeof import('./src/components/QuestionTypes/ScriptureMatching.vue')['default']

@@ -17,7 +17,18 @@ class AcademicTerm(Document):
 		self.validate_duplication()
 		self.validate_dates()
 		self.validate_term_against_year()
+		self.validate_breaks()
 		self.enforce_single_current_term()
+
+	def validate_breaks(self):
+		"""A scheduled break lies inside the term and ends on or after it starts."""
+		for row in self.get("term_breaks") or []:
+			if getdate(row.break_end) < getdate(row.break_start):
+				frappe.throw(_("Row {0}: a break cannot end before it starts.").format(row.idx))
+			if (self.term_start_date and getdate(row.break_start) < getdate(self.term_start_date)) or (
+				self.term_end_date and getdate(row.break_end) > getdate(self.term_end_date)
+			):
+				frappe.throw(_("Row {0}: a break must fall inside the term.").format(row.idx))
 
 	def enforce_single_current_term(self):
 		"""`iscurrent_acterm` names one term app-wide.

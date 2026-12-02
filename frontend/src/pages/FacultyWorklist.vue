@@ -86,6 +86,51 @@
           </div>
         </section>
 
+        <!-- My Advisees (decisions/127 §5): the whole program, one student a row. -->
+        <section v-if="tab === 'advisees'">
+          <h3 class="font-semibold text-ink-gray-8 mb-2">
+            {{ __('My Advisees') }}
+          </h3>
+          <p v-if="!advisees.length" class="text-sm text-ink-gray-5">
+            {{ __('No students are assigned to you for advising.') }}
+          </p>
+          <div v-else class="border rounded-md divide-y">
+            <div v-for="it in advisees" :key="it.name" class="flex items-start justify-between p-3 gap-3">
+              <div class="min-w-0 space-y-1">
+                <div class="font-medium text-ink-gray-8 truncate">{{ it.student_name }}</div>
+                <div class="text-xs text-ink-gray-5">
+                  {{ [it.program, it.current_std_term ? __('Term {0}', [it.current_std_term]) : null,
+                      __('{0} credits', [formatCredits(it.totalcredits || 0)]),
+                      it.current_gpa ? __('GPA {0}', [Number(it.current_gpa).toFixed(2)]) : null,
+                      it.advisor_name].filter(Boolean).join(' · ') }}
+                </div>
+                <div class="flex flex-wrap gap-1">
+                  <Badge v-if="it.status !== 'Active'" theme="gray" :label="__(it.status)" />
+                  <Badge v-if="it.academic_standing && it.academic_standing !== 'Good Standing'"
+                    theme="orange" :label="__(it.academic_standing)" />
+                  <Badge v-if="it.standing_flag" :theme="it.standing_flag === 'Good standing due' ? 'green' : 'orange'"
+                    :label="__(it.standing_flag)" />
+                  <Badge v-for="h in it.holds" :key="h" theme="red" :label="__('Hold: {0}', [__(h)])" />
+                </div>
+                <ul v-if="it.courses.length" class="text-xs text-ink-gray-6">
+                  <li v-for="c in it.courses" :key="c.course_sc">
+                    {{ c.title }}:
+                    <span>{{ c.fgrade || (c.fscore != null ? Math.round(c.fscore) + '%' : __('no grade yet')) }}</span>
+                    <span v-if="c.failed_for_absence" class="text-ink-red-3"> · {{ __('failed for absence') }}</span>
+                    <span v-else-if="c.attendance_alert_level" class="text-ink-amber-3"> · {{ __('attendance alert') }}</span>
+                    <span v-if="c.incomplete"> · {{ __('incomplete') }}</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="flex shrink-0 flex-col items-end gap-2">
+                <router-link :to="{ name: 'ProgramAudit', query: { enrollment: it.name } }">
+                  <Button variant="solid" size="sm">{{ __('Degree Audit') }}</Button>
+                </router-link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- Competency assessments (ADR 065). Mentors are never added to a
              section, so this list is where a Personal Mentor finds out they
              have work to do. -->
@@ -134,7 +179,7 @@
         </section>
 
         <p v-if="!tabs.length" class="text-sm text-ink-gray-5">
-          {{ __('You are not wired to any verification, examining, review or mentoring work.') }}
+          {{ __('You are not wired to any verification, examining, review, advising or mentoring work.') }}
         </p>
       </template>
     </div>
@@ -193,8 +238,8 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import { Button, Dialog, FileUploader, FormControl, LoadingIndicator, call, createResource, toast } from 'frappe-ui'
-import { uploadLimits, validateFileSize } from '@/utils'
+import { Badge, Button, Dialog, FileUploader, FormControl, LoadingIndicator, call, createResource, toast } from 'frappe-ui'
+import { formatCredits, uploadLimits, validateFileSize } from '@/utils'
 import PageHeader from '@/components/PageHeader.vue'
 import PageTabs from '@/components/PageTabs.vue'
 import { useTabParam } from '@/composables/useTabParam'
@@ -226,6 +271,8 @@ const projectReviews = computed(() => worklist.data?.['Project Reviews'] || [])
 const showVerifications = computed(() => 'Manual-Verification Verifier' in (worklist.data || {}))
 const showPlacement = computed(() => 'Placement Examiner' in (worklist.data || {}))
 const showProjectReviews = computed(() => 'Project Reviews' in (worklist.data || {}))
+const advisees = computed(() => worklist.data?.['Advisees'] || [])
+const showAdvisees = computed(() => 'Advisees' in (worklist.data || {}))
 
 // One tab per queue the server says is this user's (ADR 075). The count rides on
 // the tab so the whole picture stays visible at a glance -- the overview the
@@ -238,6 +285,8 @@ const tabs = computed(() => {
     out.push({ key: 'placement', label: __('Placement Exams'), count: placements.value.length })
   if (showProjectReviews.value)
     out.push({ key: 'reviews', label: __('Project Reviews'), count: projectReviews.value.length })
+  if (showAdvisees.value)
+    out.push({ key: 'advisees', label: __('My Advisees'), count: advisees.value.length })
   // Mentoring has no capability key; a mentee caseload or outstanding work is
   // what makes it this user's queue (ADR 065).
   if (competency.data?.length || mentees.data?.length)

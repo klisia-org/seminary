@@ -20,6 +20,8 @@
   "term_end_date",
   "title",
   "invoiced_nat_on",
+  "breaks_section",
+  "term_breaks",
   "year_context_section",
   "year_context_html",
   "connections_tab"
@@ -113,6 +115,19 @@
    "fieldname": "year_context_html",
    "fieldtype": "HTML",
    "label": "Year Context"
+  },
+  {
+   "fieldname": "breaks_section",
+   "fieldtype": "Section Break",
+   "label": "Breaks",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "term_breaks",
+   "fieldtype": "Table",
+   "label": "Scheduled Breaks",
+   "options": "Academic Term Break",
+   "description": "Days with no classes inside the term, such as a reading week or a holiday week."
   }
  ],
  "links": [
@@ -137,7 +152,7 @@
    "link_fieldname": "academic_term"
   }
  ],
- "modified": "2026-06-12 00:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Academic Term",

@@ -357,6 +357,8 @@ STUDENT_ALLOWED = {
 	"seminary.seminary.doctype.assignment_submission.assignment_submission.get_assignment",
 	# The session student's own dates, behind require_enrolled (decisions/082).
 	"seminary.seminary.deadlines.get_my_dates",
+	# The session student's own meetings and due dates; refuses a non-student (decisions/127).
+	"seminary.seminary.student_schedule.get_my_schedule",
 	# The rubric a student reads on an activity they can read, and their own
 	# levels on their own graded submission (decisions/095).
 	"seminary.seminary.rubrics.get_student_view",
@@ -374,6 +376,8 @@ STUDENT_ALLOWED = {
 }
 
 STAFF_ONLY = {
+	# decisions/127 §4: require_registrar.
+	"seminary.seminary.advising.assign_advisors",
 	# privatedocs p029 §8: instructors and school roles only.
 	"seminary.seminary.captions.caption_requests",
 	"seminary.seminary.captions.request_captions",

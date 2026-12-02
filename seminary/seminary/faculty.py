@@ -694,7 +694,23 @@ def get_my_faculty_worklist(route: str | None = None) -> dict:
 		out[PLACEMENT_EXAMINER_ROUTE] = _placement_worklist(full, inst)
 	if route in (None, PROJECT_REVIEW_KEY) and shows_project_reviews(inst):
 		out[PROJECT_REVIEW_KEY] = _project_review_worklist(inst)
+	from seminary.seminary import advising
+
+	if route in (None, advising.ADVISEES_KEY) and (full or shows_advisees(inst)):
+		out[advising.ADVISEES_KEY] = advising.advisee_rows(full, inst)
 	return out
+
+
+def shows_advisees(inst: str | None, capabilities: set | None = None) -> bool:
+	"""My Advisees belongs on the worklist of anyone who holds the Academic
+	Advisor capability, or who was set as an advisor by hand (decisions/127 §5)."""
+	from seminary.seminary import advising
+
+	if not inst:
+		return False
+	if capabilities is None:
+		capabilities = set(faculty_context()["capabilities"])
+	return advising.ACADEMIC_ADVISOR_ROUTE in capabilities or advising.has_advisees(inst)
 
 
 def shows_project_reviews(inst: str | None, capabilities: set | None = None) -> bool:
@@ -783,6 +799,8 @@ def has_faculty_worklist(user: str | None = None, context: dict | None = None) -
 		return True
 	# Same call the page makes, so the link and the section cannot disagree.
 	if shows_project_reviews(inst, caps):
+		return True
+	if shows_advisees(inst, caps):
 		return True
 
 	from seminary.seminary import cbe

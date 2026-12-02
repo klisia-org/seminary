@@ -20,6 +20,20 @@ class WithdrawalRequest(Document):
 		):
 			self.is_parent = 1
 		self.validate_separation_timing()
+		self.set_last_attended_on()
+
+	def before_update_after_submit(self):
+		self.set_last_attended_on()
+
+	def set_last_attended_on(self):
+		"""The latest academic activity up to the withdrawal, from the student's records. A
+		correction needs a reason, and never replaces the worked-out date."""
+		from seminary.seminary.attendance_dates import last_academic_activity
+
+		end = self.separation_effective_date or self.withdrawal_effective_date or today()
+		self.last_attended_on = last_academic_activity(self.student, end=end)
+		if self.last_attended_override and not (self.last_attended_override_reason or "").strip():
+			frappe.throw(_("Give a reason for correcting the last academic activity."))
 
 	def validate_own_request(self):
 		"""A student files a withdrawal only for themselves (p007 §2.5,

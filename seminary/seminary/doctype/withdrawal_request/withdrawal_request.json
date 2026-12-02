@@ -48,6 +48,12 @@
   "withdrawal_effective_date",
   "column_break_grade",
   "resulting_grade",
+  "attendance_dates_section",
+  "date_of_determination",
+  "last_attended_on",
+  "column_break_attendance_dates",
+  "last_attended_override",
+  "last_attended_override_reason",
   "section_break_courses",
   "withdrawal_courses",
   "section_break_processing",
@@ -404,11 +410,54 @@
    "label": "Workflow State",
    "options": "Workflow State",
    "read_only": 1
+  },
+  {
+   "fieldname": "attendance_dates_section",
+   "fieldtype": "Section Break",
+   "label": "Attendance Dates"
+  },
+  {
+   "fieldname": "date_of_determination",
+   "fieldtype": "Date",
+   "label": "Date of Determination",
+   "allow_on_submit": 1,
+   "default": "Today",
+   "description": "The day the school learned the student was withdrawing."
+  },
+  {
+   "fieldname": "last_attended_on",
+   "fieldtype": "Date",
+   "label": "Last Academic Activity",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "description": "The latest attendance, submission or discussion post up to the withdrawal date, worked out from the student's records."
+  },
+  {
+   "fieldname": "column_break_attendance_dates",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_attended_override",
+   "fieldtype": "Date",
+   "label": "Last Academic Activity (Corrected)",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "description": "Only when the records miss an activity, such as an exam taken on paper."
+  },
+  {
+   "fieldname": "last_attended_override_reason",
+   "fieldtype": "Small Text",
+   "label": "Reason for the Correction",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "depends_on": "last_attended_override",
+   "mandatory_depends_on": "last_attended_override"
   }
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2026-04-02 12:55:28.178455",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "murilomelodts@gmail.com",
  "module": "Seminary",
  "name": "Withdrawal Request",

@@ -1491,6 +1491,11 @@ def _legacy_recipients(course, staff):
 		recipients = _student_recipients(course, [r.name for r in _student_enrolled_cs()])
 	for r in recipients:
 		r["group"] = "Instructors" if r["kind"] == "Instructor" else "Students"
+	if not staff and not course:
+		from seminary.seminary.advising import advisor_recipients
+
+		have = {r["person"] for r in recipients}
+		recipients += [{**r, "group": "Advisor"} for r in advisor_recipients() if r["person"] not in have]
 	return recipients
 
 
@@ -1499,6 +1504,7 @@ def _legacy_recipients(course, staff):
 _AUDIENCE_GROUP = {
 	"Course Instructors": "Instructors",
 	"All Instructors": "Instructors",
+	"Academic Advisor": "Advisor",
 	"Course Students": "Students",
 	"All Students": "Students",
 	"Alumni Directory": "Alumni",
@@ -1532,6 +1538,11 @@ def _resolve_audience(rule, course, staff, settings):
 	audience = rule.audience
 	if audience == "Course Instructors":
 		return _student_recipients(course, [r.name for r in _student_enrolled_cs()])
+	if audience == "Academic Advisor":
+		# A conversation about the whole program, so no course narrows it (decisions/127 §6).
+		from seminary.seminary.advising import advisor_recipients
+
+		return [] if course else advisor_recipients()
 	if audience == "Course Students":
 		return _course_student_recipients(course, staff)
 	if audience == "All Instructors":

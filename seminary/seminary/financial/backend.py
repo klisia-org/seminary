@@ -54,6 +54,20 @@ class FinancialBackend(ABC):
 		None. Not abstract: a backend with nothing to point at is still valid."""
 		return None
 
+	def record_third_party_payment(
+		self, student: str, amount: float, posting_date, source: str, reference: str, memo: str | None = None
+	) -> str | None:
+		"""Post money a third party paid towards the student's account (a grant, a loan, a
+		sponsor), received through another system. `source` names the payment method, created
+		when missing; `reference` is the other system's id. Returns the name of the payment, or
+		None with no financial app. Not abstract: a backend may not take such payments."""
+		return None
+
+	def cancel_third_party_payment(self, name: str) -> None:
+		"""Cancel a payment `record_third_party_payment` returned, when the third party takes the
+		money back or the amount changes."""
+		return None
+
 	@abstractmethod
 	def has_financials(self) -> bool:
 		"""True when a real billing backend is present. Academic code can use
