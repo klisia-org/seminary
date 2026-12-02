@@ -2628,6 +2628,8 @@ def _program_audit(program_enrollment):
 				"waiver_reason": sgr.waiver_reason,
 				"notes": sgr.notes,
 				"grad_requirement_item": sgr.grad_requirement_item,
+				# A step of a declared ordination track (decisions/126).
+				"ordination_track": sgr.ordination_track,
 				"student_choice": bool(sgr.student_choice),
 				"choice_pending": bool(sgr.choice_pending),
 				"chosen_project_type": sgr.chosen_project_type,

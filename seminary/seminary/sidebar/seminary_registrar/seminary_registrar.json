@@ -701,6 +701,21 @@
    "idx": 47,
    "indent": 0,
    "keep_closed": 0,
+   "label": "Ordination Tracks",
+   "link_type": "Report",
+   "parentfield": "items",
+   "parenttype": "Sidebar",
+   "show_arrow": 0,
+   "type": "Link",
+   "link_to": "Ordination Tracks"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "doctype": "Sidebar Item",
+   "idx": 48,
+   "indent": 0,
+   "keep_closed": 0,
    "label": "Credits passed per student",
    "link_type": "Report",
    "parentfield": "items",
@@ -713,7 +728,7 @@
    "child": 1,
    "collapsible": 1,
    "doctype": "Sidebar Item",
-   "idx": 48,
+   "idx": 49,
    "indent": 0,
    "keep_closed": 0,
    "label": "Active students that passed each course",
@@ -728,7 +743,7 @@
    "child": 1,
    "collapsible": 1,
    "doctype": "Sidebar Item",
-   "idx": 49,
+   "idx": 50,
    "indent": 0,
    "keep_closed": 0,
    "label": "Time-to-Graduate Risk",
@@ -744,7 +759,7 @@
    "collapsible": 1,
    "doctype": "Sidebar Item",
    "icon": "award",
-   "idx": 50,
+   "idx": 51,
    "indent": 1,
    "keep_closed": 1,
    "label": "Graduation",
@@ -758,7 +773,7 @@
    "child": 1,
    "collapsible": 1,
    "doctype": "Sidebar Item",
-   "idx": 51,
+   "idx": 52,
    "indent": 0,
    "keep_closed": 0,
    "label": "Graduation Request",
@@ -782,7 +797,7 @@
    "show_arrow": 0,
    "type": "Link",
    "link_to": "Transcript Request",
-   "idx": 52
+   "idx": 53
   },
   {
    "child": 1,
@@ -797,7 +812,7 @@
    "show_arrow": 0,
    "type": "Link",
    "link_to": "Grade Change Request",
-   "idx": 53
+   "idx": 54
   },
   {
    "child": 1,
@@ -812,7 +827,7 @@
    "show_arrow": 0,
    "type": "Link",
    "link_to": "Incomplete Extension Request",
-   "idx": 54
+   "idx": 55
   },
   {
    "child": 1,
@@ -827,7 +842,7 @@
    "show_arrow": 0,
    "type": "Link",
    "link_to": "Student Record Request",
-   "idx": 55
+   "idx": 56
   },
   {
    "child": 1,
@@ -842,7 +857,7 @@
    "show_arrow": 0,
    "type": "Link",
    "link_to": "Records Release",
-   "idx": 56
+   "idx": 57
   },
   {
    "child": 1,
@@ -857,13 +872,13 @@
    "show_arrow": 0,
    "type": "Link",
    "link_to": "Disclosure Log",
-   "idx": 57
+   "idx": 58
   },
   {
    "child": 1,
    "collapsible": 1,
    "doctype": "Sidebar Item",
-   "idx": 58,
+   "idx": 59,
    "indent": 0,
    "keep_closed": 0,
    "label": "Requirement Exception",
@@ -878,7 +893,7 @@
    "child": 1,
    "collapsible": 1,
    "doctype": "Sidebar Item",
-   "idx": 59,
+   "idx": 60,
    "indent": 0,
    "keep_closed": 0,
    "label": "Recommendation Letter",
@@ -893,7 +908,7 @@
    "child": 1,
    "collapsible": 1,
    "doctype": "Sidebar Item",
-   "idx": 60,
+   "idx": 61,
    "indent": 0,
    "keep_closed": 0,
    "label": "Diploma",
@@ -909,7 +924,7 @@
    "collapsible": 1,
    "doctype": "Sidebar Item",
    "icon": "door-open",
-   "idx": 61,
+   "idx": 62,
    "indent": 1,
    "keep_closed": 1,
    "label": "Campus",
@@ -923,7 +938,7 @@
    "child": 1,
    "collapsible": 1,
    "doctype": "Sidebar Item",
-   "idx": 62,
+   "idx": 63,
    "indent": 0,
    "keep_closed": 0,
    "label": "Room",
@@ -938,7 +953,7 @@
    "child": 1,
    "collapsible": 1,
    "doctype": "Sidebar Item",
-   "idx": 63,
+   "idx": 64,
    "indent": 0,
    "keep_closed": 0,
    "label": "Room Utilization",
@@ -954,7 +969,7 @@
    "collapsible": 1,
    "doctype": "Sidebar Item",
    "icon": "users",
-   "idx": 64,
+   "idx": 65,
    "indent": 1,
    "keep_closed": 1,
    "label": "Alumni",
@@ -968,7 +983,7 @@
    "child": 1,
    "collapsible": 1,
    "doctype": "Sidebar Item",
-   "idx": 65,
+   "idx": 66,
    "indent": 0,
    "keep_closed": 0,
    "label": "Diploma",
@@ -983,7 +998,7 @@
    "child": 1,
    "collapsible": 1,
    "doctype": "Sidebar Item",
-   "idx": 66,
+   "idx": 67,
    "indent": 0,
    "keep_closed": 0,
    "label": "Alumni Profile",
@@ -995,7 +1010,7 @@
    "link_to": "Alumni Profile"
   }
  ],
- "modified": "2026-11-25 12:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "module": "Seminary",
  "name": "Seminary Registrar",
  "standard": 1,

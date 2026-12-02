@@ -46,7 +46,10 @@ def snapshot_graduation_requirements(program_enrollment_doc):
 	"""Populate Program Enrollment's graduation_requirements child table from
 	the enrollment's catalog year: the one it is bound to, else the one its
 	entry term resolves to. Idempotent: skips if already populated."""
-	if program_enrollment_doc.get("graduation_requirements"):
+	# Ordination rows (decisions/126) aren't the catalog's, so they don't count as a snapshot.
+	if any(
+		not r.get("ordination_track") for r in program_enrollment_doc.get("graduation_requirements") or []
+	):
 		return
 
 	from seminary.seminary.catalog_year import catalog_of
@@ -265,11 +268,20 @@ def resnapshot(program_enrollment: str, preserve_waivers: int = 1, catalog: str 
 
 	keep = []
 	if preserve_waivers:
-		keep = [row.as_dict() for row in enrollment.graduation_requirements if row.waived]
+		keep = [
+			row.as_dict()
+			for row in enrollment.graduation_requirements
+			if row.waived and not row.ordination_track
+		]
+	# Ordination rows don't come from the catalog, so a catalog move keeps them as they are
+	# (decisions/126); the sync below drops any the new catalog now requires itself.
+	ordination_rows = [row for row in enrollment.graduation_requirements if row.ordination_track]
 
 	enrollment.graduation_requirements = []
 	enrollment.graduation_policy = target
 	snapshot_graduation_requirements(enrollment)
+	for row in ordination_rows:
+		enrollment.append("graduation_requirements", row)
 	owed = {r.course for r in enrollment.required_on_enroll_courses or []}
 	for pc in catalog_year.view(enrollment.program, target).courses:
 		if pc.pgm_course_reqonenroll and pc.course not in owed:
@@ -938,6 +950,8 @@ def _build_choice_row(pe, umbrella, sub_name):
 		"grad_requirement_item": sub.name,
 		"pgr_item": umbrella.pgr_item,
 		"parent_choice": umbrella.name,
+		# An option chosen on an ordination step belongs to the same track (decisions/126).
+		"ordination_track": umbrella.get("ordination_track"),
 	}
 	_apply_initial_choice_state(row, sub)
 	if umbrella.pgr_item:

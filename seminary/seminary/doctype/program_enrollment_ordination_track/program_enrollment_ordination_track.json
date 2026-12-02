@@ -1,0 +1,74 @@
+{
+ "actions": [],
+ "creation": "2026-12-02 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "description": "An ordination track the student follows in this enrollment.",
+ "field_order": [
+  "ordination_track",
+  "denomination_name",
+  "declared_date",
+  "status",
+  "dropped_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "ordination_track",
+   "fieldtype": "Link",
+   "label": "Ordination Track",
+   "options": "Ordination Track",
+   "reqd": 1,
+   "in_list_view": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "denomination_name",
+   "fieldtype": "Data",
+   "label": "Denomination",
+   "fetch_from": "ordination_track.denomination_name",
+   "read_only": 1,
+   "in_list_view": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "declared_date",
+   "fieldtype": "Date",
+   "label": "Declared",
+   "default": "Today",
+   "in_list_view": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nCompleted\nDropped",
+   "default": "Active",
+   "in_list_view": 1,
+   "description": "Completed is set when every course and step is met. Set Dropped when the student leaves the track.",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "dropped_date",
+   "fieldtype": "Date",
+   "label": "Dropped",
+   "read_only": 1,
+   "depends_on": "eval:doc.status=='Dropped'",
+   "allow_on_submit": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-02 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Seminary",
+ "name": "Program Enrollment Ordination Track",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1,
+ "permissions": []
+}

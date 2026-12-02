@@ -1,0 +1,157 @@
+{
+ "actions": [],
+ "creation": "2026-12-02 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "description": "The courses and steps a denomination requires for ordination. Declare a track on a student's program enrollment to track them beside the degree.",
+ "field_order": [
+  "track_name",
+  "denomination",
+  "denomination_name",
+  "column_break_main",
+  "active",
+  "blocks_graduation",
+  "description",
+  "courses_section",
+  "courses",
+  "steps_section",
+  "steps"
+ ],
+ "fields": [
+  {
+   "fieldname": "track_name",
+   "fieldtype": "Data",
+   "label": "Track Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "denomination",
+   "fieldtype": "Link",
+   "label": "Denomination",
+   "options": "Partner Organization",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "link_filters": "[[\"Partner Organization\",\"partner_type\",\"=\",\"Denomination\"]]",
+   "description": "A partner organization of type Denomination."
+  },
+  {
+   "fieldname": "denomination_name",
+   "fieldtype": "Data",
+   "label": "Denomination Name",
+   "fetch_from": "denomination.organization_name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "label": "Active",
+   "default": "1",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Only active tracks can be declared. Students already on a track keep it."
+  },
+  {
+   "fieldname": "blocks_graduation",
+   "fieldtype": "Check",
+   "label": "Required for Graduation",
+   "default": "0",
+   "description": "Leave off unless the school requires this track of its students: when on, its courses and steps must be met before a student on it can graduate."
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "courses_section",
+   "fieldtype": "Section Break",
+   "label": "Courses"
+  },
+  {
+   "fieldname": "courses",
+   "fieldtype": "Table",
+   "label": "Courses",
+   "options": "Ordination Track Course",
+   "description": "Courses the denomination requires. A course is met when it counts as passed for the student's enrollment, including transfer credit, waivers and approved substitutions. They add nothing to the degree's credits."
+  },
+  {
+   "fieldname": "steps_section",
+   "fieldtype": "Section Break",
+   "label": "Steps"
+  },
+  {
+   "fieldname": "steps",
+   "fieldtype": "Table",
+   "label": "Steps",
+   "options": "Ordination Track Step",
+   "description": "Steps from the graduation requirement library, such as an endorsement letter or an interview. Each becomes a requirement on the enrollment of every student on the track."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-02 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Seminary",
+ "name": "Ordination Track",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "field:track_name",
+ "naming_rule": "By fieldname",
+ "title_field": "track_name",
+ "show_title_field_in_link": 0,
+ "track_changes": 1,
+ "permissions": [
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Seminary Manager",
+   "share": 1,
+   "create": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Registrar",
+   "share": 0
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Chair",
+   "share": 0
+  }
+ ]
+}

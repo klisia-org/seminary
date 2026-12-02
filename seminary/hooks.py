@@ -1319,3 +1319,8 @@ fixtures = [
 # uploaded videos registers `seminary_video_streams` and `seminary_video_downloads`, dotted paths
 # called after Seminary's own file and lesson checks. Seminary registers neither, and plays the
 # file from storage.
+
+# Ordination tracks (decisions/126) use the same two extension points other apps use: courses of
+# a track required for graduation hold up candidacy, and each declared track gets an audit section.
+completion_checks = ["seminary.seminary.ordination.completion_check"]
+program_audit_sections = ["seminary.seminary.ordination.audit_sections"]
