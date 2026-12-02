@@ -17,13 +17,14 @@ class AgreementTemplate(Document):
 		self._version()
 
 	def _check_jinja(self):
-		from frappe.utils.jinja import get_jenv
 		from jinja2 import TemplateSyntaxError
+
+		from seminary.seminary.author_templates import get_document_env
 
 		if ".__" in (self.body or ""):
 			frappe.throw(_("The text contains a field name that is not allowed."))
 		try:
-			get_jenv(restrict_globals=True).parse(self.body or "")
+			get_document_env().parse(self.body or "")
 		except TemplateSyntaxError as e:
 			frappe.throw(
 				_("A field in the text is not written correctly (line {0}): {1}").format(e.lineno, e.message)

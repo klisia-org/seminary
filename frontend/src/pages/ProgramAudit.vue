@@ -416,6 +416,9 @@
                 <td class="py-2 px-3">
                   {{ requirementDisplayName(req) }}
                   <span v-if="req.mandatory" class="text-xs text-ink-red-3 ml-1">*</span>
+                  <div v-if="req.ordination_track" class="text-xs text-ink-gray-5">
+                    {{ __('Ordination: {0}', [req.ordination_track]) }}
+                  </div>
                 </td>
                 <td class="py-2 px-3 text-xs text-ink-gray-5">{{ req.requirement_type }}</td>
                 <td class="py-2 px-3">

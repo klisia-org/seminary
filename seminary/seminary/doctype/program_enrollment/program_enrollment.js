@@ -729,6 +729,11 @@ function show_full_audit(frm) {
 									? " (" + req.chosen_project_type + ")"
 									: "") +
 								(req.waived ? " <em>(" + __("waived") + ")</em>" : "") +
+								(req.ordination_track
+									? '<div style="font-size:11px;color:#6b7280">' +
+									  __("Ordination: {0}", [audit_esc(req.ordination_track)]) +
+									  "</div>"
+									: "") +
 								"</td>" +
 								"<td>" +
 								(req.requirement_type || "—") +
@@ -1268,5 +1273,45 @@ function audit_extra_tables_html(audit) {
 		});
 		html += "</tbody></table>";
 	}
+	html += audit_sections_html(audit);
+	return html;
+}
+
+// Sections added through `program_audit_sections`: ordination tracks and any app's own.
+function audit_sections_html(audit) {
+	let html = "";
+	(audit.extra_sections || []).forEach(function (section) {
+		html += "<h4>" + audit_esc(section.title) + "</h4>";
+		if (section.description) {
+			html +=
+				'<p style="font-size:11px;color:#6b7280">' +
+				audit_esc(section.description) +
+				"</p>";
+		}
+		let cols = section.columns || [__("Item"), __("Level"), __("Status")];
+		html +=
+			'<table class="table table-bordered table-condensed"><thead><tr>' +
+			cols.map((c) => "<th>" + audit_esc(c) + "</th>").join("") +
+			"</tr></thead><tbody>";
+		(section.items || []).forEach(function (item) {
+			let color = item.met ? "#16a34a" : item.status_theme === "orange" ? "#ea580c" : "gray";
+			html +=
+				"<tr><td>" +
+				audit_esc(item.label) +
+				(item.detail
+					? '<div style="font-size:11px;color:#6b7280">' +
+					  audit_esc(item.detail) +
+					  "</div>"
+					: "") +
+				"</td><td>" +
+				audit_esc(item.level || "—") +
+				'</td><td style="font-weight:bold;color:' +
+				color +
+				'">' +
+				audit_esc(item.status) +
+				"</td></tr>";
+		});
+		html += "</tbody></table>";
+	});
 	return html;
 }

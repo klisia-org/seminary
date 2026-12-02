@@ -52,10 +52,10 @@ def _ensure_participant_user(person_doc):
 	else:
 		u = frappe.get_doc(
 			{
-				# System User like Student/Alumni portal users — the Cohort
-				# Participant role carries desk_access so they don't error at
-				# /app, and get_list works (Website Users can't query these
-				# doctypes). They're still redirected to /seminary/community.
+				# Website User like Student/Alumni portal users: the Cohort
+				# Participant role has no desk access; the community SPA and
+				# its APIs work for Website Users, and login redirects them
+				# to /seminary/community.
 				"doctype": "User",
 				"email": email,
 				"first_name": person_doc.first_name or email,

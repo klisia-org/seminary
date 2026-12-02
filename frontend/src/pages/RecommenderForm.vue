@@ -39,7 +39,7 @@
           <div id="recommender-attach-label" class="block text-sm font-medium text-ink-gray-7 mb-2">
             {{ __('Or attach a signed letter (optional)') }}
           </div>
-          <input ref="fileInput" type="file" class="hidden" aria-hidden="true" tabindex="-1" @change="onFilePicked" />
+          <input ref="fileInput" type="file" accept=".pdf,.doc,.docx,.odt,.rtf,.txt,.jpg,.jpeg,.png" class="hidden" aria-hidden="true" tabindex="-1" @change="onFilePicked" />
           <button class="text-ink-blue-3 hover:underline text-sm"
             aria-describedby="recommender-attach-label"
             :disabled="uploading"

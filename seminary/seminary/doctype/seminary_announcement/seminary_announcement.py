@@ -5,7 +5,11 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import escape_html, get_datetime, now_datetime, strip_html
 
-from seminary.seminary.author_templates import has_markers, render_author_text
+from seminary.seminary.author_templates import (
+	has_markers,
+	render_author_text,
+	render_document_template,
+)
 from seminary.seminary.doctype.seminary_announcement.announcement_recipients import (
 	resolve_recipients,
 )
@@ -420,8 +424,9 @@ def _render_letterhead(html, doc=None):
 		return html
 	if "{{" in html or "{%" in html:
 		try:
-			# Admin-authored Letter Head, rendered the way frappe.printing does.
-			html = frappe.render_template(html, {"doc": doc or _NoDoc()})  # nosemgrep
+			# Admin-authored Letter Head, rendered in the author sandbox: no `frappe`
+			# global, so no SQL or permission-ignoring reads from Letter Head HTML.
+			html = render_document_template(html, {"doc": doc or _NoDoc()})
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "Letter head could not be rendered")
 			html = re.sub(r"\{%.*?%\}|\{\{.*?\}\}", "", html, flags=re.DOTALL)

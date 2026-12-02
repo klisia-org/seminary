@@ -13,7 +13,9 @@ import hmac
 import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
-from frappe.utils import getdate, now_datetime, today
+from frappe.utils import cstr, getdate, now_datetime, today
+
+from seminary.seminary.references import LETTER_EXTENSIONS, MAX_LETTER_BYTES
 
 
 # Keyed on the letter, not the IP: this is the token *attempt counter*
@@ -70,14 +72,22 @@ def upload_attachment(name, token):
 		frappe.throw(_("No file uploaded."))
 
 	upload = files["file"]
-	content = upload.stream.read()
+	# The same types and size the referee portal takes (references.py).
+	file_name = cstr(upload.filename).strip().replace("/", "_").replace("\\", "_")[:140]
+	ext = file_name.rsplit(".", 1)[-1].lower() if "." in file_name else ""
+	if ext not in LETTER_EXTENSIONS:
+		frappe.throw(_("The letter must be one of: {0}.").format(", ".join(LETTER_EXTENSIONS)))
+	# One byte past the cap is enough to refuse; never buffer the rest.
+	content = upload.stream.read(MAX_LETTER_BYTES + 1)
 	if not content:
 		frappe.throw(_("Uploaded file is empty."))
+	if len(content) > MAX_LETTER_BYTES:
+		frappe.throw(_("The letter is larger than 10 MB."))
 
 	file_doc = frappe.get_doc(
 		{
 			"doctype": "File",
-			"file_name": upload.filename,
+			"file_name": file_name,
 			"is_private": 1,
 			"attached_to_doctype": "Recommendation Letter",
 			"attached_to_name": doc.name,

@@ -20,7 +20,40 @@ class Person(Document):
 		self.assert_reachable()
 		self.validate_channel_addresses()
 		self.sync_primary_channel_addresses()
+		self.stamp_consents()
 		self.warn_about_required_details()
+
+	def stamp_consents(self):
+		"""Date every consent change and name the person who made it (p031 §1).
+
+		`recorded_by` is never typed: it is the signed-in user of an interactive
+		request, or a value code set on purpose (a staff action run in a job).
+		Background syncs, imports and the guest preferences link leave it empty.
+		A note left over from the previous status is cleared, and staff opting
+		someone in must say how the person agreed, because the person will see
+		the opt-in under that staff member's name.
+		"""
+		before = self.get_doc_before_save()
+		old = {(r.channel, r.category): r for r in (before.consents if before else [])}
+		user = frappe.session.user
+		interactive = bool(getattr(frappe.local, "request", None)) and user != "Guest"
+		by = self.flags.consent_recorded_by or (user if interactive else None)
+		for row in self.consents:
+			prev = old.get((row.channel, row.category))
+			if prev and prev.status == row.status:
+				continue
+			row.recorded_on = frappe.utils.now_datetime()
+			if not row.recorded_by or (prev and row.recorded_by == prev.recorded_by):
+				row.recorded_by = by
+			if prev and row.note == prev.note:
+				row.note = None
+			staff = row.recorded_by and row.recorded_by != self.user
+			if row.status == "Opted In" and staff and not (row.note or "").strip():
+				frappe.throw(
+					_(
+						"Say how {0} agreed to {1} messages by {2}. They will see this opt-in with your name and the date."
+					).format(self.full_name or self.name, _(row.category).lower(), _(row.channel))
+				)
 
 	def warn_about_required_details(self):
 		"""Name the details the school requires that this record still lacks.

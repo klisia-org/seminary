@@ -83,6 +83,7 @@ export default withMermaid(defineConfig({
               { text: 'Grading', link: '/modules/grading' },
               { text: 'Attendance', link: '/modules/attendance' },
               { text: 'Graduation Requirements', link: '/modules/graduation-requirements' },
+              { text: 'Ordination Tracks', link: '/modules/ordination-tracks' },
               { text: 'Graduation Request', link: '/modules/graduation-request' },
               { text: 'Academic Units & Faculty', link: '/modules/academic-units' },
               { text: 'Course Catalog', link: '/modules/course-catalog' },

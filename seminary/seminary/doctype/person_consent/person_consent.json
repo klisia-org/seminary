@@ -10,7 +10,9 @@
   "category",
   "status",
   "source",
-  "recorded_on"
+  "recorded_on",
+  "recorded_by",
+  "note"
  ],
  "fields": [
   {
@@ -51,11 +53,26 @@
    "fieldtype": "Datetime",
    "in_list_view": 1,
    "label": "Recorded On"
+  },
+  {
+   "description": "The staff member who recorded this choice for the person. Set automatically; the person sees it on their preferences page.",
+   "fieldname": "recorded_by",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Recorded By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "description": "How the person agreed, for example \"Said yes by phone on 3 March\". Required when staff record an opt-in.",
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note"
   }
  ],
  "istable": 1,
  "links": [],
- "modified": "2026-06-10 12:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Person Consent",

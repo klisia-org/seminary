@@ -75,6 +75,11 @@ def evaluate_candidacy(pe_name: str) -> bool:
 	if not pe:
 		return False
 
+	# Grades and enrollments that move candidacy also complete ordination tracks (decisions/126 §2).
+	from seminary.seminary.ordination import refresh_statuses_for
+
+	refresh_statuses_for(pe.name)
+
 	new_value = _compute(pe)
 	if new_value != bool(pe.grad_candidate):
 		frappe.db.set_value(

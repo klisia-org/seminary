@@ -935,6 +935,59 @@ PREF_CATEGORIES = ("Transactional", "Academic", "Community", "Promotional", "Eme
 INBOX_VISIBLE_STATUSES = ("Sent", "Delivered", "Read")
 
 
+def apply_consents(person, consents, source, note=None):
+	"""Set Person Consent rows from [{channel, category, status}] without
+	saving. Unknown channels, categories and statuses are skipped. Person's
+	validate dates each change and names who made it (p031 §1); `note` says
+	how the person agreed when staff record it."""
+	for item in consents or []:
+		channel = item.get("channel")
+		category = item.get("category")
+		status = item.get("status") or "Unset"
+		if (
+			category not in PREF_CATEGORIES
+			or status not in ("Unset", "Opted In", "Opted Out")
+			or not frappe.db.exists("Communication Channel", channel)
+		):
+			continue
+		row = next(
+			(r for r in person.consents if r.channel == channel and r.category == category),
+			None,
+		)
+		if row:
+			if row.status != status:
+				row.status = status
+				row.source = source
+				row.note = item.get("note", note)
+		elif status != "Unset":
+			person.append(
+				"consents",
+				{
+					"channel": channel,
+					"category": category,
+					"status": status,
+					"source": source,
+					"note": item.get("note", note),
+				},
+			)
+
+
+def recorded_consents(person):
+	"""The choices someone else made for this person, keyed channel::category,
+	so their preferences page can say "Opted in by <name> on <date>" (p031 §4).
+	Their own choices, syncs and imports carry no name and are left out."""
+	out = {}
+	for row in person.consents:
+		if not row.recorded_by or row.recorded_by == person.user or row.status == "Unset":
+			continue
+		out[f"{row.channel}::{row.category}"] = {
+			"status": row.status,
+			"by": frappe.utils.get_fullname(row.recorded_by),
+			"on": frappe.utils.getdate(row.recorded_on).isoformat() if row.recorded_on else None,
+		}
+	return out
+
+
 def _my_person():
 	"""The Person linked to the session user. Portal endpoints below filter by
 	this server-side — a portal user can only ever see their own ledger."""
@@ -1139,6 +1192,7 @@ def get_my_communication_preferences():
 		),
 		"categories": list(PREF_CATEGORIES),
 		"consents": consents,
+		"recorded": recorded_consents(person),
 		"mailing_address": {
 			"address_line_1": person.address_line_1,
 			"address_line_2": person.address_line_2,
@@ -1178,7 +1232,9 @@ def get_my_communication_preferences():
 
 
 @frappe.whitelist(methods=["POST"])
-def update_my_communication_preferences(language=None, consents=None, mailing_address=None):
+def update_my_communication_preferences(
+	language: str | None = None, consents: str | list | None = None, mailing_address: str | dict | None = None
+):
 	"""consents: [{channel, category, status: Unset|Opted In|Opted Out}, ...].
 	mailing_address: {address_line_1, address_line_2, city, state, pincode,
 	country}. Writes through the Person spine with source='portal'. Emergency
@@ -1205,36 +1261,7 @@ def update_my_communication_preferences(language=None, consents=None, mailing_ad
 			frappe.throw(_("Unknown language {0}.").format(language))
 		person.language = language
 
-	for item in consents or []:
-		channel = item.get("channel")
-		category = item.get("category")
-		status = item.get("status") or "Unset"
-		if (
-			category not in PREF_CATEGORIES
-			or status not in ("Unset", "Opted In", "Opted Out")
-			or not frappe.db.exists("Communication Channel", channel)
-		):
-			continue
-		row = next(
-			(r for r in person.consents if r.channel == channel and r.category == category),
-			None,
-		)
-		if row:
-			if row.status != status:
-				row.status = status
-				row.source = "portal"
-				row.recorded_on = now_datetime()
-		elif status != "Unset":
-			person.append(
-				"consents",
-				{
-					"channel": channel,
-					"category": category,
-					"status": status,
-					"source": "portal",
-					"recorded_on": now_datetime(),
-				},
-			)
+	apply_consents(person, consents, source="portal")
 
 	person.save(ignore_permissions=True)
 	return get_my_communication_preferences()

@@ -106,3 +106,5 @@ seminary.seminary.patches.adr120_activity_groups
 seminary.seminary.patches.adr124_reference_questions
 seminary.seminary.patches.p030_security_signal_thresholds
 seminary.seminary.patches.p030_directory_items
+seminary.seminary.patches.encrypt_channel_webhook_secret
+seminary.seminary.patches.cohort_participant_no_desk

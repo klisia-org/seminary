@@ -51,33 +51,13 @@
 			<p class="mb-4 text-sm text-ink-gray-5">
 				{{ __('Promotional messages are only sent if you opt in. Operational messages (enrollment, payments) pause only where you explicitly opt out. Emergency notices are always delivered.') }}
 			</p>
-			<div class="space-y-3">
-				<div
-					v-for="cat in prefs.data.categories"
-					:key="cat"
-					class="rounded-md border border-outline-gray-1 p-3"
-				>
-					<p class="mb-2 text-sm font-medium text-ink-gray-8">{{ __(cat) }}</p>
-					<div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-						<label
-							v-for="ch in prefs.data.channels"
-							:key="ch"
-							class="flex flex-col gap-1"
-						>
-							<span class="text-xs text-ink-gray-5">{{ __(ch) }}</span>
-							<select
-								v-model="consents[`${ch}::${cat}`]"
-								class="w-full rounded-md border-outline-gray-2 bg-surface-white text-xs text-ink-gray-7 focus:ring-0"
-								:disabled="cat === 'Emergency'"
-							>
-								<option value="Unset">{{ __('Default') }}</option>
-								<option value="Opted In">{{ __('Opted In') }}</option>
-								<option value="Opted Out">{{ __('Opted Out') }}</option>
-							</select>
-						</label>
-					</div>
-				</div>
-			</div>
+			<ConsentGrid
+				:model-value="consents"
+				:channels="prefs.data.channels"
+				:categories="prefs.data.categories"
+				:recorded="prefs.data.recorded || {}"
+				@update:model-value="(v) => Object.assign(consents, v)"
+			/>
 		</section>
 
 		<section v-if="directory.data?.student"
@@ -301,6 +281,7 @@
 import PageHeader from '@/components/PageHeader.vue'
 import { reactive, ref } from 'vue'
 import { Button, call, createResource, toast } from 'frappe-ui'
+import ConsentGrid from '@/components/ConsentGrid.vue'
 import { Send } from 'lucide-vue-next'
 import { createToast } from '@/utils'
 import { DeviceNotifications } from '@seminary/portal-shell/notifications'

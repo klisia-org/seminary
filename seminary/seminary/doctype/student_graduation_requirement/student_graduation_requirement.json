@@ -12,6 +12,7 @@
   "mandatory",
   "blocks_graduation_request",
   "emphasis_scoped",
+  "ordination_track",
   "slot_index",
   "column_break_status",
   "status",
@@ -80,7 +81,8 @@
    "fieldname": "mandatory",
    "fieldtype": "Check",
    "label": "Mandatory",
-   "read_only": 1
+   "read_only": 1,
+   "allow_on_submit": 1
   },
   {
    "allow_on_submit": 1,
@@ -441,13 +443,22 @@
    "fieldtype": "Small Text",
    "label": "Counted Cohort Types",
    "description": "Snapshot of the cohort types whose meetings count, one per line."
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "ordination_track",
+   "fieldtype": "Link",
+   "label": "Ordination Track",
+   "options": "Ordination Track",
+   "read_only": 1,
+   "description": "Set when this row is a step of an ordination track the student declared."
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-11-25 12:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Student Graduation Requirement",

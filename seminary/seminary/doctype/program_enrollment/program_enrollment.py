@@ -24,6 +24,9 @@ class ProgramEnrollment(Document):
 		self.validate_reenrollment_holds()
 		self.validate_academic_term()
 		self.validate_emphases()
+		from seminary.seminary.ordination import validate_declarations
+
+		validate_declarations(self)
 		self.set_expected_graduation_date()
 
 	def set_student_name(self):
@@ -37,6 +40,10 @@ class ProgramEnrollment(Document):
 		bind_enrollment(self)
 		self.snapshot_graduation_requirements()
 		self.snapshot_required_on_enroll_courses()
+		from seminary.seminary.ordination import sync_requirements
+
+		# After the catalog snapshot, so an item the program requires isn't added twice (decisions/126 §3).
+		sync_requirements(self)
 
 	def on_submit(self):
 		self.update_student_joining_date()
@@ -67,10 +74,16 @@ class ProgramEnrollment(Document):
 		# (e.g. an emphasis declared after enrollment).
 		self._guard_emphasis_change_after_grad_request()
 		ensure_emphasis_scoped_requirements(self)
+		from seminary.seminary import ordination
+
+		# validate() doesn't run here, so check declarations, then match the rows to them (decisions/126).
+		ordination.validate_declarations(self)
+		ordination.sync_requirements(self)
 		apply_sgr_choices(self)
 		# ADR 058: keep leveling resolutions in sync with current exam scores on
 		# every save (side effects — Exempt rows, waivers — run at explicit points).
 		resolve_rows_hook(self)
+		ordination.refresh_statuses(self)
 
 	def _guard_emphasis_change_after_grad_request(self):
 		"""Block user-initiated emphasis changes once a non-cancelled Graduation
@@ -180,9 +193,7 @@ class ProgramEnrollment(Document):
 			snapshot_graduation_requirements as _snapshot,
 		)
 
-		if self.graduation_requirements:
-			return
-		_snapshot(self)
+		_snapshot(self)  # skips an enrollment that already has its catalog rows
 
 	def snapshot_required_on_enroll_courses(self):
 		"""Freeze the set of courses flagged `pgm_course_reqonenroll` in the

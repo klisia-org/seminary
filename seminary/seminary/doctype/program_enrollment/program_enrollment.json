@@ -20,6 +20,7 @@
   "email",
   "emphases_section",
   "emphases",
+  "ordination_tracks",
   "academic_term",
   "admission_conditions",
   "student_applicant",
@@ -138,7 +139,7 @@
   {
    "fieldname": "emphases_section",
    "fieldtype": "Section Break",
-   "label": "Emphases"
+   "label": "Emphases and Ordination"
   },
   {
    "allow_on_submit": 1,
@@ -506,6 +507,14 @@
    "label": "Flag Reasons",
    "read_only": 1,
    "depends_on": "standing_flag"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "ordination_tracks",
+   "fieldtype": "Table",
+   "label": "Ordination Tracks",
+   "options": "Program Enrollment Ordination Track",
+   "description": "Ordination tracks the student follows beside the degree. A student who changes denomination drops one track and declares another."
   }
  ],
  "image_field": "image",
@@ -517,7 +526,7 @@
    "link_fieldname": "program_ce"
   }
  ],
- "modified": "2026-12-01 12:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Program Enrollment",

@@ -65,10 +65,10 @@ def _safe_html(value):
 	return Markup(clean_rich(cstr(value)))  # nosec B704
 
 
-def _build_env(autoescape: bool = False):
+def _build_env(autoescape: bool = False, undefined=StrictUndefined):
 	from frappe.utils.jinja import _get_jenv
 
-	env = AuthorTextEnvironment(undefined=StrictUndefined, autoescape=autoescape)
+	env = AuthorTextEnvironment(undefined=undefined, autoescape=autoescape)
 	# Jinja's builtin filters plus Frappe's formatting ones (json, len, int,
 	# str, flt). App hook filters are not copied.
 	env.filters = _get_jenv().filters.copy()
@@ -125,3 +125,29 @@ def render_author_text(template: str, ctx: dict, html: bool = False) -> str:
 	if not has_markers(template):
 		return template
 	return get_env(html).from_string(template).render(ctx or {})
+
+
+def get_document_env():
+	"""The author environment for staff-written *documents* rendered the way
+	Frappe's print does: Agreement Template bodies and Letter Head HTML.
+
+	Same sandbox and globals as `get_env` (no `frappe`, so no read-only
+	`frappe.db.sql` or permission-ignoring `get_all`), but an unknown name
+	renders as its own source like Frappe's `DebugUndefined`, and nothing is
+	autoescaped: the contexts these templates get are escaped by their builders,
+	and their rich-text values are meant to render."""
+	from jinja2 import DebugUndefined
+
+	env = getattr(frappe.local, "author_document_env", None)
+	if env is None:
+		env = _build_env(autoescape=False, undefined=DebugUndefined)
+		frappe.local.author_document_env = env
+	return env
+
+
+def render_document_template(template: str, ctx: dict) -> str:
+	"""Render an Agreement Template body or a Letter Head against `ctx` in
+	`get_document_env`. Syntax errors and refused attributes raise."""
+	if not has_markers(template):
+		return template or ""
+	return get_document_env().from_string(template).render(ctx or {})
