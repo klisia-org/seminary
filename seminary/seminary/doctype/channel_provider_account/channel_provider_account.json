@@ -28,6 +28,7 @@
   "vapid_private_key",
   "vapid_subject",
   "settings_section",
+  "webhook_secret",
   "settings"
  ],
  "fields": [
@@ -179,6 +180,13 @@
    "label": "Advanced"
   },
   {
+   "depends_on": "eval:![\"telegram\",\"twilio\",\"web-push\"].includes(doc.provider)",
+   "description": "Shared secret the provider sends with each webhook call (as ?secret=, the X-Webhook-Secret header or a payload field). Stored encrypted; a webhook_secret left in Extra Settings is moved here on save.",
+   "fieldname": "webhook_secret",
+   "fieldtype": "Password",
+   "label": "Webhook Secret"
+  },
+  {
    "description": "Optional extra provider configuration as raw JSON, merged underneath the fields above (the typed fields win). Secrets belong in the encrypted fields above, not here.",
    "fieldname": "settings",
    "fieldtype": "Code",
@@ -187,7 +195,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-26 12:00:00",
+ "modified": "2026-12-02 12:00:00",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Channel Provider Account",

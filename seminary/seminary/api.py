@@ -5634,9 +5634,21 @@ def delete_lesson(lesson: str, chapter: str):
 	frappe.db.delete("Course Lesson", lesson)
 
 
+# The child rows the assessment editors remove in bulk (ExamForm, QuizForm,
+# CourseAssessment). Nothing else goes through `delete_documents`.
+DELETABLE_ROWS = ("Exam Question", "Quiz Question", "Scheduled Course Assess Criteria")
+
+
 @frappe.whitelist(methods=["POST"])
-def delete_documents(doctype, documents):
+def delete_documents(doctype: str, documents: str | list[str]):
 	frappe.only_for(["Seminary Manager", "Program Chair", "Instructor"])
+	if doctype not in DELETABLE_ROWS:
+		frappe.throw(_("{0} cannot be deleted here.").format(doctype), frappe.PermissionError)
+	documents = frappe.parse_json(documents) or []
+	# Every row first, so a refused one leaves the rest in place. For a child row
+	# Frappe checks the permission on the parent record it belongs to.
+	for doc in documents:
+		frappe.has_permission(doctype, "delete", doc=doc, throw=True)
 	for doc in documents:
 		frappe.delete_doc(doctype, doc)
 

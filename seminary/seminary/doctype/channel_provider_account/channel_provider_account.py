@@ -30,9 +30,35 @@ CONFIG_FIELDS = {
 	],
 }
 
+# The shared secret `comms._verify_webhook_secret` checks, for a provider with no
+# typed secret of its own (any adapter another app registers). It used to live
+# only in the plain-text Extra Settings JSON.
+GENERIC_WEBHOOK_SECRET = ("webhook_secret", "webhook_secret", True)
+
+
+def config_fields(provider):
+	fields = list(CONFIG_FIELDS.get(provider, []))
+	if not any(key == GENERIC_WEBHOOK_SECRET[0] for key, _f, _s in fields):
+		fields.append(GENERIC_WEBHOOK_SECRET)
+	return fields
+
+
+def pop_json_webhook_secret(settings):
+	"""(secret, settings without it) from an Extra Settings JSON string; the
+	settings come back unchanged when there is no secret to move."""
+	try:
+		raw = json.loads(settings or "{}")
+	except ValueError:
+		return None, settings
+	if not isinstance(raw, dict) or not raw.get("webhook_secret"):
+		return None, settings
+	secret = raw.pop("webhook_secret")
+	return str(secret), (json.dumps(raw) if raw else None)
+
 
 class ChannelProviderAccount(Document):
 	def before_validate(self):
+		self._move_json_webhook_secret()
 		# Telegram needs a webhook secret, but the operator shouldn't have to
 		# invent one — generate it from the bot token they paste.
 		if self.provider == "telegram" and not self.telegram_webhook_secret:
@@ -43,6 +69,18 @@ class ChannelProviderAccount(Document):
 			from seminary.seminary.web_push import generate_vapid_keys
 
 			self.vapid_public_key, self.vapid_private_key = generate_vapid_keys()
+
+	def _move_json_webhook_secret(self):
+		"""A `webhook_secret` typed into Extra Settings goes to the encrypted field
+		(only for providers that read the generic one; Telegram's has its own)."""
+		if GENERIC_WEBHOOK_SECRET not in config_fields(self.provider):
+			return
+		secret, settings = pop_json_webhook_secret(self.settings)
+		if secret is None:
+			return
+		if not self.webhook_secret:
+			self.webhook_secret = secret
+		self.settings = settings
 
 	def on_update(self):
 		if self.provider == "telegram" and self.enabled:
@@ -100,7 +138,7 @@ class ChannelProviderAccount(Document):
 			cfg = {}
 		if not isinstance(cfg, dict):
 			cfg = {}
-		for key, fieldname, is_secret in CONFIG_FIELDS.get(self.provider, []):
+		for key, fieldname, is_secret in config_fields(self.provider):
 			value = self.get_password(fieldname, raise_exception=False) if is_secret else self.get(fieldname)
 			if value:
 				cfg[key] = value

@@ -57,7 +57,6 @@ PORTAL_ONLY = {
 	"Discussion Submission",
 	"Exam Activity",
 	"Exam Submission",
-	"Gradebook Course Schedule",
 	"Open Question",
 	"Oral Activity",
 	"Oral Activity Submission",

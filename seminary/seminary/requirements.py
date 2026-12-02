@@ -33,6 +33,7 @@ from frappe.utils import (
 	today,
 )
 
+from seminary.seminary.author_templates import render_document_template
 from seminary.seminary.guards import SCHOOL_ROLES, _deny, _roles, require_registrar
 
 OPEN = ("Pending", "Submitted")
@@ -668,7 +669,9 @@ def current_version(template):
 
 def render_agreement(row):
 	template, version = current_version(row.agreement_template)
-	html = frappe.render_template(version.body or "", agreement_context(row), restrict_globals=True)
+	# Not frappe.render_template: even restrict_globals binds `frappe.db.sql` (read-only)
+	# and a permission-ignoring `get_all`, reachable by anyone who edits the template.
+	html = render_document_template(version.body or "", agreement_context(row))
 	return template, version, html
 
 
