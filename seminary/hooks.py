@@ -1315,6 +1315,11 @@ fixtures = [
 # "ask", "escalate", "name", "email"}, where "ask" and "escalate" are whitelisted methods taking
 # (question, route) and (log, note). Seminary registers none.
 
+# The signed-in Communication Preferences page lists links an installed app adds through
+# `seminary_preference_links`: dotted paths called with (person) and returning
+# [{"label", "url", "description"}], with labels already translated (privatedocs p033). The
+# signed preferences link page (p031) shows none. Seminary registers none.
+
 # Lecture video streaming and downloads (seminary/seminary/video_stream.py): an app that streams
 # uploaded videos registers `seminary_video_streams` and `seminary_video_downloads`, dotted paths
 # called after Seminary's own file and lesson checks. Seminary registers neither, and plays the

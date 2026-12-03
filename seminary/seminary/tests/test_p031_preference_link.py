@@ -111,3 +111,54 @@ class TestPreferenceLink(IntegrationTestCase):
 			portal.frappe, "request", SimpleNamespace(path="/seminary/preference-link"), create=True
 		):
 			self.assertTrue(portal._guest_may_open())
+
+
+def _links(person):
+	return [
+		{"label": "More", "url": "/more-choices", "description": "Other choices."},
+		{"label": "Elsewhere", "url": "https://example.com/x"},
+		{"label": "Script", "url": "javascript:alert(1)"},
+		{"label": "Other host", "url": "//evil.example.com"},
+		{"label": "", "url": "/nolabel"},
+	]
+
+
+def _broken(person):
+	raise RuntimeError("down")
+
+
+class TestPreferenceLinks(IntegrationTestCase):
+	"""p033: links an app adds to the signed-in preferences page."""
+
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def _hooks(self, paths):
+		real = frappe.get_hooks
+		return patch.object(
+			comms.frappe,
+			"get_hooks",
+			lambda name=None, *a, **k: paths if name == "seminary_preference_links" else real(name, *a, **k),
+		)
+
+	def test_none_without_a_hook(self):
+		with self._hooks([]):
+			self.assertEqual(comms.preference_links("P"), [])
+
+	def test_only_site_paths_and_https_are_kept_and_a_broken_hook_is_skipped(self):
+		here = "seminary.seminary.tests.test_p031_preference_link"
+		with self._hooks([f"{here}._broken", f"{here}._links"]):
+			links = comms.preference_links("P")
+		self.assertEqual(
+			links,
+			[
+				{"label": "More", "url": "/more-choices", "description": "Other choices."},
+				{"label": "Elsewhere", "url": "https://example.com/x", "description": ""},
+			],
+		)
+
+	def test_the_link_page_shows_none(self):
+		person = _person().name
+		here = "seminary.seminary.tests.test_p031_preference_link"
+		with self._hooks([f"{here}._links"]):
+			self.assertNotIn("links", link._view(person, link.make_token(person)))

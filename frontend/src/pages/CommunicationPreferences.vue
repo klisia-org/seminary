@@ -58,6 +58,12 @@
 				:recorded="prefs.data.recorded || {}"
 				@update:model-value="(v) => Object.assign(consents, v)"
 			/>
+			<ul v-if="prefs.data.links?.length" class="mt-4 space-y-2 border-t border-outline-gray-1 pt-4">
+				<li v-for="link in prefs.data.links" :key="link.url" class="text-sm">
+					<a :href="link.url" class="font-medium text-ink-gray-9 underline">{{ link.label }}</a>
+					<p v-if="link.description" class="text-ink-gray-5">{{ link.description }}</p>
+				</li>
+			</ul>
 		</section>
 
 		<section v-if="directory.data?.student"

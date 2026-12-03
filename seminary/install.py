@@ -1646,17 +1646,17 @@ def seed_skill_tags():
 
 
 def setup_donor_person_field():
-	"""Soft link Donor (koinonia) <-> Person. koinonia is an optional
-	app, so these fields are created programmatically only when its Donor
+	"""Soft link Donor <-> Person (decision 048). The giving app is optional,
+	so these fields are created programmatically only when its Donor
 	doctype is present -- re-checked on every migrate, so installing
-	koinonia later and migrating adds them. Donor.person is the canonical
+	it later and migrating adds them. Donor.person is the canonical
 	FK (set by giving admins); Person.donor is a read-only reverse mirror kept
 	in sync by seminary.seminary.integrations.giving. Mirrors the
 	Customer<->Person pattern in setup_customer_person_field()."""
 	if not frappe.db.exists("DocType", "Donor"):
 		return
-	# koinonia now ships Donor.person as a standard field (koinonia 0007a), so
-	# the custom field is only for older koinonia releases.
+	# A giving app may ship Donor.person as a standard field; the custom
+	# field is only for one that doesn't.
 	standard = frappe.get_meta("Donor").get_field("person")
 	if not (standard and not standard.get("is_custom_field")) and not frappe.db.exists(
 		"Custom Field", "Donor-person"

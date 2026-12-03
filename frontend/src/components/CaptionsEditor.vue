@@ -17,7 +17,9 @@
 				class="flex items-center gap-3 px-3 py-2 text-sm">
 				<span class="font-medium text-ink-gray-9">{{ row.label || row.language }}</span>
 				<span class="text-xs text-ink-gray-5">{{ row.language }}</span>
-				<Badge v-if="row.status === 'Draft'" theme="orange" size="sm">{{ __('Machine-generated') }}</Badge>
+				<Badge v-if="row.status === 'Draft'" theme="orange" size="sm">
+					{{ row.translated ? __('Machine-translated') : __('Machine-generated') }}
+				</Badge>
 				<a :href="row.caption_file" target="_blank" rel="noopener"
 					class="min-w-0 flex-1 truncate text-ink-gray-6 underline">{{ fileName(row.caption_file) }}</a>
 				<Button size="sm" variant="ghost" :aria-label="__('Edit captions: {0}').format(row.label || row.language)"

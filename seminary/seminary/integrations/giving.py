@@ -1,15 +1,14 @@
-"""Soft integration with koinonia (an optional app).
+"""Soft integration with an optional giving app (decision 048).
 
-seminary owns the Donor <-> Person link; koinonia never references
-seminary. The canonical FK is the Custom Field `Donor.person` (created in
-seminary.install.setup_donor_person_field). `Person.donor` is a read-only
-reverse mirror maintained here.
+The canonical FK is `Donor.person`: a standard field when the giving app ships
+one, otherwise the Custom Field created in seminary.install.setup_donor_person_field.
+`Person.donor` is a read-only reverse mirror maintained here.
 
 These handlers are wired via doc_events on "Donor" in hooks.py. A doc_events
-entry for a doctype that doesn't exist simply never fires, so when
-koinonia is absent this module is inert -- keeping the dependency soft
-and one-directional. The has_column guards cover the window between installing
-koinonia and running `bench migrate` (which creates the fields).
+entry for a doctype that doesn't exist simply never fires, so when no giving
+app is installed this module is inert -- keeping the dependency soft and
+one-directional. The has_column guards cover the window between installing
+the giving app and running `bench migrate` (which creates the fields).
 """
 
 import frappe

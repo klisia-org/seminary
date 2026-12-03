@@ -148,6 +148,30 @@ class TestLessonCaptions(IntegrationTestCase):
 			[{"language": "en", "label": "English (machine-generated)", "file": url, "status": "Draft"}],
 		)
 
+	def test_a_translated_draft_reaches_the_player_labelled_machine_translated(self):
+		from seminary.seminary.doctype.course_lesson.course_lesson import lesson_captions
+
+		lesson = fx.uid("LSN")
+		url = self._file("translated.vtt", VTT)
+		row = {
+			"language": "pt-BR",
+			"label": "Português",
+			"caption_file": url,
+			"status": "Draft",
+			"translated": 1,
+		}
+		doc = frappe.get_doc(
+			{"doctype": "Course Lesson", "name": lesson, "lesson_title": "T", "captions": [row]}
+		)
+		doc.flags.ignore_links = True
+		doc.flags.ignore_mandatory = True
+		doc.db_insert()
+		for r in doc.captions:
+			r.db_insert()
+		self.records.append(("Course Lesson", lesson))
+		[track] = lesson_captions(lesson)
+		self.assertEqual(track["label"], "Português (machine-translated)")
+
 	def test_a_blank_label_takes_the_language_name(self):
 		from seminary.seminary.doctype.course_lesson.course_lesson import lesson_captions
 

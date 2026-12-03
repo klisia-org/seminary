@@ -988,6 +988,31 @@ def recorded_consents(person):
 	return out
 
 
+def preference_links(person):
+	"""Links an installed app adds to the signed-in preferences page (privatedocs p033): each
+	`seminary_preference_links` hook is called with the Person's name and returns
+	[{"label", "url", "description"?}]. Only site paths and https addresses are kept, and an app
+	whose hook fails is left out rather than breaking the page. Seminary registers none."""
+	out = []
+	for path in frappe.get_hooks("seminary_preference_links") or []:
+		try:
+			links = frappe.get_attr(path)(person=person) or []
+		except Exception:
+			frappe.log_error(title=f"Preference links from {path} failed")
+			continue
+		for link in links:
+			label = str((link or {}).get("label") or "").strip()
+			url = str((link or {}).get("url") or "").strip()
+			if not label or not (
+				url.startswith("https://") or (url.startswith("/") and not url.startswith("//"))
+			):
+				continue
+			out.append(
+				{"label": label, "url": url, "description": str(link.get("description") or "").strip()}
+			)
+	return out
+
+
 def _my_person():
 	"""The Person linked to the session user. Portal endpoints below filter by
 	this server-side — a portal user can only ever see their own ledger."""
@@ -1193,6 +1218,7 @@ def get_my_communication_preferences():
 		"categories": list(PREF_CATEGORIES),
 		"consents": consents,
 		"recorded": recorded_consents(person),
+		"links": preference_links(person.name),
 		"mailing_address": {
 			"address_line_1": person.address_line_1,
 			"address_line_2": person.address_line_2,
