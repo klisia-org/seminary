@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: seminary-erp\n"
 "Report-Msgid-Bugs-To: support@seminaryerp.org\n"
 "POT-Creation-Date: 2026-12-03 09:43-0609\n"
-"PO-Revision-Date: 2026-12-01 16:25+0000\n"
+"PO-Revision-Date: 2026-12-04 19:22+0000\n"
 "Last-Translator: Automatic translation add-on <noreply-addon-"
 "autotranslate@weblate.org>\n"
 "Language-Team: Portuguese <https://translate.seminaryerp.org/projects/klisia/"
@@ -30555,10 +30555,8 @@ msgstr "Faturado"
 #. Label of the sales_invoices (Small Text) field in DocType 'Culminating
 #. Project Extension'
 #: seminary/seminary/doctype/culminating_project_extension/culminating_project_extension.json:86
-#, fuzzy
-#| msgid "Invoice"
 msgid "Invoices"
-msgstr "Fatura"
+msgstr "Faturas"
 
 #: seminary/install.py:334
 msgid "Involuntary dismissal from the program."
