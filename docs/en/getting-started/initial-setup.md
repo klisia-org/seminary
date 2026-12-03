@@ -18,7 +18,7 @@ Open **Seminary Settings** in the Desk. This is the seminary-wide control panel:
 
 - **Institution details and logo**
 - **Default grading scale**
-- **Scholarships** — Cost Center and Default Customer
+- **Accounts** (with the ERPNext billing integration) — **Company**, **Receivable Account**, **Income Account** and **Cost Center** used on every invoice, plus **Scholarship - Cost Center** and **Scholarship - Customer** for scholarships. Fill these in before the first invoice is raised. The same integration adds **Enable Automated Billing** (the daily billing run) and **Submit Invoices from Enrollments** (submit new invoices at once, or leave them as drafts).
 - **Audits** — whether to allow non-credit students, and how they are charged (flat fee or per-credit hour)
 - **Course withdrawal** — baseline policy (detailed rules are configured in the [Withdrawal module](../modules/withdrawal.md))
 - **Course Schedule lifecycle**:
@@ -27,7 +27,7 @@ Open **Seminary Settings** in the Desk. This is the seminary-wide control panel:
 - **Sign-in and Security**:
     - **Require two-factor sign-in for staff** (default off) — turns on two-factor sign-in with an authenticator app for the staff roles (Registrar, Seminary Manager, Program Chair, Bursar, Instructor, Advancement Officer, the Accounts roles and System Manager). Each staff user is e-mailed a QR code at their next sign-in and scans it with an authenticator app. Students are not asked. The setup progress page keeps *Two-factor sign-in* open until this is on.
     - **Export alert threshold** (default 50) and **Failed sign-in alert threshold** (default 10) — an hourly check e-mails the System Managers when one user exports or prints, or fails to sign in, more often than this in an hour. It also tells them when a staff role or System Manager is given to someone, an API key is issued, or two-factor sign-in is turned off. Nothing is blocked; the check only tells people.
-- **HR/Payroll** - You may extend SeminaryERP functionality with our integration with Frappe HRMS to process payroll. In order to do this, click on [Enable HRMS Payroll](../modules/instructor-payment.md)
+- **HR/Payroll** - With the ERPNext billing integration, you may extend SeminaryERP with Frappe HRMS to process payroll. In order to do this, click on [Enable HRMS Payroll](../modules/instructor-payment.md)
 - **Student Portal** — toggle each capability students will have:
     - Request course enrollments
     - Request course withdrawals
@@ -51,7 +51,9 @@ A [Price List](https://docs.frappe.io/erpnext/price-lists) is simply a named set
 
 ## 5. Customer Groups
 
-SeminaryERP automatically creates a **Student** customer group. If you need different price lists applied automatically (e.g. national vs. international), create additional [Customer Groups](https://docs.frappe.io/erpnext/customer-group) and set each one's default Price List. Students assigned to the group will be billed from that list.
+SeminaryERP automatically creates a **Student** customer group. If you need different price lists applied automatically (e.g. national vs. international), create additional [Customer Groups](https://docs.frappe.io/erpnext/customer-group) and set each one's default Price List.
+
+The price list used for a student's invoices comes from the **Customer Group** on their program enrollment's payers record (**Payers Fee Category PE**), which is *Student* unless someone changes it — not from the group on the student's own Customer. To bill a student from another list, change the Customer Group on their payers record. Application fees are the exception: they are priced from the applicant's Customer Group (*Individual* unless set on the applicant), or from the **Default Price List** in **Selling Settings** when that group has none.
 
 ## 6. Item Prices
 
@@ -77,19 +79,27 @@ A **Fee Category** is SeminaryERP's billing automation unit. Each category links
 - A **Event to Charge** (when the charge is created)
 - Flags for **Is Academic Credit** and **Is Audit** --Only fee categories with these indicators will be calculated per credit hour (in the case of audits, see also Seminary Settings)
 
-SeminaryERP defines the **Event to charge** and they are called programmatically. The following triggers are available for the creation of Fee Categories:
+SeminaryERP defines the **Event to charge** and they are called programmatically. The list is fixed: you cannot add or rename an event. The following triggers are available for the creation of Fee Categories:
 
-- **Program Enrollment** — fires once on Program Enrollment submission.
+- **Program Enrollment** — not raised on submission. Once the enrollment's payers are right, click **Create Sales Invoice(s)** on its payers record (**Payers for this Program** on the submitted Program Enrollment). Running it again never invoices the same row twice.
 - **Course Enrollment** — fires once per course, on Course Enrollment submission.
 - **New Academic Term** — daily scheduler fires on the Academic Term's start date (or the next day the job runs, if cron missed).
 - **New Academic Year** — daily scheduler fires on the Academic Year's start date (or the next day the job runs, if cron missed).
 - **Monthly** — daily scheduler fires on the calendar 1st of every month for every active Program Enrollment. A `Effective From` date on the Fee Category restricts billing to program enrollments whose Enrollment Date is strictly after that date (leave blank to bill everyone currently enrolled).
+- **Application** — when someone applies to the program, so the applicant can pay on the page that follows the form.
+- **Graduation Request** — when a graduation request is submitted.
+- **Culminating Project Extension** — when a culminating project extension is submitted.
+- **Incomplete Extension Request** — when the registrar approves an extension of an incomplete.
+- **Transcript Request** — when an official transcript is requested.
+- **Readmission** — when a student returns from a leave of absence, if the program level charges a readmission fee.
 
-The three time-driven triggers (NAT / NAY / Monthly) are idempotent: the scheduler records that a period has been invoiced (via `invoiced_nat_on`, `invoiced_nay_on`, `last_monthly_invoiced_on` flags) and won't bill it twice. If a cron run is missed, the next daily run picks up any pending period. Billing can be paused globally via **Seminary Settings → Enable Automated Billing**. For one-off recovery, use **Registrar Hub → Regenerate Current-Term Invoices**.
+The three time-driven triggers (NAT / NAY / Monthly) are idempotent: the scheduler records that a period has been invoiced (via `invoiced_nat_on`, `invoiced_nay_on`, `last_monthly_invoiced_on` flags) and won't bill it twice. If a cron run is missed, the next daily run picks up any pending period. Billing can be paused globally via **Seminary Settings → Enable Automated Billing**. For one-off recovery, a Registrar or Seminary Manager can use **Regenerate Current-Term Invoices** on the **Registrar** workspace; invoices that already exist are skipped.
 
 Set up one Fee Category per chargeable event so SeminaryERP can post invoices automatically when the event happens. This is why Items, Price Lists, and Payment Terms must exist first.
 
-Once Fee Categories are created, you will use them during the creation of Programs and courses.
+**Submit** each Fee Category when it is ready: most events skip a Fee Category that is still a draft. The starter categories are created submitted (sites set up before December 2026 got them as drafts: submit them).
+
+Once Fee Categories are created, add the ones each program charges to the **Program Fees** list (one row per program and Fee Category).
 
 ## 9. Academic Year
 
@@ -107,7 +117,7 @@ Create your first **Academic Term** inside the Academic Year:
 A [**Program**](../modules/program.md) is the curriculum structure students enroll into (e.g. *M.Div.*, *Certificate in Biblical Studies*). It defines required credits/terms, courses, tracks, emphases, and program-level fees. Create at least one program before opening enrollment, then publish its **catalog year** with **New Catalog Year** on the program: students can't be enrolled, and the program can't be published, until it has one (see [Catalog years](../modules/graduation-requirements.md#catalog-years)). 
 Detailed program modeling (tracks, emphases, credit requirements) is covered under [Enrollment](../modules/enrollment.md). During program enrollment, it will also be established **who** pays each fee category and what percentage (Payers Fee Category).
 
-All Fee Categories for any course of that program **must** first be linked in the Program level. 
+Every Fee Category the program charges, including those for its courses, **must** first have a row in the **Program Fees** list for that program. 
 
 ### Program Level
 
@@ -124,7 +134,7 @@ When *Is Ongoing* is set, the GPA & Honors section, *Enrollment Type*, *Terms fo
 A separate, per-Program checkbox **Free Program** decouples the financial side from the academic side:
 
 - When checked, the Program **does not** generate enrollment Sales Invoices (CEI submission, New Academic Term / New Academic Year / Monthly billing triggers all skip free programs), and withdrawal requests skip the Financial Review step.
-- The *Financial* tab and *Program Fees* table hide on the Program form when *Free Program* is set.
+- The *Financial* tab hides on the Program form when *Free Program* is set. A free program's rows in the separate **Program Fees** list are not charged.
 
 The two flags are orthogonal: a paid-but-ongoing program (e.g. paid one-off seminars in a continuing-ed track) leaves *Free Program* unchecked, so per-course fees and refund flows still work; a free degree program leaves *Is Ongoing* unchecked so graduation logic still runs. See [Withdrawal → Fast-paths for Ongoing and Free programs](../modules/withdrawal.md#fast-paths-for-ongoing-and-free-programs) for how the two flags combine to shape the withdrawal buttons.
 
@@ -132,7 +142,7 @@ The two flags are orthogonal: a paid-but-ongoing program (e.g. paid one-off semi
 
 For paid programs, two more fields control whether a Course Enrollment requires payment before the student is fully enrolled:
 
-- **Require Payment Before Enrollment** (default on, hidden when *Free Program* is checked) — when set, a new Course Enrollment lands at *Awaiting Payment* on submit. The student is invoiced but not added to the course roster until they pay.
+- **Require Payment Before Enrollment** (default off, hidden when *Free Program* is checked) — when set, a new Course Enrollment lands at *Awaiting Payment* on submit. The student is invoiced but not added to the course roster until they pay.
 - **Minimum Payment %** (default 100) — the minimum cumulative payment, as a percentage of the Course Enrollment's invoiced total, that must clear before the system advances the enrollment to *Submitted*. Set 50 if half-down enrolls; leave at 100 to require full payment.
 
 Both fields are hidden for ongoing programs (no enrollment gating concept). See [Enrollment → Course Enrollment lifecycle](../modules/enrollment.md#course-enrollment-lifecycle) for the full state machine.
@@ -285,8 +295,8 @@ SeminaryERP uses a single process to accept grades from other seminaries that al
 
 Create an **Instructor** record for every person who will teach. Each instructor needs a linked **System User** (so they can log in to the Desk and LMS) and an **Instructor Type** that reflects how they are paid:
 
-- **Volunteer** — unpaid or honorarium only. Click *Create Supplier* on the form to enable honorarium billing through Purchase Invoice.
-- **Salaried** or **Per-Course** — requires [HRMS Payroll enabled](../modules/instructor-payment.md) and a linked Employee record.
+- **Volunteer** — unpaid or honorarium only. With the ERPNext billing integration, click *Create Supplier* on the form to enable honorarium billing through Purchase Invoice.
+- **Salaried** or **Per-Course** — requires the ERPNext billing integration, [HRMS Payroll enabled](../modules/instructor-payment.md) and a linked Employee record.
 
 For accreditation, fill in the **Education** section with each instructor's degrees, institutions, and supporting documents. When an Employee is linked, use *Education → Pull from Employee* to copy education already recorded in HRMS instead of re-entering it.
 

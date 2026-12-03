@@ -44,7 +44,7 @@ class WithdrawalRequest(Document):
 		if self.flags.ignore_permissions or is_school_role():
 			return
 		roles = set(frappe.get_roles())
-		if roles & {"Accounts User", "Accounts Manager"}:
+		if roles & {"Accounts User", "Accounts Manager", "Bursar"}:
 			return
 		mine = current_student()
 		if not mine or self.student != mine:

@@ -6074,6 +6074,20 @@ def _require_own_invoices(names):
 		)
 
 
+@frappe.whitelist()
+def get_online_payments_ready() -> bool:
+	"""Whether the Fees page offers Pay buttons: online payments on, a gateway
+	chosen, and the billing app able to take payments through it."""
+	from seminary.seminary.financial.backend import get_financial_backend
+
+	settings = frappe.get_cached_doc("Seminary Settings")
+	gateway = settings.get("payment_gateway")
+	if not (settings.portal_payment_enable and gateway):
+		return False
+	backend = get_financial_backend()
+	return bool(backend.has_financials() and not backend.payment_gateway_problem(gateway))
+
+
 @frappe.whitelist(methods=["POST"])
 def get_invoice_payment_url(invoice_name):
 	"""Gateway payment URL for one of the student's invoices.

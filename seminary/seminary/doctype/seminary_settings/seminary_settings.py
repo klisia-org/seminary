@@ -40,6 +40,26 @@ class SeminarySettings(Document):
 		self._warn_if_unit_scope_restricts_nothing()
 		self._warn_if_direct_uploads_are_unbounded()
 		self._validate_financial_backend()
+		self._validate_payment_gateway()
+
+	def _validate_payment_gateway(self):
+		"""Refuse a gateway the billing app cannot take payments through, rather
+		than show Pay buttons that fail for every student."""
+		if not (self.portal_payment_enable and self.get("payment_gateway")):
+			return
+		from seminary.seminary.financial.backend import (
+			get_financial_backend,
+			registered_financial_backends,
+		)
+
+		backends = registered_financial_backends()
+		if self.financial_backend in backends:
+			backend = frappe.get_attr(backends[self.financial_backend])()
+		else:
+			backend = get_financial_backend()
+		problem = backend.payment_gateway_problem(self.payment_gateway)
+		if problem:
+			frappe.throw(problem, title=_("Payment Gateway"))
 
 	def _validate_financial_backend(self):
 		"""The active billing app must be one that is installed and registered
@@ -166,8 +186,17 @@ def check_payments_app():
 	settings form, and an endpoint that alters the schema should say so before
 	it starts rather than after."""
 	frappe.only_for("System Manager")
-	installed_apps = frappe.get_installed_apps()
-	if "payments" not in installed_apps:
+	return link_payment_gateway_field()
+
+
+def link_payment_gateway_field() -> bool:
+	"""Make ``payment_gateway`` a Link to Payment Gateway when the payments app is
+	installed. Returns whether it is.
+
+	The field ships as Data, because Payment Gateway is the payments app's doctype
+	and a site without it must still migrate. Called from the settings form and on
+	every migrate, so the field is a usable Link whichever billing app is installed."""
+	if "payments" not in frappe.get_installed_apps():
 		return False
 
 	filters = {
@@ -190,4 +219,5 @@ def check_payments_app():
 	options_property.value = "Payment Gateway"
 	options_property.save()
 
+	frappe.clear_cache(doctype="Seminary Settings")
 	return True

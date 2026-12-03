@@ -192,6 +192,8 @@ GUEST_ALLOWED = {
 }
 
 STUDENT_ALLOWED = {
+	# Whether the Fees page may show Pay buttons: a yes or no, about the site, not a person.
+	"seminary.seminary.api.get_online_payments_ready",
 	# decisions/101a: refuse Guest, and with a lesson check that the viewer may watch it
 	"seminary.seminary.video_stream.play",
 	"seminary.seminary.video_stream.download",
@@ -637,6 +639,9 @@ OWN_RULE = (
 		# covered by test_decisions113_fee_waivers.
 		"seminary.seminary.application_fee.decide_waiver",
 		"seminary.seminary.admissions.withdraw",
+		# decisions/112: staff only, and read on the applicant; covered by
+		# test_adr111_112_admissions.
+		"seminary.seminary.admissions.applicant_page_link",
 		# disciplinary: these two carry their own rule rather than a throw -- an
 		# unauthorized caller gets [] (fail-closed, no leak), so they are not
 		# STAFF_ONLY in this test's "must raise PermissionError" sense.

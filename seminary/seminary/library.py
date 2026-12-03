@@ -93,15 +93,15 @@ def library_captions(name):
 	rows = frappe.get_all(
 		"Course Lesson Caption",
 		filters={"parent": name, "parenttype": "Library Lesson", "parentfield": "captions"},
-		fields=["language", "label", "caption_file", "status"],
+		fields=["language", "label", "caption_file", "status", "translated"],
 		order_by="idx asc",
 	)
 	names = dict(native_choices([r.language for r in rows])) if rows else {}
 	return [
 		{
 			"language": r.language,
-			# A draft is shown, labelled machine-generated (privatedocs p029 §7).
-			"label": draft_label(r.label or names.get(r.language) or r.language, r.status),
+			# A draft is shown, labelled machine-generated or machine-translated (p029 §7, p033).
+			"label": draft_label(r.label or names.get(r.language) or r.language, r.status, r.translated),
 			"file": r.caption_file,
 			"status": r.status or "Reviewed",
 		}
@@ -359,6 +359,7 @@ def _detach(doc, frozen=False):
 				"label": row.label,
 				"caption_file": row.caption_file,
 				"status": row.status,
+				"translated": row.translated,
 			},
 		)
 	doc.detached_from = lib.name

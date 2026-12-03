@@ -34,6 +34,24 @@ def _user_can_override_prereqs():
 
 
 class CourseEnrollmentIndividual(Document):
+	def onload(self):
+		# The form offers "Generate Charges" when a billable enrollment has none.
+		self.set_onload("unbilled", self.is_unbilled())
+
+	def is_unbilled(self) -> bool:
+		"""A submitted, paid-for enrollment the billing app has raised nothing for:
+		a fresh one, or one an earlier fee-setup gap left without a charge."""
+		if (
+			self.docstatus != 1
+			or self.is_free
+			or self.workflow_state not in ("Awaiting Payment", "Submitted")
+		):
+			return False
+		from seminary.seminary.financial.backend import get_financial_backend
+
+		backend = get_financial_backend()
+		return backend.has_financials() and not backend.cei_invoices(self.name)
+
 	def validate(self):
 		self.validate_duplicate()
 		self.validate_duplicate_course()
@@ -341,10 +359,10 @@ class CourseEnrollmentIndividual(Document):
 
 	@frappe.whitelist(methods=["POST"])
 	def get_inv_data_ce(self):
-		"""(Re)raise this enrollment's Sales Invoice via the financial backend.
+		"""(Re)raise this enrollment's charge via the financial backend.
 
-		Desk-button entry point. The billing engine (payer resolution,
-		scholarship math, invoice construction) lives in the oikonomos bridge;
+		Desk-button entry point ("Generate Charges"). The billing engine (payer
+		resolution, scholarship math, invoice construction) lives in the billing app;
 		seminary keeps only this whitelisted trigger. It is regenerate-safe:
 
 		- refuses to create a second invoice when one already exists;
@@ -367,9 +385,7 @@ class CourseEnrollmentIndividual(Document):
 		backend = get_financial_backend()
 		existing = backend.cei_invoices(self.name)
 		if existing:
-			frappe.throw(
-				_("A Sales Invoice already exists for this enrollment: {0}").format(", ".join(existing))
-			)
+			frappe.throw(_("This enrollment has already been charged: {0}").format(", ".join(existing)))
 		if self.cei_si:
 			# Prior attempt marked it done but left no invoice — allow a retry.
 			self.db_set("cei_si", 0)

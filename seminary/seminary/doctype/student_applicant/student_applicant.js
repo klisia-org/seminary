@@ -116,6 +116,19 @@ function add_admission_actions(frm) {
 					"btn-primary"
 				);
 			}
+			if (state.is_staff) {
+				// The applicant's page link, to send again when it is lost.
+				frm.add_custom_button(
+					__("Copy Applicant Page Link"),
+					() =>
+						frappe
+							.call("seminary.seminary.admissions.applicant_page_link", {
+								applicant: frm.doc.name,
+							})
+							.then((r) => frappe.utils.copy_to_clipboard(r.message)),
+					__("Actions")
+				);
+			}
 			if (state.is_staff && !["Admitted", "Withdrawn"].includes(status)) {
 				frm.add_custom_button(
 					__("Withdraw"),

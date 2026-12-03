@@ -7,7 +7,8 @@
   "language",
   "label",
   "caption_file",
-  "status"
+  "status",
+  "translated"
  ],
  "fields": [
   {
@@ -41,10 +42,18 @@
    "default": "Reviewed",
    "in_list_view": 1,
    "description": "Draft captions are machine-generated. Students see them labelled as such until an instructor reviews them."
+  },
+  {
+   "default": "0",
+   "description": "Set when these captions were made by translating other captions. A draft translation is labelled machine-translated.",
+   "fieldname": "translated",
+   "fieldtype": "Check",
+   "label": "Translated",
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-11-27 18:00:00.000000",
+ "modified": "2026-12-03 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Course Lesson Caption",

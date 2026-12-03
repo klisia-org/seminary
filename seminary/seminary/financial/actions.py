@@ -19,7 +19,7 @@ def can_regenerate_current_term_charges() -> bool:
 
 @frappe.whitelist()
 def regenerate_current_term_charges() -> dict:
-	frappe.only_for(["Registrar", "Seminary Manager", "System Manager"])
+	frappe.only_for(["Registrar", "Bursar", "Seminary Manager", "System Manager"])
 	return get_financial_backend().regenerate_current_term_charges()
 
 

@@ -22,6 +22,7 @@ application/extension invoices, refunds) as later phases move their call sites.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date
 
@@ -158,6 +159,13 @@ class FinancialBackend(ABC):
 	@abstractmethod
 	def application_payment_url(self, applicant_name: str) -> dict | None:
 		"""Payment URL + instructions for an applicant's Application invoice."""
+
+	def payment_gateway_problem(self, gateway: str) -> str | None:
+		"""Why students and applicants cannot pay through this gateway with this
+		billing app (it cannot settle the app's documents, or not in its
+		currency), or None when they can. Not abstract: a backend that takes no
+		online payments has nothing to refuse."""
+		return None
 
 	def application_fee_outstanding(self, applicant_name: str) -> bool:
 		"""Whether an application fee is still owed. Read only: unlike
@@ -380,9 +388,29 @@ def active_financial_app() -> str | None:
 	return list(backends)[-1]
 
 
+@contextmanager
+def settling_as(app: str):
+	"""Resolve to `app`'s backend inside the block, whether or not it is active.
+
+	A billing app that is no longer active still settles the invoices it raised
+	before the change of app. The academic entry points it then calls (course
+	enrollment, graduation, requests, application fee) must read that app's
+	totals, not the active app's, which hold nothing for those invoices."""
+	previous = getattr(frappe.local, "seminary_settling_app", None)
+	frappe.local.seminary_settling_app = app
+	try:
+		yield
+	finally:
+		frappe.local.seminary_settling_app = previous
+
+
 def get_financial_backend() -> FinancialBackend:
-	"""Resolve the active financial backend, or the null fallback."""
-	app = active_financial_app()
+	"""Resolve the active financial backend, or the null fallback. Inside
+	`settling_as(app)`, that app's backend."""
+	backends = registered_financial_backends()
+	app = getattr(frappe.local, "seminary_settling_app", None)
+	if app not in backends:
+		app = active_financial_app()
 	if not app:
 		return NullFinancialBackend()
-	return frappe.get_attr(registered_financial_backends()[app])()
+	return frappe.get_attr(backends[app])()

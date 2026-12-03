@@ -76,3 +76,11 @@ Seminary therefore owns the review and the outcome, and lets another app decide.
   rationale.
 - A committee doctype in Seminary. Academic Unit already holds the members, and a vote with quorum
   and conflicts belongs to a governance record, not to admissions.
+
+## Found in implementation
+
+2026-12-03: The applicant's page said a lost link was in "your confirmation email", but no email is
+sent when an application arrives; only decision and fee-waiver notices carry the link. The page now
+asks the applicant to write to the admissions office, and registrars get **Actions → Copy Applicant
+Page Link** on the Student Applicant to send it again. An automatic "application received" email
+with the link is left for a later decision.

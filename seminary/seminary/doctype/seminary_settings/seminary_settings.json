@@ -85,6 +85,7 @@
   "column_break_smoh",
   "allow_portal_withdrawal",
   "allow_portal_scholarship",
+  "payment_gateway",
   "alternative_payment_instructions",
   "section_break_fxlm",
   "calendar_instructions",
@@ -428,7 +429,7 @@
   },
   {
    "default": "1",
-   "description": "Once you allow audits, you will need to create a Fee Category, Item, and Payer Fee Category PE to match this (in the later, select the Is Audit checkbox",
+   "description": "With a billing app, audited courses are charged by a fee marked as an audit fee in the program's fees. Without one, audits are free.",
    "fieldname": "allow_audit",
    "fieldtype": "Check",
    "label": "Allow audits?",
@@ -623,6 +624,14 @@
   {
    "fieldname": "section_break_fxlm",
    "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.portal_payment_enable",
+   "description": "The gateway students and applicants pay through. Needs the Payments app; the list fills once it is installed.",
+   "fieldname": "payment_gateway",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Payment Gateway"
   },
   {
    "description": "Optional HTML shown on the Student Applicant payment screen alongside (or instead of) the online gateway button. Use for bank transfer details, manual payment instructions, contact info for payment plans, etc.",
@@ -1150,7 +1159,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-01 12:00:00.000000",
+ "modified": "2026-12-03 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Seminary Settings",

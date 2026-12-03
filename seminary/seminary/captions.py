@@ -30,11 +30,14 @@ def generators() -> list[str]:
 	return frappe.get_hooks("seminary_caption_generators") or []
 
 
-def draft_label(label, status):
-	"""The label a player shows: a draft says it is machine-generated."""
-	if status == DRAFT:
-		return _("{0} (machine-generated)").format(label)
-	return label
+def draft_label(label, status, translated=False):
+	"""The label a player shows: a draft says it is machine-generated, or machine-translated when
+	whoever added the row marked it as a translation of other captions (privatedocs p033)."""
+	if status != DRAFT:
+		return label
+	if translated:
+		return _("{0} (machine-translated)").format(label)
+	return _("{0} (machine-generated)").format(label)
 
 
 def _require_editor():

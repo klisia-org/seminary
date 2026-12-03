@@ -394,3 +394,7 @@ class TestCaptions(IntegrationTestCase):
 		self.assertEqual(captions.draft_label("English", "Draft"), "English (machine-generated)")
 		self.assertEqual(captions.draft_label("English", "Reviewed"), "English")
 		self.assertEqual(captions.draft_label("English", None), "English")
+
+	def test_a_draft_translation_is_labelled_machine_translated(self):
+		self.assertEqual(captions.draft_label("English", "Draft", 1), "English (machine-translated)")
+		self.assertEqual(captions.draft_label("English", "Reviewed", 1), "English")

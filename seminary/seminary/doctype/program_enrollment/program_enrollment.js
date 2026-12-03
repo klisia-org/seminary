@@ -23,9 +23,10 @@ frappe.ui.form.on("Program Enrollment", {
 		});
 	},
 	on_save: function (frm) {
-		// Payer rows are owned by the oikonomos bridge; a Frappe-only seminary has
-		// no Payers Fee Category PE, so skip the payer build entirely.
-		if (!frappe.boot.versions.oikonomos) return;
+		// Payer rows are owned by the billing app; with none active there are no
+		// payer rows, so skip the payer build entirely. Saving brings fees added to
+		// the program since into the enrollment's payer rows.
+		if (!frappe.boot.billing_app) return;
 		frm.call("get_payers")
 			.fail(() => {
 				frappe.msgprint("Error adding payers");

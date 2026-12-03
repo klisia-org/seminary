@@ -86,6 +86,10 @@
 						<span class="text-ink-gray-5">{{ __('Credits') }}:</span>
 						<span class="ml-1 font-semibold text-ink-green-3">{{ formatAbs(totalCredits) }} {{ __('Cr') }}</span>
 					</div>
+					<div v-if="refundCredits < 0">
+						<span class="text-ink-gray-5">{{ __('Credit due to you') }}:</span>
+						<span class="ml-1 font-semibold text-ink-green-3">{{ formatAbs(refundCredits) }} {{ __('Cr') }}</span>
+					</div>
 					<div>
 						<span class="text-ink-gray-5">{{ __('Net Payable') }}:</span>
 						<span class="ml-1 font-bold text-ink-gray-9">{{ formatCurrency(netPayableAmount) }}</span>
@@ -292,18 +296,13 @@ const retentionTheme = (status) => {
 	return 'green'
 }
 
-const seminarySettings = createResource({
-	url: 'frappe.client.get_value',
-	params: {
-		doctype: 'Seminary Settings',
-		fieldname: 'portal_payment_enable',
-	},
+// Pay buttons only when online payments are on and a usable gateway is chosen.
+const paymentsReady = createResource({
+	url: 'seminary.seminary.api.get_online_payments_ready',
 	auto: true,
 })
 
-const paymentEnabled = computed(() => {
-	return seminarySettings.data?.portal_payment_enable === 1
-})
+const paymentEnabled = computed(() => paymentsReady.data === true)
 
 const feesResource = createResource({
 	url: 'seminary.seminary.api.get_student_invoices',
@@ -345,9 +344,18 @@ const totalOutstanding = computed(() => {
 		.reduce((sum, r) => sum + parseFloat(r.outstanding_raw || 0), 0)
 })
 
+// Credits the billing app sets against the balance when the student pays it.
+// A `refund_only` credit is paid back by the school instead, so paying the
+// balance charges the open fees in full and Net Payable leaves it out.
 const totalCredits = computed(() => {
 	return tableData.rows
-		.filter(r => r.is_return)
+		.filter(r => r.is_return && !r.refund_only)
+		.reduce((sum, r) => sum + parseFloat(r.outstanding_raw || 0), 0)
+})
+
+const refundCredits = computed(() => {
+	return tableData.rows
+		.filter(r => r.is_return && r.refund_only)
 		.reduce((sum, r) => sum + parseFloat(r.outstanding_raw || 0), 0)
 })
 

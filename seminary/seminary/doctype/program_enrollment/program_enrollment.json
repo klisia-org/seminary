@@ -463,7 +463,7 @@
    "read_only": 1
   },
   {
-   "description": "Last calendar-1st that a Monthly-event invoice was generated for this enrollment. Clear to allow re-billing in the current month.",
+   "description": "The first of the last month whose monthly fees were raised for this enrollment. Set by the monthly billing run, which raises each month's fees once.",
    "fieldname": "last_monthly_invoiced_on",
    "fieldtype": "Date",
    "label": "Last Monthly Invoiced On",
@@ -553,7 +553,7 @@
    "link_fieldname": "program_ce"
   }
  ],
- "modified": "2026-12-02 11:12:36.050329",
+ "modified": "2026-12-03 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Program Enrollment",

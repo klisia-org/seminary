@@ -14,7 +14,7 @@ Each instructor record has an **Instructor Type** field. Pick the one that descr
 
 You can mix and match across your faculty — some salaried, some per-course, some volunteers — all in the same payroll system.
 
-The **Volunteer** flow works on its own with no extra apps. The **Salaried** and **Per-Course** flows require the Frappe HRMS app to be installed on your site.
+All three flows need the ERPNext billing integration: it adds the **Employee** and **Supplier** links on the Instructor form, the **Create Supplier** action, and the **Enable HRMS Payroll** setting. Without it, the Instructor Type is recorded but nothing is paid from SeminaryERP. The **Salaried** and **Per-Course** flows also require the Frappe HRMS app to be installed on your site.
 
 ---
 
@@ -42,7 +42,7 @@ bench --site <your-site> install-app hrms
 
 ### 2. Enable HRMS Payroll in Seminary Settings
 
-Open **Seminary Settings** in Desk, scroll to the **HR / Payroll** section, and check **Enable HRMS Payroll**. Save.
+Open **Seminary Settings** in Desk, scroll to the **HR / Payroll** section, and check **Enable HRMS Payroll**. Save. The box shows only when the ERPNext billing integration is installed.
 
 Saving will:
 
@@ -108,7 +108,7 @@ When you create or edit a **Course Schedule**, the **Instructors** table now has
 
 When HRMS Payroll is enabled, saving a Course Schedule without a category on every instructor row is blocked — this prevents forgetting someone's pay.
 
-After assigning instructors, open each instructor's record once and click **Update Instructor Log** (or wait for it to refresh on next load). This syncs the course to their log, which is what payroll reads from.
+The instructor's **Instructor Log**, which is what payroll reads from, is brought up to date each time their Instructor record is opened. After assigning instructors, open each instructor's record once so the new courses reach their log.
 
 ---
 
@@ -171,7 +171,7 @@ This is your audit trail. If something looks off, this table tells you exactly w
 
 ### Re-running a payroll
 
-If you cancel a Salary Slip and re-run Payroll Entry, the system automatically excludes courses that were paid on the cancelled slip. **You cannot accidentally double-pay.**
+Courses paid on a submitted Salary Slip are never paid again on a later slip, so you cannot accidentally double-pay. If you cancel a Salary Slip, the courses it paid count as unpaid again: re-run Payroll Entry (or create the slip again) and they are paid on the new slip.
 
 ---
 

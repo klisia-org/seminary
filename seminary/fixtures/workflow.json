@@ -117,6 +117,20 @@
     "allowed": "Accounts User",
     "next_state": "Rejected",
     "state": "Financial Review"
+   },
+   {
+    "action": "Approve Financially",
+    "allow_self_approval": 1,
+    "allowed": "Bursar",
+    "next_state": "Completed",
+    "state": "Financial Review"
+   },
+   {
+    "action": "Reject",
+    "allow_self_approval": 1,
+    "allowed": "Bursar",
+    "next_state": "Rejected",
+    "state": "Financial Review"
    }
   ],
   "workflow_name": "Course Withdrawal",
@@ -766,6 +780,13 @@
     "action": "Approve Financially",
     "allow_self_approval": 1,
     "allowed": "Accounts User",
+    "next_state": "Approved",
+    "state": "Financial Review"
+   },
+   {
+    "action": "Approve Financially",
+    "allow_self_approval": 1,
+    "allowed": "Bursar",
     "next_state": "Approved",
     "state": "Financial Review"
    }

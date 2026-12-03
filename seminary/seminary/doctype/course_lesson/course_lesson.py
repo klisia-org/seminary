@@ -259,7 +259,7 @@ def lesson_captions(lesson):
 	rows = frappe.get_all(
 		"Course Lesson Caption",
 		filters={"parent": lesson, "parenttype": "Course Lesson", "parentfield": "captions"},
-		fields=["language", "label", "caption_file", "status"],
+		fields=["language", "label", "caption_file", "status", "translated"],
 		order_by="idx asc",
 	)
 	if not rows:
@@ -271,8 +271,8 @@ def lesson_captions(lesson):
 	return [
 		{
 			"language": r.language,
-			# A draft is shown, labelled machine-generated (privatedocs p029 §7).
-			"label": draft_label(r.label or names.get(r.language) or r.language, r.status),
+			# A draft is shown, labelled machine-generated or machine-translated (p029 §7, p033).
+			"label": draft_label(r.label or names.get(r.language) or r.language, r.status, r.translated),
 			"file": r.caption_file,
 			"status": r.status or "Reviewed",
 		}
