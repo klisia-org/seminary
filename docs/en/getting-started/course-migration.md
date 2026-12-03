@@ -52,7 +52,13 @@ These things never come across. Plan time for them before the term starts.
 
 **Actions → Export Common Cartridge** downloads the section as a Common Cartridge 1.3, which Canvas, Moodle, Blackboard and Brightspace can import. Quizzes are written as QTI 1.2, and their questions are also written as QTI 2.1 items. Rubrics, weights, release rules, oral activities, SCORM chapters and competencies are not carried, and the section's comments list anything else that was left out.
 
-To copy a course to another SeminaryERP site, use **Export Course Pack** instead, which carries everything.
+## Course packs: copying a course to another SeminaryERP site
+
+To copy a course to another SeminaryERP site, use **Export Course Pack** on the section instead. It downloads a `.zip` with the section's whole authored content: chapters and lessons, quizzes, exams and their questions, assignments, discussions, oral activities, assessment criteria, release rules, course folders, SCORM packages and every file the content uses.
+
+It carries content, not people or dates. Students, grades, instructors, the room and the dates stay behind, and so do rubrics: add them again on the new site.
+
+On the other site, open the **Course Schedule** list and click **Import Course Pack**. Choose the course it goes under, new or existing. The import builds a new **Draft** section with fully editable copies. If the other site already has a grading scale or assessment criteria with the same name but different content, the pack uses the local one and warns you; it never overwrites the school's own setup. Library lessons arrive as ordinary lessons, because the library stays with the school.
 
 ## From Populi
 
@@ -64,3 +70,15 @@ Populi holds programs and courses, not course content, so there is no file to up
 4. In SeminaryERP, open **Data Import**, choose **Program** or **Course**, and upload the filled template. Import programs before courses.
 
 Past enrollments and grades come in through [Legacy Grade Import](./legacy-grade-import).
+
+### Imported history doesn't act
+
+Anything imported (through Data Import or one of the school's importers) is treated as history:
+
+- it raises no fees, sends no notices or welcome emails, seeds no cohorts and sets off no at-risk
+  or stall alerts;
+- past program enrollments arrive finished, with their final status and dates (for example
+  *Graduated* with the conferral date), without running the steps that status would normally run;
+- attendance arrives as a summary per course, sessions attended out of sessions held, not one row
+  per class;
+- documents are stored on the student's record, each with its document type.

@@ -15,7 +15,7 @@ The authenticated student/faculty portal and the Desk are completely separate �
 | Page | URL | Content comes from |
 | --- | --- | --- |
 | **Home** | `/` | The Home Page Hero on Website Branding |
-| **Our Programs** | `/programs` | Published Programs, grouped by Program Level |
+| **Our Programs** | `/programs` | Published Programs, grouped by tier (Master's, Doctoral…) |
 | **Program detail** | `/<program-slug>` | The Program record (blurb, description, image, apply CTA) |
 | **Who We Are / Our Team** | `/our-team` | Published Academic Units and their faculty rosters |
 | **Unit detail** | `/team/<unit-slug>` | A single Academic Unit's roster |
@@ -46,9 +46,27 @@ The menu and footer are configured in **Website Settings** (the same place Frapp
 - **Top Bar Items** — the navigation links. For a simple link, fill in the Label and URL. To group footer links into a titled column, add a parent row (Label only) and child rows whose **Parent Label** matches it.
 - **Footer Items** — footer links, grouped or flat the same way.
 - **Address** and **Copyright** — shown at the bottom of every page.
-- **Home Page** — set to `home` so that `/` shows your marketing Home page.
+- **Home Page** — set to `home` so that `/` shows your marketing Home page. Whatever page is set here is what everyone sees at `/`, signed in or not; signing in still takes people to their portal, and the navbar's **Portal Link** (on Website Branding, `/seminary` by default) takes them back. Leave the home page empty and `/` opens each person's portal instead.
 
 The navigation bar and footer templates are pre-selected for you (Seminary Navbar / Seminary Footer); you normally don't need to touch them.
+
+## Languages
+
+To offer the public site in more than one language, list them in **Website Languages** on Website
+Branding, in the order to show. With two or more, visitors who aren't signed in get a language
+picker in the navigation bar. Signed-in people read pages in their own profile's language. A
+regional language (Brazilian Portuguese) falls back to its parent's translations (Portuguese) where
+its own are missing.
+
+## Turning the public website off
+
+A school that has its website elsewhere can untick **Public Website** in Seminary Settings. The
+seminary's public pages (home, Programs, Our Team, What We Believe, and the program and unit pages)
+then stop existing. Programs and units keep their published flags, so turning it back on restores
+them unchanged. Branding still applies to any other public page, and the portal, sign-in, the
+application form and applicant payment keep working. Turning it off also removes the home page and
+the menu links the seminary added, and unpublishes the starter History, Privacy and Contact pages,
+but only while they're still as first installed; anything you changed is left alone.
 
 ## Publishing content
 
@@ -65,7 +83,7 @@ There is no single global on/off switch: to take the whole site down you would u
 
 ## Our Programs
 
-Published programs are shown as cards, **grouped by Program Level** (for example *Master's*, *Bachelor's*, *Certificate*). Control the order the level sections appear by setting **Web Order** on each Program Level (lowest first). Within a level, programs follow their existing *Order in Programs and Degrees*.
+Published programs are shown as cards, **grouped by the tier of their Program Level** (for example *Master's*, *Bachelor's*, *Certificate*), so a Master of Arts and a Master of Divinity appear together. The tier sections follow the **Web Order** of their levels (lowest first). Within a level, programs follow their existing *Order in Programs and Degrees*.
 
 The page heading is automatic: with one published program it reads *Our Program*, with several it reads *Our Programs*. Override it with **Programs Menu Label Override** on Website Branding if you prefer different wording.
 

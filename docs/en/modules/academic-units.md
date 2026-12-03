@@ -26,8 +26,9 @@ Every Academic Unit has a **type** that declares what it owns or does:
 | **Program Committee** | Owns **programs** (optional — degree programs span departments, so academic ownership usually flows through courses, not the program). |
 | **Program Admissions** | Reviews and decides the **applications** of the programs that name it as their **Admissions Unit**. Its members and chair review; the chair decides (see [Programs](program.md#reviewing-and-deciding-applications)). |
 | **Board** / **Other Committee** | Governance and faculty groupings (rosters, future web pages). |
+| **Senate**, **Faculty Council**, **Student Government**, **Advisory Council** | Governance bodies, kept with their members and chair like any other unit. |
 
-Other fields: **Code**, **Description**, **Publish on Web** (for a future public roster), **Is Active** (uncheck to retire a unit without deleting it), and **Chair**. *The chair field grants no permissions*, with one exception: the chair of a Program Admissions unit may decide its programs' applications.
+Other fields: **Code**, **Description**, **Publish on Web** (for a future public roster), **Is Active** (uncheck to retire a unit without deleting it), and **Chair**. The chair is a **Person**, so a board chair, a student body president or an outside advisor can chair a unit without being an instructor. If another app on your site manages governing bodies, it keeps the chair and members of those units from the body's seats; they show read-only here, while how the unit appears on the website stays yours to edit. *The chair field grants no permissions*, with one exception: the chair of a Program Admissions unit may decide its programs' applications.
 
 Courses and programs point at their unit through the **Academic Unit** field (formerly the hidden ERPNext "Department" stub). A course belongs to one Academic Department or Interdepartment; a program optionally to a Program Committee. A program's admissions go to its separate **Admissions Unit**, not to this one.
 
@@ -74,12 +75,36 @@ On any Academic Unit form, the **See Member Roster** button shows everyone wired
 
 ## The Faculty Worklist (portal)
 
-Faculty wired with the **Manual-Verification Verifier** or **Placement Examiner** capability get a **Faculty Worklist** entry in the portal sidebar. It lists the open work routed to them in their unit(s):
+Faculty who hold a capability that routes work to them get a **Faculty
+Worklist** entry in the portal sidebar. It shows a queue for each kind of work
+they're wired to, in their units:
 
-- **Verifications** — pending manual-verification graduation requirements; *Mark Verified* acts in place.
-- **Placement Exams** — placement assessments awaiting a score; *Record Score* enters the result, which immediately resolves the student's leveling plan.
+- **Verifications** — graduation requirements waiting for a manual check;
+  **Mark Verified** acts in place.
+- **Placement Exams** — placement assessments waiting for a score (for Placement
+  Examiners).
+- **Project Reviews** — culminating-project work waiting for your review.
+- **My Advisees** — the students you advise.
+- **Competency Assessments** — competency assessments due.
 
-A Program Chair, Seminary Manager, or System Manager sees every unit's work; a plain instructor sees only work in the units they're wired to.
+A Program Chair, Seminary Manager or System Manager sees every unit's work; an
+instructor sees only the work in the units they're wired to.
+
+### Recording a placement exam score
+
+A placement exam (such as a Greek placement exam) belongs to the academic unit
+whose **Placement Examiner**s grade it. When a student's leveling plan includes
+the exam, it appears under **Placement Exams** for that unit's examiners.
+
+1. Click **Record Score** on the student's row.
+2. Enter the **Score**. If the exam asks for staff evidence, attach it with
+   **Attach evidence** (the size limit is shown).
+3. **Save Score**.
+
+The score goes straight into the student's leveling plan: every leveling course
+whose *Exempt if Score ≥* threshold the score reaches becomes **Exempt**, and the
+others become **Required**. Rows the registrar has overridden stay as they are.
+You don't need to tell the registrar.
 
 ## Reports
 

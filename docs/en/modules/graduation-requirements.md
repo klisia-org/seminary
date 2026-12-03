@@ -463,6 +463,31 @@ The **committee** (managed by the advisor on the workbench) takes internal
 instructors or External Examiners; the advisor signs milestones on the
 committee's behalf.
 
+## Advising and reading a project (portal)
+
+Advisors, readers and committee members work on culminating projects in the portal, under
+**Culminating Project**. If you also have a project of your own, switch between **My Project** and
+**Projects I Advise / Read**.
+
+The list shows each project you're on with its program, type, status, **My Role** and the next due
+date. **Needs you** marks the ones waiting on you: a milestone that needs your sign-off, or a
+submission sent to you for review.
+
+Open a project to see its abstract, its advisors and readers with their contact details, and its
+**Milestones**, with the current one open. On each milestone:
+
+- **Review Submission** records your decision on the work the student submitted, with an optional
+  comment and file. Each round is kept under **Previous rounds**; a student asked to revise
+  resubmits.
+- **My Sign-off** records your sign-off where the milestone needs your role's.
+- **Sign for Committee** records the committee's sign-off, on its behalf, where you're allowed to.
+- **Schedule Defense** creates a calendar event with the student, readers and committee as
+  participants.
+- **Email student** and **Email all committee members** write to them directly.
+
+Students see the same project page: what's due, what's waiting on whom, and **Submit Work** for the
+current milestone.
+
 ## How attendance events are handled
 
 The **Event Attendance** requirement type is backed by two pieces: a reusable

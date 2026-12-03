@@ -109,7 +109,34 @@ Accounts User clicks **Approve Financially** when satisfied that:
 
 This is the final approval. The Graduation Request lands at `Approved`.
 
-> **Heads up — `Approved` does not stamp the PE as "graduated".** That's a separate registrar action (in a future release, a workflow on the PE itself). `Approved` means the request is complete; the registrar then runs the actual graduation processing (transcript stamping, alumni record creation) outside this module.
+Approval does two things at once:
+
+- the Program Enrollment's status becomes **Graduated** (see [Student Status](student-status.md)), and
+- a **Diploma** is issued (below).
+
+## Diplomas
+
+A **Diploma** is created automatically when a graduation request is approved, one per request. It
+holds:
+
+- **Diploma Serial** — `DIP-YYYY-####`, numbered per year; use it in correspondence;
+- **Legal Name (printed on diploma)** and **Phonetic Name (ceremony)** — taken from the request
+  (below), so a later change to the student record doesn't change the diploma;
+- **Official Graduation Date** and **Issued On**;
+- **Verification Hash** — an unguessable identifier for the diploma.
+
+**The names.** When the student files the request, they confirm their legal name as it should be
+printed, and optionally how to pronounce it at the ceremony; the pronunciation is saved on their
+student record for next time. They can change both while the request is in Draft or Awaiting
+Payment. From Academic Review on, only staff can change them.
+
+Print it with the **Seminary Diploma** print format. Students can see their own diplomas, read-only.
+
+**Revoked, never deleted.** If the graduation request is cancelled, including when the enrollment is
+withdrawn, the diploma is kept and marked **Revoked**, with the date and the reason. A reprinted
+revoked diploma carries a red *REVOKED* banner, so a stale copy tells the truth.
+
+If issuing ever fails, a registrar can create the diploma by hand from the approved request.
 
 ## Cancellation
 
