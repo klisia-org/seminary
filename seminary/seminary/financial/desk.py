@@ -233,6 +233,9 @@ def add_setup_sections(bootinfo):
 
 
 def boot_session(bootinfo):
+	# The active billing app, or None: forms show billing fields and actions on
+	# `frappe.boot.billing_app` rather than naming an app.
+	bootinfo.billing_app = active_financial_app()
 	hide_inactive_billing(bootinfo)
 	add_previous_billing_links(bootinfo)
 	add_setup_sections(bootinfo)

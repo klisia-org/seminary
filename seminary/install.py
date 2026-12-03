@@ -2052,6 +2052,12 @@ def after_migrate():
 	ensure_instructor_community_access()
 	# Frappe's language rows get English names for editors (languages.py).
 	rename_frappe_languages()
+	# The online-payment gateway field becomes a Link once the payments app is here.
+	from seminary.seminary.doctype.seminary_settings.seminary_settings import (
+		link_payment_gateway_field,
+	)
+
+	link_payment_gateway_field()
 
 
 def merge_academics_user_into_program_chair():

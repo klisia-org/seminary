@@ -83,7 +83,7 @@
    "depends_on": "invoiced",
    "fieldname": "sales_invoices",
    "fieldtype": "Small Text",
-   "label": "Sales Invoices",
+   "label": "Invoices",
    "read_only": 1
   },
   {
@@ -113,7 +113,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-05-29 12:59:52.657419",
+ "modified": "2026-12-03 12:00:00.000000",
  "modified_by": "murilomelodts@gmail.com",
  "module": "Seminary",
  "name": "Culminating Project Extension",

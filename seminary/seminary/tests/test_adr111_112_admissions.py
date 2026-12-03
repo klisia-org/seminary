@@ -509,3 +509,15 @@ class TestDeciding(AdmissionsCase):
 		self.assertIsNone(admissions.public_status(applicant.name, "wrong"))
 		shown = admissions.public_status(applicant.name, key)
 		self.assertEqual((shown.status, shown.conditions), ("Approved", "Greek first"))
+
+
+class TestApplicantPageLink(AdmissionsCase):
+	"""A registrar can send the applicant their page again; nobody else gets the key."""
+
+	def test_only_staff_get_the_link(self):
+		applicant = make_applicant(program=_program().name)
+		key = frappe.db.get_value("Student Applicant", applicant.name, "access_key")
+		self.assertIn(f"key={key}", admissions.applicant_page_link(applicant.name))
+		frappe.set_user(_director().name)
+		with self.assertRaises(frappe.PermissionError):
+			admissions.applicant_page_link(applicant.name)

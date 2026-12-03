@@ -96,17 +96,17 @@
    "fieldname": "refund_section",
    "fieldtype": "Section Break",
    "label": "Refund",
-   "depends_on": "eval:frappe.boot.versions.oikonomos"
+   "depends_on": "eval:frappe.boot.billing_app"
   },
   {
    "default": "0",
    "fieldname": "has_refund",
    "fieldtype": "Check",
    "label": "Has Refund",
-   "depends_on": "eval:frappe.boot.versions.oikonomos"
+   "depends_on": "eval:frappe.boot.billing_app"
   },
   {
-   "depends_on": "eval:doc.has_refund==1 && frappe.boot.versions.oikonomos",
+   "depends_on": "eval:doc.has_refund==1 && frappe.boot.billing_app",
    "fieldname": "withdrawal_refunds",
    "fieldtype": "Table",
    "label": "Withdrawal Refunds",
@@ -114,7 +114,7 @@
   }
  ],
  "links": [],
- "modified": "2026-06-09 19:47:43.743975",
+ "modified": "2026-12-03 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Withdrawal Rules",
@@ -154,6 +154,18 @@
    "read": 1,
    "report": 1,
    "role": "Seminary Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Bursar",
    "share": 1,
    "write": 1
   }

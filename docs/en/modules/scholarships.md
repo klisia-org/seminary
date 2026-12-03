@@ -22,7 +22,7 @@ Scholarship Award    — one student's award on one Program Enrollment, with a
    (the grant)          snapshot of the terms and its own approval lifecycle
         │  at invoice time
         ▼
-Discount applied on the student's tuition invoices, booked to the fund
+Discount on the student's own invoices
 ```
 
 - A **Scholarship** is the reusable offer — "Merit Award for the MDiv, 50% off
@@ -31,8 +31,8 @@ Discount applied on the student's tuition invoices, booked to the fund
   **snapshots** the discount terms at the moment of granting, so later edits to
   the template never silently change awards already given.
 - The discount is **computed when invoices are raised**, not stored on payer
-  rows. The student always owns 100% of their own share; the forgiven portion is
-  invoiced to the seminary's scholarship customer and booked against the fund.
+  rows. The student keeps 100% of their own share, and their invoice shows the
+  forgiven portion as a discount.
 
 ## The scholarship template
 
@@ -88,18 +88,28 @@ Active / Suspended ──End──► Ended
 
 ## How the discount reaches the invoice
 
-When tuition is billed, the system looks for the enrollment's single **Active**
-award (within its window). For each fee on the invoice it then applies the
-matching Award Term:
+Which invoices a scholarship discounts depends on the billing app your school
+uses. With the ERPNext billing integration it discounts three kinds: **course
+enrollment** invoices, **program enrollment** invoices, and **culminating project
+extension** invoices. Fees charged on other events (a new term or year, monthly
+fees, application, graduation, transcript and incomplete-extension fees,
+readmission) are not discounted, even when the scholarship lists their fee
+category.
+
+When one of those invoices is raised, the system looks for the enrollment's
+single **Active** award (within its window). For each fee on the invoice it then
+applies the matching Award Term:
 
 - **Percent** — that percentage of the student's share of the fee.
 - **Flat** — the fixed amount, **capped across the term** so several course
   invoices in one term never forgive more than the flat value once.
 
-The forgiven amount is never more than the student actually owes. The student's
-own payer percentage is untouched; the discount is a separate, fully-discounted
-invoice to the scholarship customer, booked to the fund's cost center so it can
-be reported on.
+The forgiven amount is never more than the student actually owes, and only the
+student's own share is discounted, never a church's or sponsor's. The student's
+invoice carries the discount, so they owe the reduced amount. With the ERPNext
+billing integration, a second, fully-discounted invoice for the forgiven amount
+goes to the scholarship customer, booked to the fund's cost center, so the fund's
+use can be reported; it is never collected.
 
 ## Budget and availability
 
@@ -125,9 +135,11 @@ Applying creates a **Submitted** award for a registrar to review.
 Scholarships usually come with strings attached, and the system checks them for
 you. A **daily review** compares each active award against its template's
 retention criteria (minimum credits per term, minimum GPA to retain). Awards
-that fall short are flagged — **At Risk** or **Under Review** — and the
-registrars are notified, so a human decides whether to suspend or continue the
-award. Nothing is suspended automatically.
+that fall short are marked **At Risk**, the reason is written on the award, and
+the registrars are notified, so a human decides whether to suspend or continue
+the award. Nothing is suspended automatically. Once the student meets the
+criteria again, the review sets the award back to **OK**. A registrar may set
+**Under Review** by hand; the review leaves that status alone.
 
 Credits per term means the credits the student is **enrolled in** while
 the term is open. Once all the term's grades are sent, it means the

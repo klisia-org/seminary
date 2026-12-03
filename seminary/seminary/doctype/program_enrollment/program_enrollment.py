@@ -427,8 +427,11 @@ class ProgramEnrollment(Document):
 	def get_payers(self):
 		"""Re-sync this enrollment's billing payer snapshot from the program's
 		current fees. Called by the PE form's on_save (see program_enrollment.js,
-		gated on the oikonomos bridge). Delegates to the financial backend, so a
+		gated on an active billing app). Delegates to the financial backend, so a
 		Frappe-only seminary no-ops — it has no payer rows."""
+		# run_doc_method checks only read; changing the payer rows is for whoever
+		# may write the enrollment, not the student reading it.
+		self.check_permission("write")
 		from seminary.seminary.financial.backend import get_financial_backend
 
 		get_financial_backend().sync_enrollment_payers(self.name)

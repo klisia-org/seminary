@@ -71,3 +71,51 @@ class TestFinancialBackendSelect(IntegrationTestCase):
 			self.assertRaises(frappe.ValidationError, settings._validate_financial_backend)
 			settings.financial_backend = "beta"
 			settings._validate_financial_backend()
+
+	def test_settling_as_reads_the_retired_app(self):
+		# A retired app settling its own invoices moves enrollments by its totals, not the active app's.
+		hooks, attrs = self._with_backends(["alpha.backend.Alpha", "beta.backend.Beta"])
+		with hooks, attrs, patch.object(frappe.db, "get_single_value", return_value="beta"):
+			with fb.settling_as("alpha"):
+				self.assertIsInstance(fb.get_financial_backend(), _Alpha)
+			self.assertIsInstance(fb.get_financial_backend(), _Beta)
+			with fb.settling_as("gamma"):  # not installed: the active app
+				self.assertIsInstance(fb.get_financial_backend(), _Beta)
+
+
+class _Picky(fb.NullFinancialBackend):
+	def has_financials(self):
+		return True
+
+	def payment_gateway_problem(self, gateway):
+		return "ZZ cannot settle" if gateway == "ZZ Bad" else None
+
+
+class TestPaymentGatewayChoice(IntegrationTestCase):
+	"""Pay buttons and the gateway choice follow what the billing app can take."""
+
+	def _settings(self, enabled, gateway):
+		settings = frappe.get_single("Seminary Settings")
+		settings.portal_payment_enable = enabled
+		settings.payment_gateway = gateway
+		return settings
+
+	def test_settings_refuse_a_gateway_the_billing_app_cannot_use(self):
+		with patch.object(fb, "get_financial_backend", return_value=_Picky()):
+			settings = self._settings(1, "ZZ Bad")
+			settings.financial_backend = None
+			self.assertRaises(frappe.ValidationError, settings._validate_payment_gateway)
+			self._settings(1, "ZZ Good")._validate_payment_gateway()
+			self._settings(0, "ZZ Bad")._validate_payment_gateway()
+
+	def test_pay_buttons_need_a_usable_gateway(self):
+		from seminary.seminary import api
+
+		cases = [(1, None, False), (0, "ZZ Good", False), (1, "ZZ Bad", False), (1, "ZZ Good", True)]
+		for enabled, gateway, ready in cases:
+			settings = frappe._dict(portal_payment_enable=enabled, payment_gateway=gateway)
+			with (
+				patch.object(fb, "get_financial_backend", return_value=_Picky()),
+				patch.object(frappe, "get_cached_doc", return_value=settings),
+			):
+				self.assertEqual(api.get_online_payments_ready(), ready, (enabled, gateway))

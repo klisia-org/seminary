@@ -324,7 +324,7 @@
   },
   {
    "default": "0",
-   "depends_on": "eval:frappe.boot.versions.oikonomos",
+   "depends_on": "eval:frappe.boot.billing_app",
    "description": "Computed in validate(): 1 when this withdrawal could produce a refund (a withdrawal rule with refunds applies and the program is not free). The workflow reads this to decide whether Academic approval must route through Financial Review or may Conclude directly.",
    "fieldname": "refund_due",
    "fieldtype": "Check",
@@ -379,13 +379,13 @@
    "read_only": 1
   },
   {
-   "depends_on": "eval:frappe.boot.versions.oikonomos",
+   "depends_on": "eval:frappe.boot.billing_app",
    "fieldname": "column_break_financial",
    "fieldtype": "Column Break"
   },
   {
    "allow_on_submit": 1,
-   "depends_on": "eval:frappe.boot.versions.oikonomos",
+   "depends_on": "eval:frappe.boot.billing_app",
    "fieldname": "financial_processed_by",
    "fieldtype": "Link",
    "label": "Financial Processed By",
@@ -457,7 +457,7 @@
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-02 12:00:00.000000",
+ "modified": "2026-12-03 12:00:00.000000",
  "modified_by": "murilomelodts@gmail.com",
  "module": "Seminary",
  "name": "Withdrawal Request",
@@ -578,6 +578,22 @@
    "permlevel": 1,
    "read": 1,
    "role": "System Manager",
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Bursar",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Bursar",
    "write": 1
   }
  ],

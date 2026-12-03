@@ -600,6 +600,17 @@ def status_url(applicant):
 	return frappe.utils.get_url(f"/applicant-payment?applicant={applicant}&key={key}")
 
 
+@frappe.whitelist()
+def applicant_page_link(applicant: str) -> str:
+	"""The applicant's own page (status, references, fee), for a registrar to
+	send again when the applicant has lost it. No email carries it until a
+	decision or a fee waiver answer is sent."""
+	if not is_staff():
+		frappe.throw(_("Only the registrars can send an applicant their page."), frappe.PermissionError)
+	frappe.get_doc(APPLICANT, applicant).check_permission("read")
+	return status_url(applicant)
+
+
 def notify(doc):
 	"""Tell the applicant (decisions/112 §9). A missing template or address
 	never stops the decision."""

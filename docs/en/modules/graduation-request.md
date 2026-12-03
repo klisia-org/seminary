@@ -78,7 +78,7 @@ If the program is marked **Free**, no invoice is generated and the request lands
 | **Draft** | 0 | Academics User | Being prepared; usually transient (the system creates and submits in one step from the audit page). |
 | **Awaiting Payment** | 1 | Academics User | Invoice generated; student needs to pay. Auto-advances on full payment. |
 | **Academic Review** | 1 | Academics User | Payment in (or program is free). Academics confirm grades posted, blockers cleared, graduation requirements satisfied. |
-| **Financial Review** | 1 | Accounts User | Bursar verifies no other outstanding balances on the enrollment. |
+| **Financial Review** | 1 | Accounts User or Bursar | Bursar verifies no other outstanding balances on the enrollment. |
 | **Approved** | 1 | Seminary Manager | Final stamp. Student is cleared for graduation. |
 | **Cancelled** | 2 | Seminary Manager | Withdrawn from the process. |
 
@@ -102,7 +102,7 @@ The Graduation Request desk form shows two HTML snapshot tables to make this rev
 
 ### Financial Review → Approved (manual)
 
-Accounts User clicks **Approve Financially** when satisfied that:
+An Accounts User or a Bursar clicks **Approve Financially** when satisfied that:
 - The graduation fee is paid in full.
 - No other outstanding balances on the enrollment (or the school has explicitly accepted them).
 - Refunds, scholarship reconciliations, and any holds are cleared.

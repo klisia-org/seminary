@@ -114,12 +114,14 @@ def allowed_steps() -> list[str]:
 
 
 def provided_steps() -> dict[str, str]:
-	"""{step: dotted path} from the ``oral_steps`` hook; the last app wins."""
+	"""{step: dotted path} from the ``oral_steps`` hook; the last app wins. A step the providing
+	app reports off through its ``oral_step_checks`` hook (fn(step) -> False) is not provided."""
 	hooks = frappe.get_hooks("oral_steps") or {}
+	checks = [frappe.get_attr(path) for path in frappe.get_hooks("oral_step_checks") or []]
 	provided = {}
 	for step, paths in dict(hooks).items():
 		path = paths[-1] if isinstance(paths, list) else paths
-		if step in STEPS and path:
+		if step in STEPS and path and all(check(step) is not False for check in checks):
 			provided[step] = path
 	return provided
 

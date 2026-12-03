@@ -162,9 +162,38 @@
 					<FormControl v-if="overridesProposal(row)" type="textarea" class="mt-2" :rows="2"
 						:disabled="!report.data.editable" :label="__('Why do you read it differently?')"
 						v-model="row.effectiveness_note" />
+					<div v-if="row.closable" class="mt-2 grid gap-2 md:grid-cols-2">
+						<FormControl type="select" :label="__('What happens to it now?')" :disabled="!report.data.editable"
+							v-model="row.disposition"
+							:options="dispositionOptions(row)" />
+						<FormControl v-if="row.disposition === 'Carried Forward'" type="date"
+							:disabled="!report.data.editable" :label="__('Carry forward from')"
+							v-model="row.carry_forward_from" />
+					</div>
 					<div v-if="!row.closable" class="mt-1.5 text-xs text-ink-gray-5">
 						{{ __('This action applies to every section of the course, so it is closed on the course summary rather than here.') }}
 					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- The end-of-course feedback cited as evidence: headline figures only, never comments. -->
+		<div v-if="feedbackRows.length">
+			<div class="text-lg font-semibold text-ink-gray-9 mb-3">{{ __('Student feedback') }}</div>
+			<div class="space-y-3 mb-8">
+				<div v-for="row in feedbackRows" :key="row.idx"
+					class="rounded border border-outline-gray-2 px-3 py-3">
+					<div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink-gray-7">
+						<span>{{ __('Responses') }}: <b class="text-ink-gray-9">{{ row.responded_n }}</b> / {{ row.invited_n }}</span>
+						<span>{{ __('Response rate') }}: {{ Math.round(row.response_rate || 0) }}%</span>
+						<span v-if="row.overall_mean">{{ __('Mean') }}: <b class="text-ink-gray-9">{{ row.overall_mean }}</b></span>
+						<span v-if="row.top_box_pct">{{ __('Top box') }}: {{ row.top_box_pct }}%</span>
+						<Badge theme="gray" size="sm">{{ __(row.presentation_mode) }}</Badge>
+						<Badge v-if="row.aggregate_superseded" theme="orange" size="sm">{{ __('Recalculated since') }}</Badge>
+					</div>
+					<FormControl v-if="['Statistical', 'Descriptive'].includes(row.presentation_mode)" type="textarea"
+						class="mt-2" :rows="2" :disabled="!report.data.editable"
+						:label="__('What does it tell you?')" v-model="row.instructor_note" />
 				</div>
 			</div>
 		</div>
@@ -211,6 +240,7 @@ const showAction = ref(false)
 const activeRow = ref(null)
 const rows = ref([])
 const priorActions = ref([])
+const feedbackRows = ref([])
 const reflection = ref('')
 const newAction = reactive({ title: '', description: '', applies_to_modality: 'All' })
 
@@ -222,6 +252,7 @@ const report = createResource({
 		// Local copies so edits survive a re-render; the server owns everything else on the page.
 		rows.value = (data?.clo_results || []).map((r) => ({ ...r }))
 		priorActions.value = (data?.prior_actions || []).map((r) => ({ ...r }))
+		feedbackRows.value = (data?.student_feedback || []).map((r) => ({ ...r }))
 		reflection.value = data?.overall_reflection || ''
 	},
 })
@@ -238,6 +269,12 @@ const statusTheme = computed(
 
 function needsImplementationNote(row) {
 	return ['Partially Implemented', 'Not Implemented'].includes(row.implementation_status)
+}
+
+// Superseded needs the replacing action named, which is done on Desk; it is kept if already set.
+function dispositionOptions(row) {
+	const options = ['', 'Closed (Effective)', 'Closed (Abandoned)', 'Carried Forward']
+	return row.disposition === 'Superseded' ? [...options, 'Superseded'] : options
 }
 
 function overridesProposal(row) {
@@ -259,7 +296,9 @@ function payload() {
 			effectiveness: r.effectiveness,
 			effectiveness_note: r.effectiveness_note,
 			disposition: r.disposition,
+			carry_forward_from: r.carry_forward_from,
 		})),
+		student_feedback: feedbackRows.value.map((r) => ({ idx: r.idx, instructor_note: r.instructor_note })),
 		overall_reflection: reflection.value,
 	}
 }
