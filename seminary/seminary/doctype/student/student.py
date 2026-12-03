@@ -30,6 +30,7 @@ class Student(Document):
 		from seminary.privacy import sync_directory_items
 
 		sync_directory_items(self)
+		self.stamp_holds()
 
 		if self.student_applicant:
 			self.check_unique()
@@ -46,6 +47,40 @@ class Student(Document):
 		# by the oikonomos bridge (it subscribes to Student.on_update). With no
 		# bridge installed the Student is purely academic.
 		self.update_person_links()
+		if self.flags.holds_changed:
+			from seminary.seminary.student_standing import recompute_standing
+
+			recompute_standing(self.name)
+			# Already written; db_set also refreshes the form that was just saved.
+			self.db_set(
+				"student_standing",
+				frappe.db.get_value("Student", self.name, "student_standing"),
+				update_modified=False,
+			)
+
+	def stamp_holds(self):
+		"""Holds edited by hand on the form record who and when, as `lift_hold` does
+		(ADR 033): a new row is raised now by this user, an unticked row is lifted
+		now by this user, and a row ticked again loses its lift. `on_update` then
+		recomputes the standing, which reads the saved rows."""
+		before = self.get_doc_before_save()
+		was_active = {row.name: row.is_active for row in (before.student_holds if before else [])}
+		changed = set(was_active) != {row.name for row in self.student_holds}
+		for row in self.student_holds:
+			if row.name not in was_active:
+				row.raised_on = row.raised_on or today()
+				row.raised_by = row.raised_by or frappe.session.user
+				continue
+			if row.is_active == was_active[row.name]:
+				continue
+			changed = True
+			if row.is_active:
+				row.lifted_on = row.lifted_by = None
+				row.lifted_through_doctype = row.lifted_through = None
+			else:
+				row.lifted_on = row.lifted_on or today()
+				row.lifted_by = row.lifted_by or frappe.session.user
+		self.flags.holds_changed = changed
 
 	# `resolve_person` is gone. A Student is created against a Person that
 	# already exists — `seminary.seminary.intake.make_student` — and `person`

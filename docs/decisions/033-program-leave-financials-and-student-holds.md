@@ -36,6 +36,11 @@ Event configured as a Program Fee; `return_from_leave` calls
 Manager (surfaced as a warning). Withdrawal/transfer set standing
 informationally but do not block.
 
+**Amended 2026-12-02: holds edited by hand.** The Student form had no way to lift a hold through
+`lift_hold`, and a manual untick left `student_standing` stale. `Student.validate` now stamps a new
+row's raised and an unticked row's lifted fields with the user and today, clears them when a row is
+ticked again, and `on_update` recomputes the standing. The stamped fields are read-only.
+
 ## Consequences
 
 Easier: nuanced leave billing, readmission charging with no new invoice code,

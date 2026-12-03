@@ -100,6 +100,16 @@ menu. From there they can:
   enabled alumni-to-alumni messaging. Replies arrive in the sender's Inbox. A
   message never discloses the sender's own address, only their name.
 
+**Organizations they manage.** A graduate who is a contact for a partner
+organization (their church, their employer) sees it on their profile. Editing the
+organization opens the partner area; **Leave organization** marks them a *Former*
+contact, keeping the history, and removes their partner access. When their profile
+names a partner organization, their role there comes from that organization's
+contact list. Graduates can add a new partner organization only when both **Allow
+Alumni to create Partner Organizations?** in Seminary Settings and the same switch on
+their Program Level are on. **Partner Organizations Without Contacts** (Desk) lists
+organizations left with nobody to look after them.
+
 The directory only ever shows profiles that are both **Enabled** and **Show in
 Directory**, so a graduate who would rather stay private simply leaves the
 directory switch off. Directory access itself requires the Alumni role — it is

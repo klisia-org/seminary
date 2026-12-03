@@ -46,13 +46,15 @@
   {
    "fieldname": "raised_on",
    "fieldtype": "Date",
-   "label": "Raised On"
+   "label": "Raised On",
+   "read_only": 1
   },
   {
    "fieldname": "raised_by",
    "fieldtype": "Link",
    "label": "Raised By",
-   "options": "User"
+   "options": "User",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_main",
@@ -81,13 +83,15 @@
   {
    "fieldname": "lifted_on",
    "fieldtype": "Date",
-   "label": "Lifted On"
+   "label": "Lifted On",
+   "read_only": 1
   },
   {
    "fieldname": "lifted_by",
    "fieldtype": "Link",
    "label": "Lifted By",
-   "options": "User"
+   "options": "User",
+   "read_only": 1
   },
   {
    "fieldname": "lifted_through_doctype",
@@ -107,7 +111,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-11-25 22:00:00.000000",
+ "modified": "2026-12-02 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Student Hold",

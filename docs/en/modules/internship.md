@@ -33,6 +33,27 @@ Graduation Requirement (turns green on the student's audit)
 Everything is configured from Desk. A seminary that does not run internships
 simply never creates a type, and nothing changes elsewhere.
 
+## Partner organizations and their portal
+
+A **Partner Organization** is a church, ministry, hospital, employer or agency the school works
+with. It is the relationship, not a billing record. Besides its **Partner Type** and **Engagement
+Tier** (a description only), a few switches decide what the organization can do:
+
+- **Accepts Job Postings**: it can post jobs for students and alumni;
+- **Offers Internships**: it can offer internship positions (limited to its **Allowed Internship
+  Types**) and supervise interns;
+- **Provides QA / Program Feedback**: its contacts can be asked for feedback on programs;
+- **Is Alumni Employer**: it employs graduates.
+
+**Contacts** are the people at the organization, each a Person, with their **Role at
+Organization**, **Primary Contact**, **Can Supervise Interns** and **Relationship Status**. Tick
+**Portal Access** to let a contact sign in to the partner area of the portal.
+
+**The partner portal.** A contact with access opens **Partner** in the portal and lands on **Our
+Profile**. **Our People** is always there. **Job Postings** shows only for an organization that
+accepts job postings, and **Internships** and **Our Interns** only for one that offers internships.
+Jobs and positions a partner posts are reviewed by seminary staff before students see them.
+
 ## Internship types
 
 An **Internship Type** (Desk → Internship Type) describes *a kind of internship

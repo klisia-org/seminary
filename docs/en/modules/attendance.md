@@ -16,10 +16,10 @@ human makes the call.
 Attendance has **four layers**, each building on the one before:
 
 ```
-1. Capture     — mark Present / Tardy / Absent per meeting (instructor or self check-in)
+1. Capture     — mark Present / Tardy / Absent / Excused per meeting (instructor or self check-in)
 2. Policy      — how many absences are allowed (Program % → per-course limit)
 3. Standing    — each student's running tally vs. their limit, with warnings
-4. Consequence — the registrar's "Fail for Absence" (FA), a deliberate human step
+4. Consequence — "Fail for Absence" (FA), decided by a person: the instructor at Send Grades, then the registrar
 ```
 
 - **Capture** happens on the course's attendance page, on a printed sheet, or
@@ -30,8 +30,9 @@ Attendance has **four layers**, each building on the one before:
   status), to instructors (on the attendance page), and to the registrar (in a
   cross-course report), with notifications when a student nears or crosses the
   limit.
-- **Consequence** — failing for absences — is never automatic. It's a registrar
-  action that stamps a special **FA** grade.
+- **Consequence** — failing for absences — is never automatic. The instructor
+  decides for each student over the limit when sending grades, and the registrar
+  has the last word. Failing stamps a special **FA** grade.
 
 ## Capturing attendance
 
@@ -46,6 +47,18 @@ column only appears once an absence limit is in force — see
 > **Tardy is a first-class status.** It isn't just a note — tardies can count
 > toward the absence limit at a configurable rate (e.g. 3 tardies = 1 absence),
 > so marking someone Tardy rather than Absent is meaningful.
+
+### Excused absences
+
+**Excused** counts as neither an absence nor a tardy. It's the only status you
+can set on a meeting that hasn't happened yet: when you agree to a student's
+request to miss a class, pick that future date, mark them **Excused** and
+**Save Excused Students**. When you take the roll that day, their Excused stays
+unless you change it.
+
+Students on a leave of absence show as **On leave** for the meetings during
+their leave, and those meetings never count against them (see
+[Student Status, Leave and Holds](student-status.md)).
 
 ### The printable sheet
 
@@ -147,8 +160,10 @@ and the system turns that into a concrete number for each course.
 - **Effective absences** = recorded **Absent** records **+** (tardies ÷
   *Tardies per Absence*, rounded down). With the default of 3, a student with 4
   real absences and 6 tardies has an effective total of **4 + 2 = 6**.
-- **Approved leave is excluded.** An Absent record linked to an approved
-  (submitted) Student Leave Application does **not** count toward the limit.
+- **Excused and leave don't count.** An *Excused* mark never counts, and
+  neither does an absence on a day the student was on a leave of absence. Leave
+  is read from the student's program enrollment, so extending a leave or
+  returning early corrects the count by itself.
 - **Auditors are exempt.** Students auditing a course (not graded) are never
   flagged.
 - The denominator is the course's **scheduled meetings**, so the allowed number
@@ -184,8 +199,8 @@ won't repeat on the next nightly recompute.
 ## Failure for Absences (FA)
 
 Some programs fail a student who misses too many classes **regardless of their
-grades**. This is a deliberate, registrar-driven step — the absence limit only
-*flags*; failing is a human decision.
+grades**. The absence limit only *flags*; failing is a human decision, made
+first by the instructor and finally by the registrar.
 
 ### Setting up the FA grade code
 
@@ -199,10 +214,27 @@ withdraw-pass / withdraw-fail notations:
 The default *Numeric Scale* ships with `FA` already set, so the action works out
 of the box.
 
+### The instructor decides at Send Grades
+
+When you send grades and a student in the batch is over the absence limit with
+no decision yet, the grades aren't sent. A **Students over the absence limit**
+dialog opens instead, showing each one's absences against the limit. For each
+student, choose:
+
+- **Fail for absence** — the student gets the FA grade.
+- **Keep the grade** — give a short reason.
+- **No recommendation (the registrar decides)** — the grade is sent and the
+  decision is left to the registrar.
+
+Your choice, the reason, who made it and when are kept on the student's roster
+row. A student the registrar has already decided on doesn't appear. The rule is
+enforced on the server, so it applies however grades are sent.
+
 ### Failing a student
 
-The **Fail for Absence** action is available to the **registrar / Program Chair**
-in two places:
+The registrar keeps the last word: they can fail a student for absence, or undo
+it, even after grades are sent. The **Fail for Absence** action is available to
+the **registrar / Program Chair** in two places:
 
 - On the **Scheduled Course Roster** (Desk), right next to **Grade Student**.
 - On the **Students At Attendance Risk** report — tick the row(s) and choose
@@ -266,12 +298,14 @@ check themselves in with a code.
 program fails them.
 
 1. The student shows **over limit** on the **Students At Attendance Risk** report.
-2. The registrar ticks the row and clicks **Fail for Absence** (or opens the
-   Scheduled Course Roster and uses the button next to *Grade Student*).
+2. The instructor clicks **Send Grades**. The dialog lists the student; the
+   instructor picks **Fail for absence**, and the grades go out.
 3. The student's grade becomes **FA / Fail**; their transcript records FA and the
-   course's credits are not counted. If the instructor later runs **Send Grades**,
-   the FA sticks.
-4. If it was a mistake, the registrar clicks **Undo Fail for Absence** and the
+   course's credits are not counted.
+4. Had the instructor chosen **No recommendation**, the registrar would tick the
+   row on the report and click **Fail for Absence** (or use the button next to
+   *Grade Student* on the Scheduled Course Roster).
+5. If it was a mistake, the registrar clicks **Undo Fail for Absence** and the
    real grade returns.
 
 ### Example 3 — An online course with no attendance limit

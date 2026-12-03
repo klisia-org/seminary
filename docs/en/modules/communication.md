@@ -201,6 +201,19 @@ Students, instructors, and staff access their messages at **Portal > Inbox**. Th
 
 The **Inbox** item in the portal sidebar carries an **unread count badge**.
 
+**Unread messages are announced by email.** A portal message still unread 15 minutes after it
+arrived gets one email notice. It names the senders and links to the inbox, but never carries the
+message itself, which stays private. One notice covers every unread message waiting at the time, and
+a message read first is never announced. The notice follows the person's Community email choice, so
+opting out of Community email stops it.
+
+**Phone and computer notifications.** When the school has set up a **Push** provider account (it
+needs no outside service; its keys are made when the account is created), people can turn on
+notifications for each device from their **Preferences** page. Everything that reaches their portal
+inbox (messages, replies, announcements) then also pops up on that device, following their Push
+choices per category: on by default, off for Promotional. The portal can be installed on a phone's
+home screen like an app.
+
 ## Desk Communication Inbox
 
 Staff triage incoming communications from a dedicated desk page: **Desk → Communication Inbox** (`/app/communication-inbox`). It's a two-pane view — conversations on the left (one per Person, newest first; *Unread* or *All*), the full thread on the right (inbound and outbound, chat-style). Opening a conversation marks its inbound messages read; the reply box sends a threaded response on the **same channel the person used** (a Telegram question gets a Telegram reply), falling back to In-App. The desk navbar shows an **unread badge** (inbound messages awaiting triage) via the standard notification config. Replies and inbound messages are linked through the Communication Log's `in_reply_to`, and every message still lands on the Person's *Conversation* timeline.
@@ -217,6 +230,16 @@ Recipients manage their channel preferences at **Portal > Preferences**. From th
 - Choose, address by address, whether to **show it in the alumni directory**. This is separate from the consent grid above: it decides what other alumni see, never what the seminary may send. Alumni only.
 - Connect their Telegram account via the signed deep-link button
 
+**A preferences link for people without a login.** Donors, alumni and inquirers often have no
+portal account. Emails sent to them can carry a personal preferences link, valid for 90 days, that
+opens the same channel and category choices without signing in (no addresses, language or
+directory settings). An expired or altered link asks for a new one by email and never shows whose it
+was.
+
+**Consent recorded by staff.** When someone agrees by phone or on paper, staff can record it on their
+Person, and must say how they agreed when opting someone in. Both preference pages then show "Opted
+in by *name* on *date*" (or opted out) beside that choice, and the person can still change it.
+
 The mailing address lives on the **Person** record (not duplicated onto Student/Alumni). Role records that need to show it — e.g. Alumni Profile — mirror it read-only via `fetch_from`, so there is one place to edit and no drift. Staff can still set it on the Person form (or, for students, on the Student record at intake, which seeds the Person).
 
 ## Announcements
@@ -228,6 +251,11 @@ The mailing address lives on the **Person** record (not duplicated onto Student/
 Outbound messages are queued (status = Queued) and drained by a background job that runs every five minutes. Each Channel Provider Account has an **Hourly Limit**; the drainer sends at most `limit − messages_sent_in_the_last_hour` messages per account per run.
 
 Emergency messages bypass the limit and are delivered immediately.
+
+**Holds.** Another app on your site may hold messages to some people, for example to respect a
+donor's contact arrangements. A held message is logged as *Cancelled* with the reason, the way a
+consent block is, and an announcement's recipient preview shows the person as *on hold*. Emergency
+messages are never held.
 
 In-App messages are also delivered immediately at queue time — there is no carrier to rate-limit, and the portal inbox should never wait for the cron drainer.
 

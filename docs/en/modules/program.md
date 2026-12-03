@@ -17,7 +17,7 @@ first; everything else hangs off them.
 
 | Choice | Field | What it decides |
 | --- | --- | --- |
-| **Level** | `Program Level` | The tier (Certificate, Bachelor, Master, Doctorate, Continuing Ed…) and whether the program is *ongoing*. |
+| **Level** | `Program Level` | The degree or kind of study (Master of Divinity, Certificate…), its tier, and whether the program is *ongoing*. |
 | **Has an end?** | *(mirrored)* `Is Ongoing` | Degree-style (graduation, GPA, transcript) vs. ongoing (no end, no graduation). |
 | **Progress model** | `Enrollment Type` | Measured by **terms** completed (Time-based) or **credits** earned (Credits-based). |
 | **Admissions** | `Enrollment Mode` | Apply only during published windows (Timed) or any time (Continuous). |
@@ -28,12 +28,29 @@ These are independent — a program can be *Credits-based*, *Continuous*, and
 
 ### Program Level and "ongoing"
 
-A **Program Level** (Desk → Program Level) is a reusable tier you attach to a
-program — *Certificate*, *Bachelor*, *Master*, *Doctorate*, *Continuing
-Education*, etc. Besides categorizing the program, it carries one important
-switch:
+A **Program Level** (Desk → Program Level) is the kind of degree or study a
+program leads to. Every site starts with these levels:
 
-> **Is Ongoing** — *"Check this ONLY if the Program has no definitive end (no
+| Tier | Levels |
+| --- | --- |
+| Certificate | Certificate |
+| Bachelor's | Bachelors |
+| Master's | Master of Arts, Master of Divinity, Master of Theology |
+| Doctoral | Doctor of Ministry, Other Professional Doctorate, PhD/Research Doctorate |
+| Non-formal | Non Formal Program |
+
+The **Tier** groups levels. The public Programs page has one section per tier,
+in the order of its levels' **Web Order**, and a cohort type can cover every
+program at a tier (for example a formation cohort across all the master's
+degrees). The starting levels are protected: you can't delete or rename them or
+change their tier, but their policies are yours to set: **Is Ongoing**, the
+leave-of-absence billing rules, **Minimum Graduation GPA**, the alumni setting
+and **Web Order**. Add levels of your own when you need them, with their own
+tier.
+
+A level carries one switch that matters most:
+
+> **Is Ongoing**: *"Check this ONLY if the Program has no definitive end (no
 > graduation, credits, etc.). Useful for free courses, continuing education,
 > etc."*
 
@@ -54,161 +71,19 @@ student toward completion:
 - **Credits-based** — students enroll in courses in any term, and progress is
   counted in **credits**. Set **Credits for completion**.
 
+Credits can be fractional (a 1.5-credit course, a 37.5-credit program). They're
+shown without trailing zeros, so 3 reads as `3` and 1.5 as `1.5`.
+
 **Max Years to Graduate** (optional, fractional years allowed, `0` = no limit)
 caps how long a student has; on enrollment the system stamps a maximum
 graduation date of *enrollment date + this many years*.
 
 ### Admissions — Timed vs. Continuous
 
-**Enrollment Mode** controls how applicants get in:
-
-- **Timed** — applications are accepted only during published
-  [Term Admission](enrollment.md) windows.
-- **Continuous** — applicants may apply any time; the public "Apply" button tags
-  them to the current Academic Term.
-
-### The application form
-
-The public "Apply" button opens the application form, which creates a Student
-Applicant. There is one form for every program. It always asks for the
-applicant's name, contact details, address and personal details. The rest
-depends on the program.
-
-**Application questions.** Desk → **Application Question** holds the questions
-your school asks, shared by every program. Each has an answer type (short text,
-long text, a choice, yes/no, date, number, phone or email), optional help text
-and a **group heading** such as *Church* or *Employment*. The form shows
-questions with the same heading together. A new site starts with the questions
-the form used to ask; edit, deactivate or add to them.
-
-On the program's **Application** tab, the **Application Questions** table lists
-the questions this program asks, in order. Tick **Required** on the ones an
-applicant must answer. A certificate can ask three questions and an MDiv twenty.
-
-Three entries in the list are tables, not questions: **Your education**,
-**Emergency contacts** and **References**. Add them to a program to show that
-table on its form. **Required** then means at least one row.
-
-- Education rows are copied to the person's **Person Education** records, so a
-  graduate who applies again finds them there.
-- Emergency contacts are copied to the person.
-- References stay on the application. Each referee is emailed a link (see
-  below).
-
-### References
-
-When an application is submitted, each referee named on it gets an email with a
-link. The link opens a page where the referee answers the program's
-**Reference Questions**, writes or attaches a letter, or declines. Referees
-don't need an account. Each applicant chooses whether to waive the right to
-read the reference. **Applicants Waive Access by Default** in Seminary
-Settings ticks that box for them.
-
-- **References Required** on the program's Application tab sets how many must
-  arrive before the application goes to review. Left at 0, one is needed when
-  the References table is required.
-- **Reference Questions** lists what referees answer, from the same question
-  pool. A program with none asks only for a letter. New sites link a short
-  pastoral set to programs that require references.
-- Referees are reminded after **Remind Referees After (Days)**, twice at most.
-  The link expires after **Reference Links Expire After (Days)**. The applicant
-  is told when a referee declines or doesn't answer in time. They can then
-  name another referee, or correct the email, from their application page.
-  That page shows each reference's status, never what it says.
-- On a **Reference Request**, a registrar can **Send Link Again**, **Record
-  Received** for a letter that came by post or email, or **Waive** a reference
-  with a reason. A waived reference counts as received.
-- Reviewers see the references on their **Application Review**.
-
-The form shows each question as it reads when the applicant applies, and the
-application keeps that wording. Editing a question later does not change old
-answers. A question someone has answered can't be deleted; untick **Active**
-instead.
-
-**Documents and agreements.** On the program's **Enrollment Requirements**, tick
-**Ask on Application** on a document to ask for it on the form, or on an
-agreement to have the applicant sign it there. A doctrinal statement is an
-agreement like any other: the applicant reads it, ticks *I agree*, types their
-name and signs. The signed agreement then also counts for their enrollment.
-
-Don't edit the built-in `student-applicant` Web Form in Desk. It is re-synced
-from the app on every update.
-
-### Reviewing and deciding applications
-
-An application is reviewed once it is **complete**: its required answers, the
-documents and agreements its form asks for, and any application fee are all in.
-Until then it stays *Applied*, and the applicant's form says what is missing.
-**Check and Start Review** checks again at once; otherwise a daily check does.
-
-The program's **Admission Mode** decides what happens next:
-
-- **Automatic** — a complete application is admitted at once. Use it for open
-  courses that admit everyone who applies.
-- **Reviewed** — the application goes *In Review*, and each reviewer gets an
-  **Application Review** and a to-do. Who reviews is set by the program's
-  **Admissions Unit**, shown on the Application tab for Reviewed programs:
-  - with an Admissions Unit, its active members and its chair review;
-  - without one, or if the unit has no members with a user account, the
-    **Program Director** reviews, or the registrars when there is no director.
-
-An Admissions Unit is an **Academic Unit** of type **Program Admissions**.
-Several programs can share one, for example one unit for all master's programs.
-It is separate from the program's **Academic Unit** (its Program Committee),
-which oversees the program and has no part in admissions.
-
-A reviewer opens the review, chooses a recommendation (*Admit*, *Admit with
-conditions*, *Waitlist* or *Decline*), adds comments and, if the program has a
-review rubric, scores each criterion. **Submit Review** records it. A reviewer
-with a conflict of interest uses **Recuse** and says what the conflict is. The
-other reviews of the same application are shown only after a reviewer has
-submitted or recused, so nobody reads the others first.
-
-To give the program a review rubric, use **Edit Review Rubric** on the program
-form. It uses the school's rubric scale, like an assignment rubric. Once someone
-has scored on it, editing makes a new version.
-
-The decision is an **Admission Decision**: **Decide** on the application opens
-one. The Admissions Unit's chair, the program director, a registrar or a
-Seminary Manager submits it. It
-counts the reviews for you; a decision that goes against most of them needs a
-rationale. *Admit with conditions* records the conditions, which are copied to
-the program enrollment and shown to the applicant. Tick **Conditions Include
-Leveling** to have the registrars plan leveling courses.
-
-The application's status follows the decision and can't be set by hand:
-*Approved*, *Waitlisted* or *Rejected*, then *Admitted* once **Enroll** makes
-the student. **Withdraw** closes an application the applicant no longer wants.
-To change a decision, cancel it and amend it; the earlier one is kept. The
-applicant is emailed the outcome and can see their status and any conditions on
-their application page, never the reviews.
-
-### Returning students
-
-A student keeps one record across programs and readmissions. The application
-form asks guests whether they have studied with you before:
-
-- **Sign in** — they apply from their account. The application uses their
-  account's email and fills in their details, and admission adds the new
-  program to the record they already have.
-- **I can't use my old email** — a short form sends the registrars a to-do with
-  their name, birth date, old and new email, phone and program. Confirm who they
-  are, change the email on their Person and User, and send them a password
-  reset, so they can sign in and apply.
-
-When the applicant already has a student record, the application shows it with
-their programs and the standing they had when they applied. If they were
-**dismissed** or **suspended**, the application is marked **Readmission
-Review**:
-
-- it is reviewed even when the program admits automatically;
-- reviewers see the active holds and their reasons;
-- admitting needs a rationale that says what has changed since.
-
-Admitting lifts their disciplinary and academic holds, and their standing
-returns to Good Standing once the new program enrollment is submitted.
-Cancelling the decision puts the holds back. Financial and administrative
-holds stay.
+**Enrollment Mode** decides when applicants may apply: only during published
+[Term Admission](enrollment.md) windows (**Timed**), or any time (**Continuous**).
+How applications are made, reviewed and decided, and the application fee, are in
+[Admissions](admissions.md).
 
 ### Cost and payment gating
 
@@ -427,18 +302,10 @@ starts unpublished: publish its first catalog year, then tick **Publish on web**
 
 ## How it all shows up on the Program Audit
 
-Everything above converges on the **Program Audit** page (also visible to
-staff). For each enrolled student it shows:
-
-- **Credit / term progress** toward the program total.
-- **Program mandatory courses** and their status.
-- **Each declared emphasis** — credits required vs. earned (respecting the
-  ceiling), and any still-missing mandatory track courses.
-- The parallel **Graduation Requirements** (non-course evidence).
-
-A student is *eligible to graduate* only when the credit/term total is met, all
-program-mandatory courses are passed, every non-advisory emphasis has met its
-credits and required courses, and the graduation requirements are clear.
+Everything above comes together on the student's **Program Audit**: credit or
+term progress, program and track requirements, emphases and the graduation
+requirements that aren't courses. What it shows, and how substitutions and
+waivers change it, is in [Degree Audit, Exceptions and Advisors](degree-audit.md).
 
 ## Quick reference
 

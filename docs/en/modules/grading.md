@@ -174,6 +174,13 @@ unfinished assessments are due on the completion date.
   Settings. For more time, the student asks from **My Transcripts** in
   the portal, and the registrar decides. The school may charge a fee.
 
+**Students over the absence limit.** If the course has an absence limit
+and a student you're sending is over it, Send Grades stops and lists
+them with their absences. For each, choose **Fail for absence**, **Keep
+the grade** (with a short reason) or **No recommendation (the registrar
+decides)**, then send. The registrar can still change the outcome later
+(see [Attendance](attendance.md#failure-for-absences-fa)).
+
 **Sent grades are locked.** Once a grade is sent, it can't be edited
 anywhere. To correct it, open the student's roster row in Desk and
 click **Raise Grade Change**: list the scores to change and say why.
