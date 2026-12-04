@@ -35,6 +35,9 @@ from .constants import (
 	EXAM_FIELDS,
 	EXAM_QUESTION_FIELDS,
 	EXPORT_ROLES,
+	FEEDBACK_FIELDS,
+	FEEDBACK_QUESTION_FIELDS,
+	FEEDBACK_ROLE_FIELDS,
 	GRADING_SCALE_DIMENSION_FIELDS,
 	GRADING_SCALE_FIELDS,
 	GRADING_SCALE_INTERVAL_FIELDS,
@@ -58,6 +61,7 @@ _ACTIVITY_LINK_FIELDS = (
 	("exam", "Exam Activity"),
 	("discussion", "Discussion Activity"),
 	("oral", "Oral Activity"),
+	("feedback", "Feedback Activity"),
 )
 
 
@@ -202,6 +206,16 @@ class _Exporter:
 			rec["fields"] = self._pick(a, DISCUSSION_FIELDS)
 		elif doctype == "Oral Activity":
 			rec["fields"] = self._pick(a, ORAL_FIELDS)
+		elif doctype == "Feedback Activity":
+			rec["fields"] = self._pick(a, FEEDBACK_FIELDS)
+			rec["roles"] = [self._pick(r, FEEDBACK_ROLE_FIELDS) for r in a.get("contact_roles") or []]
+			rec["feedback_questions"] = []
+			for row in a.get("questions") or []:
+				q = frappe.db.get_value(
+					"Application Question", row.question, list(FEEDBACK_QUESTION_FIELDS), as_dict=True
+				)
+				if q:
+					rec["feedback_questions"].append({**q, "required": row.required})
 		self._scan_media(rec.get("fields", {}))
 		self.activities[name] = rec
 

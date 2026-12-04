@@ -83,6 +83,7 @@ export default withMermaid(defineConfig({
               { text: 'Building a Course', link: '/modules/building-a-course' },
               { text: 'The Gradebook', link: '/modules/gradebook' },
               { text: 'Oral and Video Assessment', link: '/modules/oral-assessment' },
+              { text: 'Feedback from Others', link: '/modules/feedback-from-others' },
               { text: 'Competency-Based Education', link: '/modules/competency-based-education' },
               { text: 'Chapel and Formation Attendance', link: '/modules/chapel-and-formation' },
               { text: 'Community', link: '/modules/community' },

@@ -32,6 +32,7 @@ SUBMISSION_DOCTYPES = (
 	"Assignment Submission",
 	"Discussion Submission",
 	"Oral Activity Submission",
+	"Feedback Activity Submission",
 )
 
 POLICY_FIELDS = (
@@ -55,6 +56,7 @@ _ROW_FIELDS = [
 	"assignment",
 	"discussion",
 	"oral",
+	"feedback",
 	"extracredit_scac",
 	*ROW_DATE_FIELDS,
 ]
@@ -65,6 +67,7 @@ _ACTIVITY_FIELD = {
 	"assignment": "assignment",
 	"discussion": "discussion",
 	"oral": "oral",
+	"feedback": "feedback",
 }
 
 
@@ -213,7 +216,7 @@ def submitted_at(doc):
 		if doc.get("status") == "Not Submitted":
 			return None
 		return doc.get("submission_date") or doc.get("creation")
-	if doc.doctype in ("Assignment Submission", "Oral Activity Submission"):
+	if doc.doctype in ("Assignment Submission", "Oral Activity Submission", "Feedback Activity Submission"):
 		return doc.get("submitted_on") or doc.get("creation")
 	return doc.get("creation")
 
@@ -318,6 +321,7 @@ def latest_submission(course_assess, student):
 		"Assignment": "Assignment Submission",
 		"Discussion": "Discussion Submission",
 		"Oral": "Oral Activity Submission",
+		"Feedback": "Feedback Activity Submission",
 	}.get(row.type)
 	if not doctype:
 		return None

@@ -14,6 +14,7 @@ import {
 	Table,
 	Type,
 	Upload,
+	UsersRound,
 	Video,
 } from 'lucide-vue-next'
 
@@ -68,6 +69,7 @@ export const blockGroups = () => [
 		blocks: [
 			{ tool: 'discussionActivity', label: __('Discussion'), icon: MessagesSquare },
 			{ tool: 'oralActivity', label: __('Oral activity'), icon: Mic },
+			{ tool: 'feedbackActivity', label: __('Feedback from others'), icon: UsersRound },
 		],
 	},
 ]

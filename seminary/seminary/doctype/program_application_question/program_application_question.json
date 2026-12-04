@@ -1,7 +1,7 @@
 {
  "actions": [],
  "creation": "2026-11-24 12:00:00.000000",
- "description": "A question this program's application asks.",
+ "description": "A question from the shared list, with whether it must be answered.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -48,7 +48,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-24 12:00:00.000000",
+ "modified": "2026-12-04 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Program Application Question",

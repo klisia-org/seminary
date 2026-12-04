@@ -130,6 +130,18 @@ ORAL_FIELDS = (
 	"oral_steps",
 )  # course set on import
 
+FEEDBACK_FIELDS = (
+	"title",
+	"grading",
+	"self_rating",
+	"instructions",
+	"contact_intro",
+)  # course set on import; roles and questions carried as rows (decisions/128)
+
+FEEDBACK_ROLE_FIELDS = ("role_label", "description", "min_contacts", "max_contacts")
+# A feedback question travels as its text: the pool is per site.
+FEEDBACK_QUESTION_FIELDS = ("question", "answer_type", "options", "group_label", "help_text")
+
 # Folder records in the manifest carry `foldername`, the original `scope` and,
 # for Instructor scope, the originating professor's display name only
 # (`origin_instructor_name`). course / instructor / file_reference /
@@ -208,6 +220,7 @@ ACTIVITY_BLOCKS = {
 	"discussionActivity": ("discussionID", "Discussion Activity"),
 	"discussionactivity": ("discussionID", "Discussion Activity"),
 	"oralActivity": ("oral", "Oral Activity"),
+	"feedbackActivity": ("feedback", "Feedback Activity"),
 	# A folder block stores the Course Folder docname in `folder_ref`; `folder`
 	# is only the display label (p006 F2). Blocks that predate the docname
 	# reference carry `folder` alone — see editorjs.scan_folder_refs.
@@ -240,6 +253,7 @@ IMPORTABLE_DOCTYPES = {
 		"Assignment Activity": ASSIGNMENT_FIELDS,
 		"Discussion Activity": DISCUSSION_FIELDS,
 		"Oral Activity": ORAL_FIELDS,
+		"Feedback Activity": FEEDBACK_FIELDS,
 	},
 }
 

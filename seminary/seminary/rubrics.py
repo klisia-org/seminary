@@ -36,6 +36,8 @@ ACTIVITIES = {
 	"Assignment Activity": "title",
 	"Discussion Activity": "discussion_name",
 	"Oral Activity": "title",
+	# Contacts choose levels on it, without points (decisions/128 §1).
+	"Feedback Activity": "title",
 }
 
 # submission doctype -> (activity doctype, activity field, section field)
@@ -519,7 +521,7 @@ def assessment_rubric(scheduled_assess_criteria):
 	sac = frappe.db.get_value(
 		"Scheduled Course Assess Criteria",
 		scheduled_assess_criteria,
-		["type", "assignment", "discussion", "oral"],
+		["type", "assignment", "discussion", "oral", "feedback"],
 		as_dict=True,
 	)
 	if not sac:
@@ -530,6 +532,8 @@ def assessment_rubric(scheduled_assess_criteria):
 		rubric = frappe.db.get_value("Discussion Activity", sac.discussion, "rubric")
 	elif sac.type == "Oral" and sac.oral:
 		rubric = frappe.db.get_value("Oral Activity", sac.oral, "rubric")
+	elif sac.type == "Feedback" and sac.feedback:
+		rubric = frappe.db.get_value("Feedback Activity", sac.feedback, "rubric")
 	else:
 		return None
 	return rubric_payload(rubric)

@@ -29,6 +29,8 @@ from .constants import (
 	COURSE_COMPETENCY_DIMENSION_FIELDS,
 	COURSE_COMPETENCY_FIELDS,
 	EXAM_QUESTION_FIELDS,
+	FEEDBACK_QUESTION_FIELDS,
+	FEEDBACK_ROLE_FIELDS,
 	GRADING_SCALE_DIMENSION_FIELDS,
 	GRADING_SCALE_FIELDS,
 	GRADING_SCALE_INTERVAL_FIELDS,
@@ -104,7 +106,29 @@ def _importable(section, doctype):
 	return allowed
 
 
-_SCAC_ACTIVITY_FIELDS = ("quiz", "assignment", "exam", "discussion", "oral")
+_SCAC_ACTIVITY_FIELDS = ("quiz", "assignment", "exam", "discussion", "oral", "feedback")
+
+
+def _feedback_question(q):
+	"""The site's feedback question with this text and answer type, made when
+	missing (decisions/128: the pool is per site, so a pack carries the text)."""
+	q = _only(q, FEEDBACK_QUESTION_FIELDS)
+	text = (q.get("question") or "").strip()[:240]
+	answer_type = q.get("answer_type")
+	if not text or not answer_type or answer_type == "Table section":
+		return None
+	name = frappe.db.get_value(
+		"Application Question",
+		{"question": text, "answer_type": answer_type, "used_for": "Feedback", "is_active": 1},
+	)
+	if name:
+		return name
+	doc = frappe.get_doc(
+		{"doctype": "Application Question", **q, "question": text, "used_for": "Feedback", "is_active": 1}
+	)
+	doc.flags.ignore_permissions = True
+	doc.insert()
+	return doc.name
 
 
 class _Importer:
@@ -484,6 +508,13 @@ class _Importer:
 							"question": self.q_map.get(eq.get("question")),
 						},
 					)
+			elif dt == "Feedback Activity":
+				for r in rec.get("roles") or []:
+					d.append("contact_roles", _only(r, FEEDBACK_ROLE_FIELDS))
+				for q in rec.get("feedback_questions") or []:
+					name = _feedback_question(q)
+					if name:
+						d.append("questions", {"question": name, "required": 1 if q.get("required") else 0})
 			self._dedupe_unique(d)
 			d.flags.ignore_permissions = True
 			d.insert(ignore_mandatory=True)

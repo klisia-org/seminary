@@ -58,6 +58,9 @@ CONFIG = {
 	"Assignment Submission": (("member", "user"), "course"),
 	"Discussion Submission": (("member", "user"), "course"),
 	"Oral Activity Submission": (("member", "user"), "course"),
+	# A student's own (status only; contacts' answers live on Feedback Request,
+	# which has its own rule in feedback_activities, decisions/128 §7).
+	"Feedback Activity Submission": (("member", "user"), "course"),
 	"Quiz Submission": (("member", "user"), "course"),
 	"Course Schedule Progress": (("member", "user"), "course"),
 	# Same shape as the progress row it sits beside: a student sees their own
@@ -115,6 +118,7 @@ WRITE_ACTIONS = {
 	"Assignment Submission": GRADE,
 	"Discussion Submission": GRADE,
 	"Oral Activity Submission": GRADE,
+	"Feedback Activity Submission": GRADE,
 	"Quiz Submission": GRADE,
 	"Student Due Date Override": GRADE,
 	"Student Chapter Release Override": GRADE,
@@ -133,6 +137,7 @@ MENTOR_STUDENT_FIELD = {
 	"Assignment Submission": ("member", "user"),
 	"Discussion Submission": ("member", "user"),
 	"Oral Activity Submission": ("member", "user"),
+	"Feedback Activity Submission": ("member", "user"),
 	"Quiz Submission": ("member", "user"),
 	"Course Schedule Progress": ("member", "user"),
 	"SCORM Attempt": ("member", "user"),

@@ -92,7 +92,7 @@ def _assert_own_roster(roster):
 
 
 @frappe.whitelist()
-def get_competency_context(course_schedule):
+def get_competency_context(course_schedule: str):
 	"""Everything a competency screen needs to render before it has any data.
 
 	Returns is_cbe False for an ordinary section so callers can mount the
@@ -184,6 +184,7 @@ def get_competency_context(course_schedule):
 			"exam",
 			"discussion",
 			"oral",
+			"feedback",
 		],
 		order_by="idx asc",
 	):
@@ -889,6 +890,7 @@ SUBMISSION_DOCTYPES = {
 	"Assignment Submission": "course",
 	"Discussion Submission": "coursesc",
 	"Oral Activity Submission": "course",
+	"Feedback Activity Submission": "course",
 }
 
 
@@ -1254,6 +1256,7 @@ REVIEW_SUBMISSIONS = (
 	("Quiz Submission", "course", "quiz", "creation"),
 	("Discussion Submission", "coursesc", "disc_activity", "creation"),
 	("Oral Activity Submission", "course", "oral_activity", "submitted_on"),
+	("Feedback Activity Submission", "course", "feedback_activity", "submitted_on"),
 )
 
 

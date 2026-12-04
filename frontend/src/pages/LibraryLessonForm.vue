@@ -54,7 +54,7 @@ import { useBlockDrop } from '@/composables/useBlockDrop'
 import { DEFAULT_BLOCK, contentBlockGroups } from '@/utils/blockPalette'
 import { getEditorTools, updateDocumentTitle } from '@/utils'
 
-const ACTIVITY_TYPES = ['quiz', 'exam', 'assignment', 'discussion', 'discussionActivity', 'discussionactivity', 'oralActivity']
+const ACTIVITY_TYPES = ['quiz', 'exam', 'assignment', 'discussion', 'discussionActivity', 'discussionactivity', 'oralActivity', 'feedbackActivity']
 
 const props = defineProps({
 	name: { type: String, required: true },

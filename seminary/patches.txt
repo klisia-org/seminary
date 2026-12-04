@@ -109,3 +109,4 @@ seminary.seminary.patches.p030_directory_items
 seminary.seminary.patches.encrypt_channel_webhook_secret
 seminary.seminary.patches.cohort_participant_no_desk
 seminary.seminary.patches.adr127_advisor_messaging_rule
+seminary.seminary.patches.adr128_question_used_for

@@ -5,6 +5,7 @@ import { Exam} from '@/utils/exam'
 import { SelfAssessment, DevelopmentPlan } from '@/utils/reflection'
 import { DiscussionActivity } from '@/utils/discussionactivity'
 import { OralActivity } from '@/utils/oralactivity'
+import { FeedbackActivity } from '@/utils/feedbackactivity'
 import { Upload } from '@/utils/upload'
 import { Markdown } from '@/utils/markdownParser'
 import Header from '@editorjs/header'
@@ -325,6 +326,7 @@ export const getEditorTools = (course = null, courseName = null, lesson = null, 
 		discussionActivity: { class: DiscussionActivity, config: { course: course,
                 courseName: courseName} },
 		oralActivity: { class: OralActivity, config: { course: course, courseName: courseName } },
+		feedbackActivity: { class: FeedbackActivity, config: { course: course, courseName: courseName } },
 		// The lesson gates a streamed lecture and its downloads (video_stream.py).
 		upload: { class: Upload, config: { captions, lesson } },
 		markdown: {

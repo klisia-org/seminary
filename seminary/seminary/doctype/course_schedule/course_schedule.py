@@ -1417,6 +1417,8 @@ _SCAC_COPYABLE_FIELDS = (
 	"exam",
 	"discussion",
 	"oral",
+	# The feedback activity; its close date is per section, like due_date.
+	"feedback",
 	"extracredit_scac",
 	"fudgepoints_scac",
 	# Whether the section's late deductions apply (decisions/082 section 6).

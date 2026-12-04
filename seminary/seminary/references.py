@@ -17,7 +17,6 @@ never its content, and lets the applicant change or replace a referee.
 """
 
 import base64
-import hashlib
 import hmac
 import re
 
@@ -37,7 +36,7 @@ from frappe.utils import (
 	validate_email_address,
 )
 
-from seminary.seminary import application_form
+from seminary.seminary import application_form, link_tokens
 
 REF = "Reference Request"
 APPLICANT = "Student Applicant"
@@ -46,7 +45,6 @@ TEMPLATE_REQUEST = "reference-request"
 TEMPLATE_REMINDER = "reference-reminder"
 TEMPLATE_NOT_RECEIVED = "reference-not-received"
 MAX_REMINDERS = 2
-KEEP_HASHES = 3
 MAX_LETTER_BYTES = 10 * 1024 * 1024
 LETTER_EXTENSIONS = ("pdf", "doc", "docx", "odt", "rtf", "txt", "jpg", "jpeg", "png")
 # Statuses that settle a request, and those that count toward the requirement.
@@ -182,34 +180,27 @@ def _no_email_todo(applicant, doc):
 # Tokens
 # --------------------------------------------------------------------------- #
 def _hash(secret):
-	return hashlib.sha256(cstr(secret).encode()).hexdigest()
+	return link_tokens.hash_secret(secret)
 
 
 def issue_token(doc, keep_old=True):
 	"""A new link for the request. Earlier links stay valid unless keep_old is
 	False (the referee changed, or staff resent it)."""
-	secret = frappe.generate_hash(length=40)
-	hashes = [h for h in cstr(doc.token_hashes).split() if h] if keep_old else []
-	hashes = ([*hashes, _hash(secret)])[-KEEP_HASHES:]
-	doc.db_set("token_hashes", "\n".join(hashes), update_modified=False)
-	return f"{doc.name}_{secret}"
+	return link_tokens.issue(doc, keep_old=keep_old)
 
 
 def _clear_tokens(doc):
-	doc.db_set("token_hashes", None, update_modified=False)
+	link_tokens.clear(doc)
 
 
 def lookup(token):
 	"""The open request a token opens, or None. Wrong, old, expired and
 	settled tokens all give None, so the page can't tell them apart."""
-	name, _sep, secret = cstr(token).strip().partition("_")
-	if not (name and secret):
+	name = link_tokens.record_name(token)
+	if not name:
 		return None
 	row = frappe.db.get_value(REF, name, ["status", "token_hashes", "expires_on"], as_dict=True)
-	if not row or row.status != OPEN or not row.token_hashes:
-		return None
-	digest = _hash(secret)
-	if not any(hmac.compare_digest(digest, h) for h in row.token_hashes.split() if h):
+	if not row or row.status != OPEN or not link_tokens.matches(token, row.token_hashes):
 		return None
 	if row.expires_on and getdate(row.expires_on) < getdate(today()):
 		return None
@@ -264,7 +255,7 @@ def send_request(doc, template=TEMPLATE_REQUEST, keep_old=True):
 
 
 def token_digest(token):
-	return _hash(cstr(token).partition("_")[2])
+	return link_tokens.digest(token)
 
 
 def tell_applicant(doc):
@@ -847,6 +838,7 @@ def seed_questions():
 						"answer_type": answer_type,
 						"options": options,
 						"group_label": N_("Reference"),
+						"used_for": "Reference",
 						"is_active": 1,
 					}
 				)

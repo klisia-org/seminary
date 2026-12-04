@@ -1556,6 +1556,8 @@ def get_lesson_icon(body, content):
 				return "icon-discussion"
 			if block.get("type") == "oralActivity":
 				return "icon-oral"
+			if block.get("type") == "feedbackActivity":
+				return "icon-feedback"
 			if block.get("type") == "folder":
 				return "icon-folder"
 			# Reflection lessons (ADR 079 decision 4).
@@ -2048,7 +2050,7 @@ def get_assessments(course):
 
 
 @frappe.whitelist()
-def get_assessment_due_date(course, activity_type, activity_id):
+def get_assessment_due_date(course: str | None, activity_type: str | None, activity_id: str | None):
 	"""Return the due date for an SCAC row matching (course schedule,
 	activity type, activity id), or None. Bypasses the child-table permission
 	check that `frappe.client.get_value` enforces on Scheduled Course Assess
@@ -2057,7 +2059,7 @@ def get_assessment_due_date(course, activity_type, activity_id):
 		return None
 	require_content_reader(course)
 	field = (activity_type or "").strip().lower()
-	if field not in {"quiz", "assignment", "exam", "discussion", "oral"}:
+	if field not in {"quiz", "assignment", "exam", "discussion", "oral", "feedback"}:
 		return None
 	return frappe.db.get_value(
 		"Scheduled Course Assess Criteria",
@@ -2144,6 +2146,7 @@ _LESSON_BLOCK_LOOKUP = {
 		("discussionActivity", "discussion"),
 	],
 	"Oral": [("oralActivity", "oral")],
+	"Feedback": [("feedbackActivity", "feedback")],
 }
 
 # Maps SCAC.type → (Submission DocType, activity field, course-schedule field).
@@ -2155,6 +2158,7 @@ _LESSON_SUBMISSION_LOOKUP = {
 	"Quiz": ("Quiz Submission", "quiz", "course"),
 	"Discussion": ("Discussion Submission", "disc_activity", "coursesc"),
 	"Oral": ("Oral Activity Submission", "oral_activity", "course"),
+	"Feedback": ("Feedback Activity Submission", "feedback_activity", "course"),
 }
 
 # Reverse lookup keyed by Submission DocType, used by the controller-side
@@ -2445,7 +2449,7 @@ def get_gradebook(course: str):
 	for student in students:
 		student["course_grade"] = grades.get(student.name)
 		student["assessments"] = frappe.db.sql(
-			"""select r.name, r.rawscore_card, r.actualextrapt_card, r.graded_card, r.late_base_card, r.late_deduction_card, r.late_adjusted_card, r.late_adjusted_reason, r.excused, r.excused_reason, scar.weight_scac, scar.extracredit_scac, scar.fudgepoints_scac, scar.category_code, scar.never_drop, r.assessment_criteria, scar.title, scar.type, scar.due_date, scar.cutoff_date, scar.quiz, scar.exam, scar.assignment, scar.discussion, scar.oral
+			"""select r.name, r.rawscore_card, r.actualextrapt_card, r.graded_card, r.late_base_card, r.late_deduction_card, r.late_adjusted_card, r.late_adjusted_reason, r.excused, r.excused_reason, scar.weight_scac, scar.extracredit_scac, scar.fudgepoints_scac, scar.category_code, scar.never_drop, r.assessment_criteria, scar.title, scar.type, scar.due_date, scar.cutoff_date, scar.quiz, scar.exam, scar.assignment, scar.discussion, scar.oral, scar.feedback
 	from  `tabCourse Assess Results Detail` r, `tabScheduled Course Assess Criteria` scar
 	where r.assessment_criteria = scar.name and r.parent = %s""",
 			(student.name,),

@@ -976,6 +976,7 @@ _SUBMISSION_FOR = {
 	"assignment": ("Assignment Submission", "assignment", "course"),
 	"discussion": ("Discussion Submission", "disc_activity", "coursesc"),
 	"oral": ("Oral Activity Submission", "oral_activity", "course"),
+	"feedback": ("Feedback Activity Submission", "feedback_activity", "course"),
 }
 
 

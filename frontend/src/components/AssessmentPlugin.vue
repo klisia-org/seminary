@@ -17,6 +17,9 @@
 				<div v-else-if="type == 'oralactivity'" class="text-lg font-semibold">
 					{{ __('Add an oral activity to your lesson') }}
 				</div>
+				<div v-else-if="type == 'feedbackactivity'" class="text-lg font-semibold">
+					{{ __('Add a feedback activity to your lesson') }}
+				</div>
 				<div v-else class="text-lg font-semibold">
 					{{ __('Add an assignment to your lesson') }}
 				</div>
@@ -31,6 +34,9 @@
 						:filters="course ? { course: course } : {}" :onCreate="(value, close) => redirectToForm(close)" />
 					<Link v-else-if="type == 'oralactivity'" v-model="oralactivity"
 						doctype="Oral Activity" :label="__('Select an oral activity')"
+						:filters="course ? { course: course } : {}" :onCreate="(value, close) => redirectToForm(close)" />
+					<Link v-else-if="type == 'feedbackactivity'" v-model="feedbackactivity"
+						doctype="Feedback Activity" :label="__('Select a feedback activity')"
 						:filters="course ? { course: course } : {}" :onCreate="(value, close) => redirectToForm(close)" />
 					<Link v-else v-model="assignment" doctype="Assignment Activity" :label="__('Select an assignment')"
 						:filters="course ? { course: course } : {}" :onCreate="(value, close) => redirectToForm(close)" />
@@ -61,6 +67,7 @@ const FORM_BY_TYPE = {
 	assignment: { name: 'AssignmentForm', param: 'assignmentID', insertType: 'assignment' },
 	discussionactivity: { name: 'DiscussionActivityForm', param: 'discussionID', insertType: 'discussionActivity' },
 	oralactivity: { name: 'OralActivityForm', param: 'activityID', insertType: 'oralActivity' },
+	feedbackactivity: { name: 'FeedbackActivityForm', param: 'activityID', insertType: 'feedbackActivity' },
 }
 
 const show = ref(false)
@@ -69,6 +76,7 @@ const assignment = ref(null)
 const exam = ref(null)
 const discussionactivity = ref(null)
 const oralactivity = ref(null)
+const feedbackactivity = ref(null)
 
 const props = defineProps({
 	type: {
@@ -98,6 +106,8 @@ const addAssessment = () => {
 		props.onAddition(discussionactivity.value)
 	} else if (props.type == 'oralactivity') {
 		props.onAddition(oralactivity.value)
+	} else if (props.type == 'feedbackactivity') {
+		props.onAddition(feedbackactivity.value)
 	} else {
 		props.onAddition(assignment.value)
 	}

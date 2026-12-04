@@ -177,6 +177,8 @@ const submissionRoute = (s) => {
 			return { name: 'DiscussionActivitySubmission', params: { courseName, discussionID: s.activity, submissionName: s.name } }
 		case 'Oral Activity Submission':
 			return { name: 'OralActivitySubmission', params: { courseName, activityID: s.activity, submissionName: s.name } }
+		case 'Feedback Activity Submission':
+			return { name: 'FeedbackActivitySubmission', params: { courseName, activityID: s.activity, submissionName: s.name } }
 		default:
 			return { name: 'QuizSubmission', params: { submission: s.name } }
 	}

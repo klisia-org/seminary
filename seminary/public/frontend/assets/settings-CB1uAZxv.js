@@ -1,1 +1,0 @@
-import{mi as e,n as t,vr as n}from"./frappe-ui-CYM71_h2.js";var r=n(`settings`,()=>{let{isLoggedIn:n}=t();return{isSettingsOpen:e(!1)}});export{r as t};

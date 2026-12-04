@@ -196,6 +196,8 @@
 												class="h-4 w-4 stroke-1" />
 											<Mic v-else-if="lesson.icon === 'icon-oral'"
 												class="h-4 w-4 stroke-1" />
+											<UsersRound v-else-if="lesson.icon === 'icon-feedback'"
+												class="h-4 w-4 stroke-1" />
 											<FolderOpen v-else-if="lesson.icon === 'icon-folder'"
 												class="h-4 w-4 stroke-1" />
 											<Sprout v-else-if="lesson.icon === 'icon-self-assessment'"
@@ -320,6 +322,7 @@ import {
 	HelpCircle,
 	MessageSquare,
 	Mic,
+	UsersRound,
 	MonitorPlay,
 	BookOpenCheck,
 	Trash2,

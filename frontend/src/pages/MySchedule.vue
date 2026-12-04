@@ -140,6 +140,21 @@ const items = computed(() => {
       done: d.done,
     })
   }
+  // A planned feedback call or meeting (decisions/128 §6).
+  for (const b of schedule.data?.debriefs || []) {
+    out.push({
+      key: 'b-' + b.name,
+      kind: 'debrief',
+      date: dayjs(b.debrief_on).format('YYYY-MM-DD'),
+      sortKey: dayjs(b.debrief_on).format('YYYY-MM-DD HH:mm:ss'),
+      title: b.activity_title,
+      course_title: b.course_title,
+      course_schedule: b.course,
+      mode: b.debrief_mode,
+      at: b.debrief_on,
+      place: b.debrief_place,
+    })
+  }
   return out.sort((a, b) => a.sortKey.localeCompare(b.sortKey))
 })
 

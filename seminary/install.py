@@ -145,6 +145,7 @@ def seed_assessment_criteria():
 		("Exam", "Exam"),
 		("Discussion", "Discussion"),
 		("Oral Presentation", "Oral"),
+		("Feedback from Others", "Feedback"),
 		("Academic Paper with Online Submission", "Assignment"),
 	]
 	for criteria, criteria_type in defaults:
@@ -1013,6 +1014,35 @@ def seed_communication_templates():
 				'<p><a href="{{ url }}">Give your reference</a></p>'
 				"<p>The link works until {{ expires }}. If you can't give a reference, the same "
 				"link lets you say so.</p>"
+			),
+		},
+		# decisions/128 §2, §4: a feedback contact's link, and its one reminder.
+		{
+			"template_key": "feedback-request",
+			"category": "Transactional",
+			"description": "Feedback contact email: a link to give feedback on a student.",
+			"subject": "{{ student }} asks for your feedback",
+			"body": (
+				"<p>Dear {{ contact }},</p><p>{{ student }} is taking {{ course }}"
+				"{% if school %} at {{ school }}{% endif %} and named you as someone who knows them"
+				"{% if role %} ({{ role }}){% endif %}. Their instructor asks for your feedback. "
+				"Your answers go to the instructor, not to {{ student }}. You don't need an account.</p>"
+				'<p><a href="{{ url }}">Give your feedback</a></p>'
+				"<p>The link works until {{ expires }}. If you can't give feedback, the same link "
+				"lets you say so.</p>"
+			),
+		},
+		{
+			"template_key": "feedback-reminder",
+			"category": "Transactional",
+			"description": "Feedback contact email: a reminder before the link stops working.",
+			"subject": "Reminder: your feedback for {{ student }}",
+			"body": (
+				"<p>Dear {{ contact }},</p><p>The instructor of {{ course }} is still waiting for "
+				"your feedback on {{ student }}.</p>"
+				'<p><a href="{{ url }}">Give your feedback</a></p>'
+				"<p>The link works until {{ expires }}. If you can't give feedback, the same link "
+				"lets you say so.</p>"
 			),
 		},
 		{

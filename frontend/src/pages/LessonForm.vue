@@ -268,7 +268,7 @@ import { useSettings } from '@/stores/settings'
 import { examStore } from '@/stores/exam'
 
 // Blocks a lesson placed from the library may hold: the section's own activities.
-const ACTIVITY_TYPES = ['quiz', 'exam', 'assignment', 'discussion', 'discussionActivity', 'discussionactivity', 'oralActivity']
+const ACTIVITY_TYPES = ['quiz', 'exam', 'assignment', 'discussion', 'discussionActivity', 'discussionactivity', 'oralActivity', 'feedbackActivity']
 // Fields of a placed lesson that the library owns, never sent back on save.
 const LIBRARY_FIELDS = ['body', 'youtube', 'instructor_content', 'instructor_notes', 'preview', 'transcript', 'transcript_source', 'section_content', 'library_content', 'library']
 
@@ -279,6 +279,7 @@ const ACTIVITY_DATA_KEY = {
 	assignment: 'assignment',
 	discussionActivity: 'discussion',
 	oralActivity: 'oral',
+	feedbackActivity: 'feedback',
 }
 
 // The palette's tiles. A lesson placed from the library holds only the section's

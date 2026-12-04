@@ -60,6 +60,22 @@
           :filters="{ course: course?.data?.course }"
           :onCreate="(value, close) => redirectToOral(value, close)"
         />
+        <template v-else-if="criteria.type === 'Feedback'">
+          <Link
+            v-model="criteria.feedback"
+            doctype="Feedback Activity"
+            :label="__('Select a Feedback Activity')"
+            :filters="{ course: course?.data?.course }"
+            :onCreate="(value, close) => redirectToFeedback(value, close)"
+          />
+          <FormControl
+            type="date"
+            v-model="criteria.feedback_closes_on"
+            class="mt-4"
+            :label="__('Feedback closes')"
+            :description="__('Contacts can answer until the end of this day. Students cannot send requests until it is set.')"
+          />
+        </template>
         <template v-else>
           <p>Offline</p>
         </template>
@@ -147,6 +163,8 @@ const defaultCriteriaState = () => ({
   assignment: '',
   discussion: '',
   oral: '',
+  feedback: '',
+  feedback_closes_on: '',
   extracredit_scac: 0,
   fudgepoints_scac: '',
   category_code: '',
@@ -211,6 +229,9 @@ const fetchType = async () => {
     if (resolvedType !== 'Oral') {
       criteria.oral = ''
     }
+    if (resolvedType !== 'Feedback') {
+      criteria.feedback = ''
+    }
   } catch (error) {
     console.error('Error fetching type:', error)
   }
@@ -226,6 +247,7 @@ watch(
       criteria.assignment = ''
       criteria.discussion = ''
       criteria.oral = ''
+      criteria.feedback = ''
       return
     }
     fetchType()
@@ -287,6 +309,18 @@ const redirectToOral = (value, close) => {
   })
   router.push({
     name: 'OralActivityForm',
+    params: { activityID: 'new' },
+  })
+  close()
+}
+
+const redirectToFeedback = (value, close) => {
+  examStore.setPrefillData({
+    title: criteria.title,
+    course: course?.data?.course,
+  })
+  router.push({
+    name: 'FeedbackActivityForm',
     params: { activityID: 'new' },
   })
   close()

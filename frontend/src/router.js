@@ -432,6 +432,30 @@ const routes = [
 		component: () => import('@/pages/OralActivitySubmission.vue'),
 		props: true,
 	},
+	// Feedback from others (decisions/128).
+	{
+		path: '/feedback-activities',
+		name: 'FeedbackActivities',
+		component: () => import('@/pages/FeedbackActivities.vue'),
+	},
+	{
+		path: '/feedback-activities/:activityID',
+		name: 'FeedbackActivityForm',
+		component: () => import('@/pages/FeedbackActivityForm.vue'),
+		props: true,
+	},
+	{
+		path: '/gradebook/:courseName/feedback-submissions/:activityID',
+		name: 'FeedbackActivitySubmissionCS',
+		component: () => import('@/pages/FeedbackActivitySubmissionCS.vue'),
+		props: true,
+	},
+	{
+		path: '/gradebook/:courseName/feedback-submissions/:activityID/:submissionName',
+		name: 'FeedbackActivitySubmission',
+		component: () => import('@/pages/FeedbackActivitySubmission.vue'),
+		props: true,
+	},
 	{
 		path: '/discussion-activity-submissions',
 		name: 'DiscussionActivitySubmissionList',

@@ -84,6 +84,7 @@ REVIEWED_MODULES = (
 	"seminary.seminary.oral",
 	"seminary.seminary.oral_exams",
 	"seminary.seminary.oral_activities",
+	"seminary.seminary.feedback_activities",
 	"seminary.seminary.oral_defense",
 	"seminary.seminary.doctype.academic_term.academic_term",
 	"seminary.seminary.doctype.course.course",
@@ -189,6 +190,10 @@ GUEST_ALLOWED = {
 	# decisions/124 §6: the application's access key under compare_digest, @rate_limit
 	# 20/3600s ip_based, and only while the application is still asking for references
 	"seminary.seminary.references.change_referee",
+	# decisions/128 §4: the feedback contact's emailed token under lookup(),
+	# @rate_limit 20/3600s keyed on the token, and only until the close date.
+	"seminary.seminary.feedback_activities.submit",
+	"seminary.seminary.feedback_activities.decline",
 }
 
 STUDENT_ALLOWED = {
@@ -255,6 +260,14 @@ STUDENT_ALLOWED = {
 	"seminary.seminary.oral_activities.my_state",
 	"seminary.seminary.oral_activities.submit",
 	"seminary.seminary.oral_activities.gradeable",
+	# Feedback from others (decisions/128 §3): the session student on the
+	# section's roster, and only on their own submission and requests. Never a
+	# contact's answers. Covered by test_adr128_feedback_activities.
+	"seminary.seminary.feedback_activities.my_state",
+	"seminary.seminary.feedback_activities.send",
+	"seminary.seminary.feedback_activities.add_contact",
+	"seminary.seminary.feedback_activities.change_contact",
+	"seminary.seminary.feedback_activities.gradeable",
 	# Oral defense (decisions/100c): the student's own submission only, by
 	# member; a question is revealed only when asked. Covered by
 	# test_adr100c_oral_defense.
@@ -422,6 +435,21 @@ STAFF_ONLY = {
 	"seminary.seminary.oral_activities.section_summary",
 	"seminary.seminary.oral_activities.get_submission",
 	"seminary.seminary.oral_activities.save_grade",
+	# privatedocs p034: Communication Trigger's read DocPerm (Seminary Manager,
+	# Registrar, Program Chair); returns only the audience list, no records.
+	"seminary.seminary.communication_triggers.audience_options",
+	# decisions/128 §5-§7: require_grader; reads need the section's staff or the
+	# student's evaluator, writes the section's GRADE capability.
+	"seminary.seminary.feedback_activities.section_summary",
+	"seminary.seminary.feedback_activities.get_submission",
+	"seminary.seminary.feedback_activities.save_grade",
+	"seminary.seminary.feedback_activities.save_debrief",
+	"seminary.seminary.feedback_activities.extend_close",
+	"seminary.seminary.feedback_activities.record_received",
+	"seminary.seminary.feedback_activities.cancel_request",
+	"seminary.seminary.feedback_activities.resend",
+	"seminary.seminary.feedback_activities.feedback_questions",
+	"seminary.seminary.feedback_activities.create_question",
 	# decisions/100c: require_grader, then the submission's section staff.
 	"seminary.seminary.oral_defense.get_defense",
 	"seminary.seminary.oral_defense.save_question",

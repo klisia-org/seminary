@@ -14,6 +14,13 @@ frappe.ui.form.on("Program", {
 		frm.set_query("admissions_unit", function () {
 			return { filters: { is_active: 1, unit_type: "Program Admissions" } };
 		});
+		// Each list offers only its own questions (decisions/128 §1).
+		frm.set_query("question", "application_questions", function () {
+			return { filters: { is_active: 1, used_for: "Application" } };
+		});
+		frm.set_query("question", "reference_questions", function () {
+			return { filters: { is_active: 1, used_for: "Reference" } };
+		});
 		// A competency-based program may only contain courses that use the
 		// framework's grading scale (ADR 065). The eligible set depends on this
 		// program's framework, which link_filters cannot express, so the picker
