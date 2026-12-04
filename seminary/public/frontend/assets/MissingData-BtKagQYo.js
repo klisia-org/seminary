@@ -1,0 +1,1 @@
+import{Ir as e,ei as t,yi as n,zr as r}from"./frappe-ui-CYM71_h2.js";var i={class:`flex items-center justify-center h-[250px]`},a={class:`text-ink-gray-5`},o={__name:`MissingData`,props:{message:{type:String,default:__(`No data found`)}},setup(o){return(s,c)=>(t(),r(`div`,i,[e(`p`,a,n(o.message),1)]))}};export{o as t};

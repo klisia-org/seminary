@@ -38,7 +38,6 @@ declare module 'vue' {
     CompetencyRatingForm: typeof import('./src/components/CompetencyRatingForm.vue')['default']
     CompetencyReview: typeof import('./src/components/CompetencyReview.vue')['default']
     CompetencyStudentPane: typeof import('./src/components/CompetencyStudentPane.vue')['default']
-    ConsentGrid: typeof import('./src/components/ConsentGrid.vue')['default']
     ContactChannelIcons: typeof import('./src/components/ContactChannelIcons.vue')['default']
     ContentIssues: typeof import('./src/components/ContentIssues.vue')['default']
     CourseAssessmentModal: typeof import('./src/components/Modals/CourseAssessmentModal.vue')['default']

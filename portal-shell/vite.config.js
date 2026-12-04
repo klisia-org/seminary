@@ -12,13 +12,16 @@ export default defineConfig({
         'portal-shell': resolve(__dirname, 'src/index.js'),
         tabs: resolve(__dirname, 'src/tabs.js'),
         notifications: resolve(__dirname, 'src/notifications.js'),
+        people: resolve(__dirname, 'src/people.js'),
+        inbox: resolve(__dirname, 'src/inbox.js'),
       },
       formats: ['es'],
     },
     rollupOptions: {
       // vue-router must stay external: `useRoute`/`useRouter` resolve through provide/inject
       // from the host app's router, and a second bundled copy injects nothing.
-      external: ['vue', 'vue-router', 'frappe-ui'],
+      // frappe-ui's subpaths too (the inbox's useFileUpload): the host resolves them.
+      external: ['vue', 'vue-router', /^frappe-ui(\/|$)/],
       output: {
         assetFileNames: (asset) =>
           asset.name === 'style.css' ? 'portal-shell.css' : asset.name,

@@ -1,0 +1,1 @@
+import{Ft as e}from"./frappe-ui-CYM71_h2.js";var t=e;export{t};

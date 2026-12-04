@@ -10,6 +10,8 @@
     ".": "./dist/portal-shell.js",
     "./tabs": "./dist/tabs.js",
     "./notifications": "./dist/notifications.js",
+    "./people": "./dist/people.js",
+    "./inbox": "./dist/inbox.js",
     "./style.css": "./dist/portal-shell.css",
     "./src/*": "./src/*"
   },
