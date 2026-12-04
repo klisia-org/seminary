@@ -1320,6 +1320,11 @@ fixtures = [
 # [{"label", "url", "description"}], with labels already translated (privatedocs p033). The
 # signed preferences link page (p031) shows none. Seminary registers none.
 
+# A Communication Trigger recipient may be an *Audience* another app keeps (privatedocs p034):
+# `seminary_trigger_audiences` are dotted paths returning [{"value", "label"}], and
+# `seminary_trigger_audience_members` are dotted paths called with (value, doc) returning the
+# Person names in it, or None when the value is not theirs. Seminary registers neither.
+
 # Lecture video streaming and downloads (seminary/seminary/video_stream.py): an app that streams
 # uploaded videos registers `seminary_video_streams` and `seminary_video_downloads`, dotted paths
 # called after Seminary's own file and lesson checks. Seminary registers neither, and plays the

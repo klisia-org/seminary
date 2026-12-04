@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
-from seminary.seminary.communication_triggers import clear_trigger_cache
+from seminary.seminary.communication_triggers import audience_providers, clear_trigger_cache
 
 
 class CommunicationTrigger(Document):
@@ -22,7 +22,13 @@ class CommunicationTrigger(Document):
 						cond.fieldname, self.reference_doctype
 					)
 				)
+		audiences = None
 		for r in self.recipients:
+			if r.recipient_type == "Audience":
+				if audiences is None:
+					audiences = {row["value"] for row in audience_providers()}
+				if r.audience not in audiences:
+					frappe.throw(_("No installed app offers the audience {0}.").format(r.audience))
 			if r.recipient_type == "Document Field" and not meta.get_field(r.document_field):
 				frappe.throw(
 					_("Recipient field {0} does not exist on {1}.").format(

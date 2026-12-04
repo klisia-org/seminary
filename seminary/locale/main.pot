@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Seminary VERSION\n"
 "Report-Msgid-Bugs-To: support@seminaryerp.org\n"
-"POT-Creation-Date: 2026-12-03 09:43-0609\n"
-"PO-Revision-Date: 2026-12-03 09:43-0609\n"
+"POT-Creation-Date: 2026-12-04 10:05-0609\n"
+"PO-Revision-Date: 2026-12-04 10:05-0609\n"
 "Last-Translator: support@seminaryerp.org\n"
 "Language-Team: support@seminaryerp.org\n"
 "MIME-Version: 1.0\n"
@@ -918,7 +918,7 @@ msgstr ""
 
 #. Description of the 'Caption File' (Attach) field in DocType 'Course Lesson
 #. Caption'
-#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:29
+#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:30
 msgid "A WebVTT file (.vtt)."
 msgstr ""
 
@@ -1064,7 +1064,7 @@ msgstr ""
 msgid "A complete system to track internships is available."
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:426
+#: frontend/src/pages/CommunicationPreferences.vue:432
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "A confirmation was already sent today. Check that inbox."
 msgstr ""
@@ -1210,7 +1210,7 @@ msgstr ""
 
 #. Description of the 'Document Field' (Data) field in DocType 'Communication
 #. Trigger Recipient'
-#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:44
+#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:45
 msgid "A field on the watched doctype pointing at the person: a Link to Person, to a doctype carrying a person field (Student, Instructor...), to a User, or a plain email Data field."
 msgstr ""
 
@@ -1280,6 +1280,12 @@ msgstr ""
 
 #: seminary/seminary/oral_groups.py:241
 msgid "A group needs at least one student."
+msgstr ""
+
+#. Description of the 'Audience' (Autocomplete) field in DocType 'Communication
+#. Trigger Recipient'
+#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:54
+msgid "A group of people another installed app keeps, such as donors or authors."
 msgstr ""
 
 #. Description of a DocType
@@ -1792,7 +1798,7 @@ msgstr ""
 msgid "A request for machine-generated captions of an uploaded video. The captions come back as a draft for the instructor to review."
 msgstr ""
 
-#: seminary/seminary/library.py:467
+#: seminary/seminary/library.py:468
 #, python-brace-format
 msgid "A required lesson was added to {0}"
 msgstr ""
@@ -3415,7 +3421,7 @@ msgstr ""
 #: frontend/src/components/PartnerPlacementCard.vue:31
 #: frontend/src/components/StudentPlacementCard.vue:20
 #: frontend/src/pages/ActivityGroupWork.vue:92
-#: frontend/src/pages/CommunicationPreferences.vue:249
+#: frontend/src/pages/CommunicationPreferences.vue:255
 #: frontend/src/pages/CourseAssessment.vue:338
 #: frontend/src/pages/CourseOutcomeReport.vue:219
 #: frontend/src/pages/LessonLibrary.vue:67
@@ -3703,7 +3709,7 @@ msgstr ""
 msgid "Add criterion"
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:71
+#: frontend/src/components/CaptionsEditor.vue:73
 msgid "Add draft captions"
 msgstr ""
 
@@ -3890,12 +3896,12 @@ msgstr ""
 msgid "Added {0}, skipped {1}."
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:442
+#: frontend/src/pages/CommunicationPreferences.vue:448
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Added."
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:441
+#: frontend/src/pages/CommunicationPreferences.vue:447
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Added. Check that inbox for the confirmation link."
 msgstr ""
@@ -3934,7 +3940,7 @@ msgstr ""
 #. Label of the address_tab (Tab Break) field in DocType 'Student Applicant'
 #. Label of a field in the student-applicant Web Form
 #: frontend/src/components/ProfileModal.vue:47
-#: frontend/src/pages/CommunicationPreferences.vue:238
+#: frontend/src/pages/CommunicationPreferences.vue:244
 #: frontend/src/pages/PartnerProfile.vue:56
 #: seminary/partner/doctype/partner_organization_location/partner_organization_location.json:66
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
@@ -4018,7 +4024,7 @@ msgstr ""
 msgid "Address confirmed"
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:100
+#: frontend/src/pages/CommunicationPreferences.vue:106
 #: frontend/src/pages/PartnerProfile.vue:58
 #: frontend/src/pages/PartnerProfile.vue:106
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
@@ -4026,7 +4032,7 @@ msgstr ""
 msgid "Address line 1"
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:105
+#: frontend/src/pages/CommunicationPreferences.vue:111
 #: frontend/src/pages/PartnerProfile.vue:59
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 #: seminary/public/frontend/assets/PartnerProfile-oFLI34QR.js:1
@@ -6923,7 +6929,7 @@ msgstr ""
 #: seminary/partner/doctype/internship_requirement/internship_requirement.json:207
 #: seminary/partner/doctype/internship_requirement_template/internship_requirement_template.json:152
 #: seminary/public/frontend/assets/ReadingPlans-CMC63QLK.js:1
-#: seminary/seminary/comms.py:1978
+#: seminary/seminary/comms.py:2004
 #: seminary/seminary/doctype/culminating_project_milestone_signoff/culminating_project_milestone_signoff.json:98
 #: seminary/seminary/doctype/culminating_project_submission/culminating_project_submission.json:68
 #: seminary/seminary/doctype/disciplinary_incident/disciplinary_incident.json:97
@@ -6943,7 +6949,7 @@ msgstr ""
 
 #: frontend/src/pages/Inbox.vue:261
 #: seminary/public/frontend/assets/Inbox-BN_o2aun.js:1
-#: seminary/seminary/comms.py:1985
+#: seminary/seminary/comms.py:2011
 msgid "Attachments"
 msgstr ""
 
@@ -7105,9 +7111,15 @@ msgstr ""
 msgid "Attended Count"
 msgstr ""
 
+#. Option for the 'Recipient Type' (Select) field in DocType 'Communication
+#. Trigger Recipient'
+#. Label of the audience (Autocomplete) field in DocType 'Communication Trigger
+#. Recipient'
 #. Label of the audience (Select) field in DocType 'Portal Messaging Rule'
 #. Label of the audience_section (Section Break) field in DocType 'Seminary
 #. Announcement'
+#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:22
+#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:58
 #: seminary/seminary/doctype/portal_messaging_rule/portal_messaging_rule.json:38
 #: seminary/seminary/doctype/seminary_announcement/seminary_announcement.json:200
 msgid "Audience"
@@ -8367,7 +8379,7 @@ msgstr ""
 #. Trigger'
 #: frontend/src/components/Assignment.vue:402
 #: frontend/src/components/AssignmentViewers/CommentSidebar.vue:80
-#: frontend/src/components/CaptionsEditor.vue:92
+#: frontend/src/components/CaptionsEditor.vue:94
 #: frontend/src/components/CohortMeetings.vue:72
 #: frontend/src/components/CohortMeetings.vue:186
 #: frontend/src/components/CohortMeetings.vue:204
@@ -8691,7 +8703,7 @@ msgstr ""
 #. Label of the caption_file (Attach) field in DocType 'Caption Request'
 #. Label of the caption_file (Attach) field in DocType 'Course Lesson Caption'
 #: seminary/seminary/doctype/caption_request/caption_request.json:78
-#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:33
+#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:34
 msgid "Caption File"
 msgstr ""
 
@@ -8700,7 +8712,7 @@ msgstr ""
 msgid "Caption Request"
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:85
+#: frontend/src/components/CaptionsEditor.vue:87
 #, python-brace-format
 msgid "Caption at {0}"
 msgstr ""
@@ -8710,7 +8722,7 @@ msgstr ""
 msgid "Caption files for the videos uploaded or recorded in this lesson, one per language, in WebVTT (.vtt) format. YouTube and Vimeo videos keep their own captions."
 msgstr ""
 
-#: seminary/seminary/captions.py:69
+#: seminary/seminary/captions.py:72
 msgid "Caption generation is not available on this site."
 msgstr ""
 
@@ -8753,15 +8765,15 @@ msgstr ""
 msgid "Captions and transcript"
 msgstr ""
 
-#: seminary/seminary/captions.py:56
+#: seminary/seminary/captions.py:59
 msgid "Captions can be generated only for a video uploaded to this site."
 msgstr ""
 
-#: seminary/seminary/captions.py:180
+#: seminary/seminary/captions.py:183
 msgid "Captions could not be generated."
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:220
+#: frontend/src/components/CaptionsEditor.vue:222
 msgid "Captions could not be requested."
 msgstr ""
 
@@ -8771,7 +8783,7 @@ msgstr ""
 msgid "Captions for the videos played in this lesson, one file per language. Videos from YouTube or Vimeo keep their own captions."
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:160
+#: frontend/src/components/CaptionsEditor.vue:162
 msgid "Captions must be a WebVTT (.vtt) file."
 msgstr ""
 
@@ -9067,7 +9079,7 @@ msgstr ""
 msgid "Change photo"
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:79
+#: frontend/src/components/CaptionsEditor.vue:81
 msgid "Change the words. Each caption keeps its time; to change the times, upload a new file."
 msgstr ""
 
@@ -9132,7 +9144,7 @@ msgstr ""
 #. Label of the channel (Link) field in DocType 'Person Channel Address'
 #. Label of the channel (Link) field in DocType 'Person Consent'
 #. Label of the channel (Link) field in DocType 'Seminary Announcement Channel'
-#: frontend/src/pages/CommunicationPreferences.vue:227
+#: frontend/src/pages/CommunicationPreferences.vue:233
 #: frontend/src/pages/Community.vue:127 frontend/src/pages/Community.vue:397
 #: frontend/src/pages/Inbox.vue:26
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
@@ -9146,7 +9158,7 @@ msgstr ""
 #: seminary/seminary/doctype/cohort_type_channel/cohort_type_channel.json:14
 #: seminary/seminary/doctype/communication_log/communication_log.json:105
 #: seminary/seminary/doctype/communication_template_version/communication_template_version.json:19
-#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:56
+#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:66
 #: seminary/seminary/doctype/person_channel_address/person_channel_address.json:24
 #: seminary/seminary/doctype/person_consent/person_consent.json:22
 #: seminary/seminary/doctype/seminary_announcement_channel/seminary_announcement_channel.json:15
@@ -9750,8 +9762,8 @@ msgstr ""
 msgid "Choose a graduation requirement of this enrollment."
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:39
-#: frontend/src/components/CaptionsEditor.vue:61
+#: frontend/src/components/CaptionsEditor.vue:41
+#: frontend/src/components/CaptionsEditor.vue:63
 msgid "Choose a language"
 msgstr ""
 
@@ -9925,7 +9937,7 @@ msgstr ""
 msgid "Choose the default grading scale in Seminary Settings"
 msgstr ""
 
-#: seminary/seminary/captions.py:71
+#: seminary/seminary/captions.py:74
 msgid "Choose the language spoken in the video."
 msgstr ""
 
@@ -10057,7 +10069,7 @@ msgstr ""
 #: frontend/src/components/MyOrganizationsPanel.vue:102
 #: frontend/src/components/ProfileModal.vue:53
 #: frontend/src/pages/AlumniProfile.vue:76
-#: frontend/src/pages/CommunicationPreferences.vue:110
+#: frontend/src/pages/CommunicationPreferences.vue:116
 #: frontend/src/pages/PartnerProfile.vue:60
 #: frontend/src/pages/PartnerProfile.vue:107
 #: seminary/alumni/doctype/alumni_profile/alumni_profile.json:173
@@ -11028,7 +11040,7 @@ msgid "Communication Trigger Condition"
 msgstr ""
 
 #. Name of a DocType
-#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:66
+#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:76
 msgid "Communication Trigger Recipient"
 msgstr ""
 
@@ -11616,7 +11628,7 @@ msgstr ""
 msgid "Confirmation links are valid for a short time. Open Preferences in the portal and send yourself a new one."
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:425
+#: frontend/src/pages/CommunicationPreferences.vue:431
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Confirmation sent. Open the link in that message."
 msgstr ""
@@ -11624,7 +11636,7 @@ msgstr ""
 #. Label of the confirmed (Check) field in DocType 'Chapel'
 #. Option for the 'Status' (Select) field in DocType 'Oral Activity Meeting'
 #: frontend/src/components/OralActivityMeetings.vue:146
-#: frontend/src/pages/CommunicationPreferences.vue:173
+#: frontend/src/pages/CommunicationPreferences.vue:179
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 #: seminary/public/frontend/assets/OralActivityMeetings-CdIp7tqL.js:1
 #: seminary/seminary/doctype/chapel/chapel.json:64
@@ -11701,7 +11713,7 @@ msgstr ""
 msgid "Congregation size"
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:264
+#: frontend/src/pages/CommunicationPreferences.vue:270
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Connect Telegram"
 msgstr ""
@@ -12540,12 +12552,12 @@ msgstr ""
 msgid "Could not save placement."
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:399
+#: frontend/src/pages/CommunicationPreferences.vue:405
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Could not save that address."
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:328
+#: frontend/src/pages/CommunicationPreferences.vue:334
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Could not save that choice"
 msgstr ""
@@ -12963,8 +12975,8 @@ msgstr ""
 #. Label of a field in the student-applicant Web Form
 #: frontend/src/components/ProfileModal.vue:60
 #: frontend/src/pages/AlumniProfile.vue:80
-#: frontend/src/pages/CommunicationPreferences.vue:123
-#: frontend/src/pages/CommunicationPreferences.vue:127
+#: frontend/src/pages/CommunicationPreferences.vue:129
+#: frontend/src/pages/CommunicationPreferences.vue:133
 #: seminary/alumni/doctype/alumni_profile/alumni_profile.json:178
 #: seminary/fixtures/custom_field.json:146
 #: seminary/partner/doctype/partner_organization/partner_organization.json:242
@@ -13442,7 +13454,7 @@ msgid "Course Lesson"
 msgstr ""
 
 #. Name of a DocType
-#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:50
+#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:59
 msgid "Course Lesson Caption"
 msgstr ""
 
@@ -16688,12 +16700,12 @@ msgstr ""
 msgid "Directory entry"
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:66
+#: frontend/src/pages/CommunicationPreferences.vue:72
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Directory information"
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:325
+#: frontend/src/pages/CommunicationPreferences.vue:331
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Directory information saved"
 msgstr ""
@@ -17206,8 +17218,8 @@ msgstr ""
 #. Trigger Recipient'
 #. Label of the document_field (Data) field in DocType 'Communication Trigger
 #. Recipient'
-#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:21
-#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:48
+#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:22
+#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:49
 msgid "Document Field"
 msgstr ""
 
@@ -17459,7 +17471,7 @@ msgstr ""
 #: seminary/seminary/doctype/bulk_course_enrollment_result/bulk_course_enrollment_result.json:54
 #: seminary/seminary/doctype/competency_assessment/competency_assessment.json:85
 #: seminary/seminary/doctype/competency_framework/competency_framework.json:71
-#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:40
+#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:41
 #: seminary/seminary/doctype/culminating_project_submission/culminating_project_submission.json:37
 #: seminary/seminary/doctype/partner_transcript_import_batch/partner_transcript_import_batch.json:45
 #: seminary/seminary/doctype/person_import_batch/person_import_batch.json:38
@@ -17484,7 +17496,7 @@ msgstr ""
 
 #. Description of the 'Status' (Select) field in DocType 'Course Lesson
 #. Caption'
-#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:43
+#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:44
 msgid "Draft captions are machine-generated. Students see them labelled as such until an instructor reviews them."
 msgstr ""
 
@@ -17531,7 +17543,7 @@ msgstr ""
 msgid "Draft → Dry-Run Clean (validation passed or overridden) → Committing (async) → Committed (submitted)."
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:55
+#: frontend/src/components/CaptionsEditor.vue:57
 msgid "Drafts captions from the speech in the video. Students see them labelled as machine-generated until you review them and mark them reviewed."
 msgstr ""
 
@@ -18037,7 +18049,7 @@ msgid "Earned {0} credits in {2}; {1} required."
 msgstr ""
 
 #: frontend/src/components/AssignmentViewers/CommentSidebar.vue:86
-#: frontend/src/components/CaptionsEditor.vue:25
+#: frontend/src/components/CaptionsEditor.vue:27
 #: frontend/src/components/CompetencyStudentPane.vue:144
 #: frontend/src/components/CourseCardOverlay.vue:66
 #: frontend/src/components/DiscussionReplies.vue:30
@@ -18156,11 +18168,11 @@ msgstr ""
 msgid "Edit and Publish"
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:76
+#: frontend/src/components/CaptionsEditor.vue:78
 msgid "Edit captions"
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:23
+#: frontend/src/components/CaptionsEditor.vue:25
 #, python-brace-format
 msgid "Edit captions: {0}"
 msgstr ""
@@ -19083,7 +19095,7 @@ msgstr ""
 msgid "Enter amount"
 msgstr ""
 
-#: seminary/seminary/comms.py:1311
+#: seminary/seminary/comms.py:1337
 msgid "Enter an address."
 msgstr ""
 
@@ -20225,7 +20237,7 @@ msgstr ""
 #. Recipient'
 #. Option for the 'Status' (Select) field in DocType 'Student Graduation
 #. Requirement'
-#: frontend/src/components/CaptionsEditor.vue:70
+#: frontend/src/components/CaptionsEditor.vue:72
 #: frontend/src/components/OralActivityMeetings.vue:147
 #: seminary/partner/doctype/partner_organization/partner_organization.json:288
 #: seminary/public/frontend/assets/OralActivityMeetings-CdIp7tqL.js:1
@@ -21759,7 +21771,7 @@ msgstr ""
 msgid "General description of the competency, shown to students in the course outline."
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:63
+#: frontend/src/components/CaptionsEditor.vue:65
 msgid "Generate"
 msgstr ""
 
@@ -21767,7 +21779,7 @@ msgstr ""
 msgid "Generate Charges"
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:53
+#: frontend/src/components/CaptionsEditor.vue:55
 msgid "Generate captions"
 msgstr ""
 
@@ -21791,7 +21803,7 @@ msgstr ""
 msgid "Generated on"
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:69
+#: frontend/src/components/CaptionsEditor.vue:71
 msgid "Generating…"
 msgstr ""
 
@@ -21870,7 +21882,7 @@ msgstr ""
 msgid "Get Students fills this list. Untick anyone who should not be enrolled."
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:87
+#: frontend/src/pages/CommunicationPreferences.vue:93
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Get a notification on this phone or computer when a message arrives. Which messages reach your devices follows the Push choices above."
 msgstr ""
@@ -24836,7 +24848,7 @@ msgstr ""
 msgid "Include instructor as leader of each cohort"
 msgstr ""
 
-#: seminary/seminary/comms.py:1321
+#: seminary/seminary/comms.py:1347
 msgid "Include the country code, e.g. +15551234567."
 msgstr ""
 
@@ -25357,7 +25369,7 @@ msgstr ""
 msgid "Instructor folder {0} of {1} was not bundled: it is not shared with you."
 msgstr ""
 
-#: seminary/seminary/comms.py:2067
+#: seminary/seminary/comms.py:2093
 msgid "Instructor not found."
 msgstr ""
 
@@ -26743,7 +26755,7 @@ msgstr ""
 #: seminary/seminary/doctype/allowed_graduation_document/allowed_graduation_document.json:36
 #: seminary/seminary/doctype/application_fee_window/application_fee_window.json:16
 #: seminary/seminary/doctype/cohort_reaction_type/cohort_reaction_type.json:22
-#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:26
+#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:27
 #: seminary/seminary/doctype/oral_speaker/oral_speaker.json:21
 #: seminary/seminary/doctype/rubric_scale_level/rubric_scale_level.json:17
 #: seminary/seminary/doctype/web_meeting_account/web_meeting_account.json:21
@@ -26751,7 +26763,7 @@ msgstr ""
 msgid "Label"
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:40
+#: frontend/src/components/CaptionsEditor.vue:42
 msgid "Label (optional)"
 msgstr ""
 
@@ -26817,7 +26829,7 @@ msgstr ""
 #. Label of the language (Data) field in DocType 'Oral Recording'
 #. Label of the language (Link) field in DocType 'Person Import Row'
 #. Label of the language (Link) field in DocType 'Website Language'
-#: frontend/src/components/CaptionsEditor.vue:38
+#: frontend/src/components/CaptionsEditor.vue:40
 #: frontend/src/components/ProfileModal.vue:107
 #: frontend/src/components/ProfileModal.vue:108
 #: frontend/src/components/ProfileModal.vue:220
@@ -26833,7 +26845,7 @@ msgstr ""
 #: seminary/seminary/doctype/caption_request/caption_request.json:32
 #: seminary/seminary/doctype/communication_log/communication_log.json:167
 #: seminary/seminary/doctype/communication_template_version/communication_template_version.json:28
-#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:17
+#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:18
 #: seminary/seminary/doctype/oral_recording/oral_recording.json:103
 #: seminary/seminary/doctype/person_import_row/person_import_row.json:118
 #: seminary/seminary/doctype/website_language/website_language.json:15
@@ -26851,7 +26863,7 @@ msgstr ""
 msgid "Language code (optional)"
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:60
+#: frontend/src/components/CaptionsEditor.vue:62
 msgid "Language spoken"
 msgstr ""
 
@@ -28372,7 +28384,7 @@ msgstr ""
 
 #: frontend/src/components/ActivityOutcomesPanel.vue:24
 #: frontend/src/components/AssignmentViewers/VideoPlayer.vue:9
-#: frontend/src/components/CaptionsEditor.vue:81
+#: frontend/src/components/CaptionsEditor.vue:83
 #: frontend/src/components/CohortMeetings.vue:41
 #: frontend/src/components/CommunityPassagePicker.vue:31
 #: frontend/src/components/CommunityPassagePicker.vue:59
@@ -28720,8 +28732,12 @@ msgstr ""
 msgid "MRK"
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:20
+#: frontend/src/components/CaptionsEditor.vue:21
 msgid "Machine-generated"
+msgstr ""
+
+#: frontend/src/components/CaptionsEditor.vue:21
+msgid "Machine-translated"
 msgstr ""
 
 #: frontend/src/pages/ProgramAudit.vue:401
@@ -28779,7 +28795,7 @@ msgstr ""
 msgid "Mailing Labels (PDF)"
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:92
+#: frontend/src/pages/CommunicationPreferences.vue:98
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Mailing address"
 msgstr ""
@@ -29141,7 +29157,7 @@ msgstr ""
 msgid "Mark prayer answered"
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:28
+#: frontend/src/components/CaptionsEditor.vue:30
 msgid "Mark reviewed"
 msgstr ""
 
@@ -31458,11 +31474,11 @@ msgstr ""
 msgid "New library lesson"
 msgstr ""
 
-#: seminary/seminary/comms.py:2096
+#: seminary/seminary/comms.py:2122
 msgid "New message from the portal"
 msgstr ""
 
-#: seminary/seminary/comms.py:2096 seminary/seminary/web_push.py:150
+#: seminary/seminary/comms.py:2122 seminary/seminary/web_push.py:150
 #, python-brace-format
 msgid "New message from {0}"
 msgstr ""
@@ -31623,11 +31639,11 @@ msgstr ""
 msgid "No PDF attached."
 msgstr ""
 
-#: seminary/seminary/comms.py:2554
+#: seminary/seminary/comms.py:2580
 msgid "No Person is linked to your account."
 msgstr ""
 
-#: seminary/seminary/comms.py:1000
+#: seminary/seminary/comms.py:1025
 msgid "No Person record is linked to your account."
 msgstr ""
 
@@ -31689,7 +31705,7 @@ msgstr ""
 msgid "No adapter registered for provider {0}."
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:219
+#: frontend/src/pages/CommunicationPreferences.vue:225
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "No addresses on file."
 msgstr ""
@@ -32060,6 +32076,11 @@ msgstr ""
 #: seminary/seminary/school_meetings.py:79
 #, python-brace-format
 msgid "No installed app offers meetings on {0}."
+msgstr ""
+
+#: seminary/seminary/doctype/communication_trigger/communication_trigger.py:31
+#, python-brace-format
+msgid "No installed app offers the audience {0}."
 msgstr ""
 
 #: frontend/src/pages/PartnerInterns.vue:9
@@ -32439,7 +32460,7 @@ msgstr ""
 msgid "No replies found."
 msgstr ""
 
-#: seminary/seminary/comms.py:2693
+#: seminary/seminary/comms.py:2719
 #, python-brace-format
 msgid "No response to '{0}' ({1}) after {2} day(s). Follow up manually."
 msgstr ""
@@ -32942,7 +32963,7 @@ msgstr ""
 msgid "Not checked."
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:179
+#: frontend/src/pages/CommunicationPreferences.vue:185
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Not confirmed"
 msgstr ""
@@ -32965,7 +32986,7 @@ msgstr ""
 
 #: frontend/src/pages/Internship.vue:9
 #: seminary/public/frontend/assets/Internship-D9UuyHxV.js:1
-#: seminary/seminary/captions.py:115 seminary/seminary/oral.py:163
+#: seminary/seminary/captions.py:118 seminary/seminary/oral.py:163
 msgid "Not found."
 msgstr ""
 
@@ -33095,13 +33116,13 @@ msgstr ""
 #: seminary/seminary/api.py:308 seminary/seminary/api.py:596
 #: seminary/seminary/api.py:832 seminary/seminary/api.py:2775
 #: seminary/seminary/caption_files.py:77 seminary/seminary/caption_files.py:171
-#: seminary/seminary/captions.py:59 seminary/seminary/captions.py:107
+#: seminary/seminary/captions.py:62 seminary/seminary/captions.py:110
 #: seminary/seminary/cbe_api.py:87 seminary/seminary/cbe_api.py:2166
 #: seminary/seminary/cbe_api.py:2737 seminary/seminary/cbe_api.py:2999
-#: seminary/seminary/cbe_api.py:3017 seminary/seminary/comms.py:997
-#: seminary/seminary/comms.py:1143 seminary/seminary/comms.py:1296
-#: seminary/seminary/comms.py:1389 seminary/seminary/comms.py:1426
-#: seminary/seminary/comms.py:2022 seminary/seminary/disciplinary.py:214
+#: seminary/seminary/cbe_api.py:3017 seminary/seminary/comms.py:1022
+#: seminary/seminary/comms.py:1168 seminary/seminary/comms.py:1322
+#: seminary/seminary/comms.py:1415 seminary/seminary/comms.py:1452
+#: seminary/seminary/comms.py:2048 seminary/seminary/disciplinary.py:214
 #: seminary/seminary/doctype/course_folder/course_folder.py:733
 #: seminary/seminary/doctype/culminating_project/culminating_project.py:400
 #: seminary/seminary/events.py:143 seminary/seminary/events.py:196
@@ -34374,7 +34395,7 @@ msgstr ""
 msgid "Only images, PDF, or Word documents are allowed."
 msgstr ""
 
-#: seminary/seminary/captions.py:46
+#: seminary/seminary/captions.py:49
 msgid "Only instructors can generate captions."
 msgstr ""
 
@@ -34440,7 +34461,7 @@ msgstr ""
 msgid "Only someone with the {0} role can countersign this agreement."
 msgstr ""
 
-#: seminary/seminary/comms.py:1899
+#: seminary/seminary/comms.py:1925
 msgid "Only staff can message all students."
 msgstr ""
 
@@ -34500,7 +34521,7 @@ msgstr ""
 msgid "Only teaching staff can see disciplinary history."
 msgstr ""
 
-#: seminary/seminary/library.py:668
+#: seminary/seminary/library.py:669
 msgid "Only teaching staff can use the library."
 msgstr ""
 
@@ -34985,7 +35006,7 @@ msgstr ""
 msgid "Opens the chapter without its prerequisites and, in a competency-based section, without the previous self-assessment."
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:267
+#: frontend/src/pages/CommunicationPreferences.vue:273
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Opens the seminary bot in Telegram; press Start to link this account."
 msgstr ""
@@ -37549,7 +37570,7 @@ msgstr ""
 msgid "Pick an internship type."
 msgstr ""
 
-#: seminary/seminary/comms.py:1910
+#: seminary/seminary/comms.py:1936
 msgid "Pick at least one recipient."
 msgstr ""
 
@@ -38465,7 +38486,7 @@ msgstr ""
 msgid "Postal address for printed letters and mailing labels. The country comes from the Person's Country above."
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:120
+#: frontend/src/pages/CommunicationPreferences.vue:126
 #: frontend/src/pages/PartnerProfile.vue:62
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 #: seminary/public/frontend/assets/PartnerProfile-oFLI34QR.js:1
@@ -38541,7 +38562,7 @@ msgstr ""
 msgid "Preferences"
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:371
+#: frontend/src/pages/CommunicationPreferences.vue:377
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Preferences saved"
 msgstr ""
@@ -38863,7 +38884,7 @@ msgstr ""
 
 #. Label of the is_primary (Check) field in DocType 'Person Channel Address'
 #. Label of the primary_color (Color) field in DocType 'Website Branding'
-#: frontend/src/pages/CommunicationPreferences.vue:155
+#: frontend/src/pages/CommunicationPreferences.vue:161
 #: frontend/src/pages/PartnerPeople.vue:19
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 #: seminary/public/frontend/assets/PartnerPeople-CqpfEhE_.js:1
@@ -40034,7 +40055,7 @@ msgstr ""
 msgid "Provide a From Number or a Messaging Service SID for Twilio."
 msgstr ""
 
-#: seminary/seminary/comms.py:2433
+#: seminary/seminary/comms.py:2459
 msgid "Provide a message or pick a template."
 msgstr ""
 
@@ -41327,11 +41348,11 @@ msgstr ""
 
 #. Label of the recipient_type (Select) field in DocType 'Communication Trigger
 #. Recipient'
-#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:20
+#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:21
 msgid "Recipient Type"
 msgstr ""
 
-#: seminary/seminary/doctype/communication_trigger/communication_trigger.py:28
+#: seminary/seminary/doctype/communication_trigger/communication_trigger.py:34
 #, python-brace-format
 msgid "Recipient field {0} does not exist on {1}."
 msgstr ""
@@ -42495,7 +42516,7 @@ msgstr ""
 #: frontend/src/components/extensions/ReadingsTab.vue:69
 #: frontend/src/pages/ActivityGroupWork.vue:106
 #: frontend/src/pages/ActivityGroupWork.vue:197
-#: frontend/src/pages/CommunicationPreferences.vue:213
+#: frontend/src/pages/CommunicationPreferences.vue:219
 #: frontend/src/pages/CourseAssessment.vue:235
 #: frontend/src/pages/CourseAssessment.vue:298
 #: frontend/src/pages/CourseForm.vue:99 frontend/src/pages/Inbox.vue:292
@@ -42543,7 +42564,7 @@ msgstr ""
 msgid "Remove Waiver"
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:30
+#: frontend/src/components/CaptionsEditor.vue:32
 msgid "Remove captions"
 msgstr ""
 
@@ -42635,7 +42656,7 @@ msgstr ""
 msgid "Remove {0} selected orphan requirement(s) from the student snapshot?"
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:450
+#: frontend/src/pages/CommunicationPreferences.vue:456
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 #, python-brace-format
 msgid "Remove {0}?"
@@ -42989,7 +43010,7 @@ msgstr ""
 msgid "Reported by external tool"
 msgstr ""
 
-#: seminary/seminary/comms.py:2305
+#: seminary/seminary/comms.py:2331
 msgid "Reported by provider webhook."
 msgstr ""
 
@@ -44038,7 +44059,7 @@ msgstr ""
 #. Plan'
 #. Option for the 'Admission Mode' (Select) field in DocType 'Program'
 #: seminary/seminary/doctype/cohort_content_flag/cohort_content_flag.json:87
-#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:40
+#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:41
 #: seminary/seminary/doctype/personal_development_plan/personal_development_plan.json:80
 #: seminary/seminary/doctype/program/program.json:621
 msgid "Reviewed"
@@ -44291,8 +44312,8 @@ msgstr ""
 #: seminary/public/frontend/assets/CbeOverview-BroCEa3L.js:1
 #: seminary/seminary/doctype/chapel_team/chapel_team.json:25
 #: seminary/seminary/doctype/cohort_membership/cohort_membership.json:57
-#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:21
-#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:29
+#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:22
+#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:30
 #: seminary/seminary/doctype/culminating_project_milestone_signoff/culminating_project_milestone_signoff.json:55
 #: seminary/seminary/doctype/portal_messaging_rule/portal_messaging_rule.json:39
 #: seminary/seminary/doctype/prerequisite_override_role/prerequisite_override_role.json:15
@@ -45241,7 +45262,7 @@ msgstr ""
 msgid "Save anyway"
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:94
+#: frontend/src/components/CaptionsEditor.vue:96
 msgid "Save captions"
 msgstr ""
 
@@ -47260,7 +47281,7 @@ msgstr ""
 msgid "Send all grades and close the course? This finalizes grades on the transcript and cannot be undone."
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:206
+#: frontend/src/pages/CommunicationPreferences.vue:212
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Send confirmation"
 msgstr ""
@@ -47812,6 +47833,12 @@ msgstr ""
 msgid "Set when the reaction is on a reply rather than the post itself."
 msgstr ""
 
+#. Description of the 'Translated' (Check) field in DocType 'Course Lesson
+#. Caption'
+#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:48
+msgid "Set when these captions were made by translating other captions. A draft translation is labelled machine-translated."
+msgstr ""
+
 #. Description of the 'Suggested' (Check) field in DocType 'Disciplinary
 #. Incident Action'
 #: seminary/seminary/doctype/disciplinary_incident_action/disciplinary_incident_action.json:38
@@ -48205,7 +48232,7 @@ msgstr ""
 msgid "Show in Directory"
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:198
+#: frontend/src/pages/CommunicationPreferences.vue:204
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Show in alumni directory"
 msgstr ""
@@ -49516,7 +49543,7 @@ msgstr ""
 #. Label of the state (Data) field in DocType 'Partner Organization Location'
 #. Label of the state (Data) field in DocType 'Person'
 #. Label of the state (Data) field in DocType 'Person Import Row'
-#: frontend/src/pages/CommunicationPreferences.vue:115
+#: frontend/src/pages/CommunicationPreferences.vue:121
 #: frontend/src/pages/PartnerProfile.vue:61
 #: frontend/src/pages/PartnerProfile.vue:108
 #: seminary/alumni/doctype/alumni_profile/alumni_profile.json:224
@@ -49688,7 +49715,7 @@ msgstr ""
 #: seminary/seminary/doctype/competency_assessment/competency_assessment.json:84
 #: seminary/seminary/doctype/competency_framework/competency_framework.json:70
 #: seminary/seminary/doctype/competency_result/competency_result.json:84
-#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:39
+#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:40
 #: seminary/seminary/doctype/course_schedule/course_schedule.js:242
 #: seminary/seminary/doctype/course_schedule/course_schedule.js:401
 #: seminary/seminary/doctype/course_schedule/course_schedule.json:410
@@ -52407,7 +52434,7 @@ msgstr ""
 msgid "Telegram"
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:274
+#: frontend/src/pages/CommunicationPreferences.vue:280
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Telegram connected."
 msgstr ""
@@ -52449,7 +52476,7 @@ msgid "Template Version"
 msgstr ""
 
 #: seminary/seminary/comms.py:284
-#: seminary/seminary/doctype/communication_trigger/communication_trigger.py:35
+#: seminary/seminary/doctype/communication_trigger/communication_trigger.py:41
 #, python-brace-format
 msgid "Template {0} has no version for channel {1}."
 msgstr ""
@@ -53227,11 +53254,11 @@ msgstr ""
 msgid "The captions changed while you were editing them. Open them again."
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:129
+#: frontend/src/components/CaptionsEditor.vue:131
 msgid "The captions could not be opened."
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:145
+#: frontend/src/components/CaptionsEditor.vue:147
 msgid "The captions could not be saved."
 msgstr ""
 
@@ -54461,7 +54488,7 @@ msgstr ""
 msgid "The scale that defines the proficiency levels and the dimensions (for example knowledge, character, craft) used everywhere in this framework."
 msgstr ""
 
-#: seminary/seminary/library.py:469
+#: seminary/seminary/library.py:470
 #, python-brace-format
 msgid "The school added {0} to {1}: {2} It follows its chapter's release date and prerequisites, and counts when a chapter must be completed."
 msgstr ""
@@ -54475,7 +54502,7 @@ msgstr ""
 msgid "The school has no meeting account set up."
 msgstr ""
 
-#: seminary/seminary/comms.py:1302
+#: seminary/seminary/comms.py:1328
 msgid "The school keeps this address. Ask the registrar to change it."
 msgstr ""
 
@@ -54488,7 +54515,7 @@ msgstr ""
 msgid "The school requires this lesson, so it can't be deleted."
 msgstr ""
 
-#: seminary/seminary/library.py:288 seminary/seminary/library.py:382
+#: seminary/seminary/library.py:288 seminary/seminary/library.py:383
 msgid "The school requires this lesson, so it can't be detached from the library."
 msgstr ""
 
@@ -54763,7 +54790,7 @@ msgstr ""
 msgid "The time limit has passed"
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:314
+#: frontend/src/pages/CommunicationPreferences.vue:320
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "The time zone could not be saved"
 msgstr ""
@@ -55559,11 +55586,11 @@ msgstr ""
 msgid "This changes the section's default room (logged in the room-change history). To put a single meeting in a different room, set its Room on the Meeting Dates grid instead — per-meeting overrides aren't recorded in that log."
 msgstr ""
 
-#: seminary/seminary/comms.py:2087
+#: seminary/seminary/comms.py:2113
 msgid "This channel isn't available right now."
 msgstr ""
 
-#: seminary/seminary/comms.py:2081
+#: seminary/seminary/comms.py:2107
 msgid "This channel isn't available."
 msgstr ""
 
@@ -55875,12 +55902,12 @@ msgstr ""
 msgid "This instructor has no User linked. Until one is set they cannot grade, edit outlines or record attendance in the portal."
 msgstr ""
 
-#: seminary/seminary/comms.py:2090
+#: seminary/seminary/comms.py:2116
 #, python-brace-format
 msgid "This instructor has no {0} address."
 msgstr ""
 
-#: seminary/seminary/comms.py:2071
+#: seminary/seminary/comms.py:2097
 msgid "This instructor isn't accepting student messages."
 msgstr ""
 
@@ -56070,7 +56097,7 @@ msgstr ""
 msgid "This lesson is not part of a SCORM package."
 msgstr ""
 
-#: seminary/seminary/library.py:380
+#: seminary/seminary/library.py:381
 msgid "This lesson isn't from the library."
 msgstr ""
 
@@ -56180,7 +56207,7 @@ msgstr ""
 msgid "This merge is the registrar's: one of these records is an applicant, student, instructor, alum or staff member, or an organisation."
 msgstr ""
 
-#: seminary/seminary/comms.py:2028
+#: seminary/seminary/comms.py:2054
 msgid "This message can't be replied to."
 msgstr ""
 
@@ -57062,7 +57089,7 @@ msgstr ""
 msgid "Time zone"
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:312
+#: frontend/src/pages/CommunicationPreferences.vue:318
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Time zone saved"
 msgstr ""
@@ -58058,6 +58085,11 @@ msgstr ""
 msgid "Transferred"
 msgstr ""
 
+#. Label of the translated (Check) field in DocType 'Course Lesson Caption'
+#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:51
+msgid "Translated"
+msgstr ""
+
 #. Label of the trigger_name (Data) field in DocType 'Communication Trigger'
 #: seminary/seminary/doctype/communication_trigger/communication_trigger.json:28
 msgid "Trigger Name"
@@ -58499,12 +58531,12 @@ msgstr ""
 msgid "Unknown book '{0}'. Try a standard abbreviation like Jn, Sl, Rm, Ap."
 msgstr ""
 
-#: seminary/seminary/comms.py:1328
+#: seminary/seminary/comms.py:1354
 #, python-brace-format
 msgid "Unknown category {0}."
 msgstr ""
 
-#: seminary/seminary/comms.py:1315 seminary/seminary/person.py:271
+#: seminary/seminary/comms.py:1341 seminary/seminary/person.py:271
 #, python-brace-format
 msgid "Unknown channel {0}."
 msgstr ""
@@ -58536,7 +58568,7 @@ msgstr ""
 msgid "Unknown group of people."
 msgstr ""
 
-#: seminary/seminary/comms.py:1261
+#: seminary/seminary/comms.py:1287
 #, python-brace-format
 msgid "Unknown language {0}."
 msgstr ""
@@ -58790,7 +58822,7 @@ msgstr ""
 msgid "Upload"
 msgstr ""
 
-#: frontend/src/components/CaptionsEditor.vue:46
+#: frontend/src/components/CaptionsEditor.vue:48
 msgid "Upload .vtt file"
 msgstr ""
 
@@ -58916,7 +58948,7 @@ msgstr ""
 
 #: frontend/src/components/Assignment.vue:137
 #: frontend/src/components/Assignment.vue:435
-#: frontend/src/components/CaptionsEditor.vue:46
+#: frontend/src/components/CaptionsEditor.vue:48
 #: frontend/src/components/CareerProfileFields.vue:58
 #: frontend/src/components/DiscussionActivity.vue:84
 #: frontend/src/components/DiscussionActivity.vue:252
@@ -59143,8 +59175,8 @@ msgstr ""
 #. Label of a Sidebar Item
 #: seminary/alumni/doctype/alumni_profile/alumni_profile.json:54
 #: seminary/seminary/doctype/assignment_submission/assignment_submission.json:180
-#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:21
-#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:38
+#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:22
+#: seminary/seminary/doctype/communication_trigger_recipient/communication_trigger_recipient.json:39
 #: seminary/seminary/doctype/course_schedule_instructors/course_schedule_instructors.json:34
 #: seminary/seminary/doctype/discussion_read_state/discussion_read_state.json:21
 #: seminary/seminary/doctype/discussion_submission/discussion_submission.json:62
@@ -59442,7 +59474,7 @@ msgstr ""
 #. Activity'
 #. Label of the video (Data) field in DocType 'Caption Request'
 #. Option for the 'Content Type' (Select) field in DocType 'Course Activity'
-#: frontend/src/components/CaptionsEditor.vue:58
+#: frontend/src/components/CaptionsEditor.vue:60
 #: frontend/src/components/LessonContent.vue:8
 #: frontend/src/pages/AssignmentForm.vue:53
 #: frontend/src/pages/AssignmentForm.vue:383
@@ -59916,7 +59948,7 @@ msgstr ""
 msgid "We have your request. Our registrar will write to your new email."
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:253
+#: frontend/src/pages/CommunicationPreferences.vue:259
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "We send a short message to confirm a new address reaches you. Phone numbers need the country code."
 msgstr ""
@@ -59977,7 +60009,7 @@ msgstr ""
 msgid "Webhook registered"
 msgstr ""
 
-#: seminary/seminary/comms.py:2159
+#: seminary/seminary/comms.py:2185
 msgid "Webhook rejected."
 msgstr ""
 
@@ -60299,7 +60331,7 @@ msgid "What the meeting provider reported after one school meeting: who joined, 
 msgstr ""
 
 #. Description of the 'Label' (Data) field in DocType 'Course Lesson Caption'
-#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:22
+#: seminary/seminary/doctype/course_lesson_caption/course_lesson_caption.json:23
 msgid "What the player's caption menu shows. Leave blank to use the language's name."
 msgstr ""
 
@@ -60317,7 +60349,7 @@ msgstr ""
 msgid "What the school may show about this student outside the staff. The student can withhold an item on the portal, or ask the registrar to."
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:69
+#: frontend/src/pages/CommunicationPreferences.vue:75
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "What the school may show about you outside its staff: in the alumni directory, on public pages and when someone checks your transcript. Untick an item to withhold it. It stays in your records either way."
 msgstr ""
@@ -60873,7 +60905,7 @@ msgstr ""
 msgid "Where the navbar's Portal link takes signed-in users. Leave empty to hide the link."
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:95
+#: frontend/src/pages/CommunicationPreferences.vue:101
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Where the seminary sends printed letters."
 msgstr ""
@@ -61470,7 +61502,7 @@ msgid "Withdrawn."
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Student Directory Item'
-#: frontend/src/pages/CommunicationPreferences.vue:80
+#: frontend/src/pages/CommunicationPreferences.vue:86
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 #: seminary/seminary/doctype/student_directory_item/student_directory_item.json:29
 msgid "Withheld"
@@ -61627,8 +61659,8 @@ msgstr ""
 #: frontend/src/components/ContactChannelIcons.vue:104
 #: seminary/alumni/api.py:488
 #: seminary/public/frontend/assets/ContactChannelIcons-Dccl61L_.js:1
-#: seminary/seminary/comms.py:1882 seminary/seminary/comms.py:2014
-#: seminary/seminary/comms.py:2058
+#: seminary/seminary/comms.py:1908 seminary/seminary/comms.py:2040
+#: seminary/seminary/comms.py:2084
 msgid "Write a message first."
 msgstr ""
 
@@ -61643,7 +61675,7 @@ msgstr ""
 msgid "Write a note"
 msgstr ""
 
-#: seminary/seminary/comms.py:2616
+#: seminary/seminary/comms.py:2642
 msgid "Write a reply first."
 msgstr ""
 
@@ -61882,7 +61914,7 @@ msgstr ""
 msgid "You act for"
 msgstr ""
 
-#: seminary/seminary/comms.py:1345
+#: seminary/seminary/comms.py:1371
 #, python-brace-format
 msgid "You already have {0} {1} addresses."
 msgstr ""
@@ -62046,7 +62078,7 @@ msgstr ""
 msgid "You are the primary contact. If nobody else is active, staff will be asked to review the organization."
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:140
+#: frontend/src/pages/CommunicationPreferences.vue:146
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "You can add your own addresses here. The ones the school keeps on file stay as they are — ask the registrar to change those."
 msgstr ""
@@ -62197,7 +62229,7 @@ msgstr ""
 msgid "You can specify courses per program track"
 msgstr ""
 
-#: seminary/seminary/comms.py:1313
+#: seminary/seminary/comms.py:1339
 #, python-brace-format
 msgid "You can't add an address for {0}."
 msgstr ""
@@ -62210,12 +62242,12 @@ msgstr ""
 msgid "You can't change your reference after you send it."
 msgstr ""
 
-#: seminary/seminary/comms.py:2075
+#: seminary/seminary/comms.py:2101
 msgid "You can't message this instructor."
 msgstr ""
 
-#: seminary/seminary/comms.py:1913 seminary/seminary/comms.py:1920
-#: seminary/seminary/comms.py:2030
+#: seminary/seminary/comms.py:1939 seminary/seminary/comms.py:1946
+#: seminary/seminary/comms.py:2056
 msgid "You can't message this recipient."
 msgstr ""
 
@@ -62873,7 +62905,7 @@ msgstr ""
 msgid "Your communication preferences"
 msgstr ""
 
-#: frontend/src/pages/CommunicationPreferences.vue:137
+#: frontend/src/pages/CommunicationPreferences.vue:143
 #: seminary/public/frontend/assets/CommunicationPreferences-BDxekWqH.js:1
 msgid "Your contact addresses"
 msgstr ""
@@ -63043,7 +63075,7 @@ msgstr ""
 msgid "Your paper is in. The questions for your oral defense are being prepared; this page will tell you when it opens. Until then the assignment is incomplete."
 msgstr ""
 
-#: seminary/seminary/comms.py:1304
+#: seminary/seminary/comms.py:1330
 msgid "Your primary address can't be changed here."
 msgstr ""
 
@@ -64803,9 +64835,14 @@ msgstr ""
 
 #: frontend/src/components/RichTextVideo.vue:72 frontend/src/utils/embed.js:93
 #: seminary/public/frontend/assets/frappe-ui-CEjpYY_X.js:119
-#: seminary/seminary/captions.py:36
+#: seminary/seminary/captions.py:40
 #, python-brace-format
 msgid "{0} (machine-generated)"
+msgstr ""
+
+#: seminary/seminary/captions.py:39
+#, python-brace-format
+msgid "{0} (machine-translated)"
 msgstr ""
 
 #: frontend/src/components/Modals/AbsenceDecisionModal.vue:11
@@ -66167,7 +66204,7 @@ msgstr ""
 msgid "{0} videos have only machine-generated captions. Review them, then mark them reviewed."
 msgstr ""
 
-#: seminary/seminary/library.py:608
+#: seminary/seminary/library.py:609
 #, python-brace-format
 msgid "{0} was changed in the library"
 msgstr ""
@@ -66255,7 +66292,7 @@ msgstr ""
 msgid "{0}, group meeting {1}"
 msgstr ""
 
-#: seminary/seminary/library.py:609
+#: seminary/seminary/library.py:610
 #, python-brace-format
 msgid "{0}, placed in {1}, was changed in the library: {2}."
 msgstr ""

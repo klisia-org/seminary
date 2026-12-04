@@ -160,6 +160,9 @@ def _resolve_recipient(recipient, doc):
 
 		return [(person_spine.ensure_person(user=u), None) for u in get_role_users(recipient.role)]
 
+	if recipient.recipient_type == "Audience":
+		return [(person, None) for person in audience_members(recipient.audience, doc) or []]
+
 	# Document Field
 	value = doc.get(recipient.document_field)
 	if not value:
@@ -177,3 +180,46 @@ def _resolve_recipient(recipient, doc):
 		return []
 	# Plain Data field: treat as an email address, match a Person if we can.
 	return [(person_spine.find_person(email=value), value)]
+
+
+# ---------------------------------------------------------------- audiences (privatedocs p034)
+
+
+def audience_providers():
+	"""Every installed app's audiences: [{"value", "label"}] from `seminary_trigger_audiences`."""
+	out, seen = [], set()
+	for path in frappe.get_hooks("seminary_trigger_audiences") or []:
+		try:
+			rows = frappe.get_attr(path)() or []
+		except Exception:
+			frappe.log_error(title=f"Trigger audiences from {path} failed")
+			continue
+		for row in rows:
+			value = str((row or {}).get("value") or "").strip()
+			if value and value not in seen:
+				seen.add(value)
+				out.append({"value": value, "label": str(row.get("label") or value)})
+	return out
+
+
+@frappe.whitelist()
+def audience_options():
+	"""The audiences a trigger may be aimed at, for the recipient grid."""
+	frappe.has_permission("Communication Trigger", "read", throw=True)
+	return audience_providers()
+
+
+def audience_members(value, doc=None):
+	"""The Person names in an audience, from the first `seminary_trigger_audience_members` hook that
+	claims the value; None when no installed app does."""
+	if not value:
+		return None
+	for path in frappe.get_hooks("seminary_trigger_audience_members") or []:
+		try:
+			members = frappe.get_attr(path)(value, doc)
+		except Exception:
+			frappe.log_error(title=f"Trigger audience members from {path} failed")
+			continue
+		if members is not None:
+			return list(members)
+	return None
