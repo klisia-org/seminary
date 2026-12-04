@@ -23,6 +23,7 @@ SUBMISSION_DOCTYPE = {
 	"Assignment": "Assignment Submission",
 	"Discussion": "Discussion Submission",
 	"Oral": "Oral Activity Submission",
+	"Feedback": "Feedback Activity Submission",
 }
 
 
@@ -40,8 +41,9 @@ def get_my_schedule(start: str, end: str):
 		filters={"student": student, "active": 1},
 		pluck="course_sc",
 	)
+	debriefs = _debriefs(student, start, end)
 	if not sections:
-		return {"meetings": [], "due": [], "advisors": _advisors(student)}
+		return {"meetings": [], "due": [], "advisors": _advisors(student), "debriefs": debriefs}
 	sections = sorted(set(sections))
 	titles = dict(
 		frappe.get_all(
@@ -55,7 +57,15 @@ def get_my_schedule(start: str, end: str):
 		"meetings": _meetings(sections, titles, start, end),
 		"due": _due(student, [s for s in student_sections() if s in titles], titles, start, end),
 		"advisors": _advisors(student),
+		"debriefs": debriefs,
 	}
+
+
+def _debriefs(student, start, end):
+	"""Planned feedback debrief calls and meetings (decisions/128 §6)."""
+	from seminary.seminary.feedback_activities import debriefs_for
+
+	return debriefs_for(student, start, end)
 
 
 def _meetings(sections, titles, start, end):

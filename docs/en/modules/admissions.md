@@ -27,6 +27,11 @@ and a **group heading** such as *Church* or *Employment*. The form shows
 questions with the same heading together. A new site starts with the questions
 the form used to ask; edit, deactivate or add to them.
 
+**Used For** says where a question can be chosen: *Application* (the
+application form), *Reference* (what referees answer) or *Feedback* (feedback
+activities in courses, which instructors build). Each list offers only its own
+questions, so a referee question never turns up on the application form.
+
 On the program's **Application** tab, the **Application Questions** table lists
 the questions this program asks, in order. Tick **Required** on the ones an
 applicant must answer. A certificate can ask three questions and an MDiv twenty.

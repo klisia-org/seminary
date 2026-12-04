@@ -7,6 +7,7 @@
  "field_order": [
   "question",
   "answer_type",
+  "used_for",
   "options",
   "table_section",
   "column_break_main",
@@ -34,6 +35,17 @@
    "in_standard_filter": 1,
    "default": "Short text",
    "options": "Short text\nLong text\nSelect\nCheck\nDate\nNumber\nPhone\nEmail\nTable section"
+  },
+  {
+   "fieldname": "used_for",
+   "fieldtype": "Select",
+   "label": "Used For",
+   "options": "Application\nReference\nFeedback",
+   "default": "Application",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Where the question can be chosen: an application form, what referees answer, or a feedback activity in a course."
   },
   {
    "fieldname": "options",
@@ -92,7 +104,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-24 12:00:00.000000",
+ "modified": "2026-12-04 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Seminary",
  "name": "Application Question",

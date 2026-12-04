@@ -1,0 +1,178 @@
+{
+ "actions": [],
+ "creation": "2026-12-04 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "allow_rename": 0,
+ "autoname": "format:{course}-{title}-{##}",
+ "naming_rule": "Expression",
+ "description": "An activity where each student asks people who know their life and ministry for feedback. The people answer through a link, and only the instructor reads their answers.",
+ "documentation": "https://docs.seminaryerp.org/modules/grading.html",
+ "title_field": "title",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1,
+   "email": 1,
+   "write": 1,
+   "share": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Program Chair",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1,
+   "email": 1,
+   "write": 1,
+   "share": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Seminary Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1,
+   "email": 1,
+   "write": 1,
+   "share": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Instructor",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1,
+   "email": 1,
+   "write": 1,
+   "share": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Student",
+   "read": 1,
+   "print": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "field_order": [
+  "title",
+  "course",
+  "column_break_main",
+  "grading",
+  "self_rating",
+  "section_break_text",
+  "instructions",
+  "contact_intro",
+  "section_break_roles",
+  "contact_roles",
+  "section_break_questions",
+  "questions",
+  "rubric"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "course",
+   "fieldtype": "Link",
+   "label": "Course",
+   "options": "Course",
+   "reqd": 1,
+   "link_filters": "[[\"Course\",\"disabled\",\"=\",0]]",
+   "description": "This allows the activity to be used in other offerings of the course."
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "grading",
+   "fieldtype": "Select",
+   "label": "Grading",
+   "options": "Graded\nComplete/Incomplete\nNot graded",
+   "default": "Graded",
+   "in_list_view": 1,
+   "description": "Not graded: the activity does not count toward the course grade."
+  },
+  {
+   "fieldname": "self_rating",
+   "fieldtype": "Check",
+   "label": "Student Rates Themselves",
+   "description": "The student answers the same questions about themselves before naming contacts."
+  },
+  {
+   "fieldname": "section_break_text",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "instructions",
+   "fieldtype": "Text Editor",
+   "label": "Instructions for the Student"
+  },
+  {
+   "fieldname": "contact_intro",
+   "fieldtype": "Small Text",
+   "label": "Message to Contacts",
+   "description": "Shown at the top of the page each contact opens."
+  },
+  {
+   "fieldname": "section_break_roles",
+   "fieldtype": "Section Break",
+   "label": "Contacts"
+  },
+  {
+   "fieldname": "contact_roles",
+   "fieldtype": "Table",
+   "label": "Contact Roles",
+   "options": "Feedback Contact Role",
+   "reqd": 1,
+   "description": "Who the student asks, and how many of each."
+  },
+  {
+   "fieldname": "section_break_questions",
+   "fieldtype": "Section Break",
+   "label": "Questions"
+  },
+  {
+   "fieldname": "questions",
+   "fieldtype": "Table",
+   "label": "Questions",
+   "options": "Program Application Question",
+   "description": "What contacts answer, from the shared list of questions marked for feedback."
+  },
+  {
+   "fieldname": "rubric",
+   "fieldtype": "Link",
+   "label": "Rubric",
+   "options": "Rubric",
+   "read_only": 1,
+   "description": "Contacts choose a level for each criterion, without points. Set from the activity's page in the portal."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-04 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Seminary",
+ "name": "Feedback Activity",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

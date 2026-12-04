@@ -55,7 +55,7 @@
 import { reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { Button, LoadingIndicator, createResource, toast } from 'frappe-ui'
-import ConsentGrid from '@/components/ConsentGrid.vue'
+import { ConsentGrid } from '@seminary/portal-shell/people'
 
 const route = useRoute()
 const token = route.query.token

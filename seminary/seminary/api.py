@@ -3571,11 +3571,12 @@ def save_course_assessment(
 			doc.assignment = data.get("assignment", "")
 			doc.discussion = data.get("discussion", "")
 			doc.oral = data.get("oral", "")
+			doc.feedback = data.get("feedback", "")
 			doc.exam = data.get("exam", "")
 			doc.due_date = data.get("due_date", None)
 			# Cut-off, replies due date and the late opt-out (decisions/082),
 			# written only when sent, like the competency fields below.
-			for field in ("cutoff_date", "replies_due_date"):
+			for field in ("cutoff_date", "replies_due_date", "feedback_closes_on"):
 				if field in data:
 					doc.set(field, data.get(field) or None)
 			if "late_policy_exempt" in data:
@@ -3616,6 +3617,8 @@ def save_course_assessment(
 					"exam": data.get("exam", ""),
 					"discussion": data.get("discussion", ""),
 					"oral": data.get("oral", ""),
+					"feedback": data.get("feedback", ""),
+					"feedback_closes_on": data.get("feedback_closes_on") or None,
 					"course_competency": data.get("course_competency") or None,
 					"grading_mode_override": data.get("grading_mode_override") or None,
 					"due_date": data.get("due_date") or None,
@@ -3977,6 +3980,8 @@ def insert_cs_assessment(criteria: str | list | dict):
 			"assignment": criteria.get("assignment"),
 			"discussion": criteria.get("discussion"),
 			"oral": criteria.get("oral"),
+			"feedback": criteria.get("feedback"),
+			"feedback_closes_on": criteria.get("feedback_closes_on") or None,
 			"extracredit_scac": criteria.get("extracredit_scac"),
 			"fudgepoints_scac": criteria.get("fudgepoints_scac"),
 			"category_code": criteria.get("category_code") or None,

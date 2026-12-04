@@ -1,0 +1,169 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<div class="sem-page" style="max-width: 720px;">
+	{% if not request %}
+	<div class="sem-panel">
+		<h1>{{ _("This link is not valid any more") }}</h1>
+		<p class="sem-lead">{{ _("Your feedback may already have been sent, or the link has expired or was copied incompletely. If you still want to give feedback, ask the student to send you a new link.") }}</p>
+	</div>
+	{% else %}
+	<div class="sem-panel" id="fb-form-panel">
+		<h1>{{ _("Feedback for {0}").format(request.student) | e }}</h1>
+		<p class="sem-lead">
+			{{ _("{0} is taking {1} and named you, {2}, as someone who knows them.").format(request.student, request.course, request.contact) | e }}
+			{% if request.role %}{{ _("They named you as: {0}.").format(request.role) | e }}{% endif %}
+		</p>
+		{% if request.intro %}<p>{{ request.intro | e }}</p>{% endif %}
+		<p>{{ _("Your answers go to the instructor, not to {0}. The instructor decides what to share with them.").format(request.student) | e }}</p>
+		{% if expires %}
+		<p class="text-muted">{{ _("This link works until {0}.").format(expires) | e }}</p>
+		{% endif %}
+
+		<form id="fb-form" novalidate>
+			{% if request.criteria %}
+			<h2 class="h4 mt-4">{{ _("Ratings") }}</h2>
+			{% for c in request.criteria %}
+			{% set cid = "c-" ~ loop.index %}
+			<fieldset class="form-group" data-criterion="{{ c.criterion_code | e }}">
+				<legend class="h6">{{ c.title | e }} *</legend>
+				{% if c.description %}<p class="text-muted">{{ c.description | e }}</p>{% endif %}
+				{% for lv in c.levels %}
+				<div class="form-check">
+					<input id="{{ cid }}-{{ loop.index }}" type="radio" class="form-check-input" name="{{ cid }}" value="{{ lv.label | e }}" required>
+					<label for="{{ cid }}-{{ loop.index }}" class="form-check-label">
+						<strong>{{ lv.label | e }}</strong>{% if lv.descriptor %}: {{ lv.descriptor | striptags | e }}{% endif %}
+					</label>
+				</div>
+				{% endfor %}
+			</fieldset>
+			{% endfor %}
+			{% endif %}
+
+			{% set ns = namespace(group=None) %}
+			{% for q in request.questions %}
+			{% if q.group and q.group != ns.group %}{% set ns.group = q.group %}<h2 class="h4 mt-4">{{ q.group | e }}</h2>{% endif %}
+			{% set qid = "q-" ~ loop.index %}
+			<div class="form-group" data-question="{{ q.question | e }}" data-type="{{ q.answer_type | e }}">
+				{% if q.answer_type == "Check" %}
+				<div class="form-check">
+					<input id="{{ qid }}" type="checkbox" class="form-check-input" value="1" {% if q.required %}required{% endif %}>
+					<label for="{{ qid }}" class="form-check-label">{{ q.label | e }}{% if q.required %} *{% endif %}</label>
+				</div>
+				{% else %}
+				<label for="{{ qid }}">{{ q.label | e }}{% if q.required %} *{% endif %}</label>
+				{% if q.answer_type == "Long text" %}
+				<textarea id="{{ qid }}" class="form-control" rows="5" maxlength="10000" {% if q.required %}required{% endif %}></textarea>
+				{% elif q.answer_type == "Select" %}
+				<select id="{{ qid }}" class="form-control" {% if q.required %}required{% endif %}>
+					<option value=""></option>
+					{% for ch in q.choices %}<option value="{{ ch.value | e }}">{{ ch.label | e }}</option>{% endfor %}
+				</select>
+				{% else %}
+				<input id="{{ qid }}" class="form-control" maxlength="500"
+					type="{{ {'Date': 'date', 'Number': 'number', 'Email': 'email', 'Phone': 'tel'}.get(q.answer_type, 'text') }}"
+					{% if q.answer_type == "Number" %}step="any"{% endif %}
+					{% if q.required %}required{% endif %}>
+				{% endif %}
+				{% endif %}
+				{% if q.help %}<small class="form-text text-muted">{{ q.help | e }}</small>{% endif %}
+			</div>
+			{% endfor %}
+
+			<div class="form-check mb-3 mt-4">
+				<input id="fb-confirm" type="checkbox" class="form-check-input" required>
+				<label for="fb-confirm" class="form-check-label">
+					{{ _("I am {0}, and this feedback is my own.").format(request.contact) | e }}
+				</label>
+			</div>
+			<p class="text-muted">{{ _("You can't change your feedback after you send it.") }}</p>
+			<p class="text-danger" id="fb-error" role="alert" style="display: none;"></p>
+			<button type="submit" class="sem-btn" id="fb-submit">{{ _("Send feedback") }}</button>
+		</form>
+
+		<details class="mt-4">
+			<summary>{{ _("I can't give feedback") }}</summary>
+			<form id="fb-decline-form" class="mt-2">
+				<div class="form-group">
+					<label for="fb-decline-reason">{{ _("Reason (optional, shared with the instructor only)") }}</label>
+					<textarea id="fb-decline-reason" class="form-control" rows="3" maxlength="1000"></textarea>
+				</div>
+				<button type="submit" class="btn btn-default">{{ _("Decline") }}</button>
+			</form>
+		</details>
+	</div>
+	<div class="sem-success" id="fb-done" style="display: none;" role="status">
+		<div class="sem-success__check">&#10003;</div>
+		<h1>{{ _("Thank you") }}</h1>
+		<p class="sem-lead">{{ _("We have your feedback.") }}</p>
+	</div>
+	<div class="sem-panel" id="fb-declined" style="display: none;" role="status">
+		<h1>{{ _("Thank you for letting us know") }}</h1>
+		<p class="sem-lead">{{ _("The student will see that you could not give feedback, so they can ask someone else.") }}</p>
+	</div>
+	{% endif %}
+</div>
+{% endblock %}
+
+{% block script %}
+{% if request %}
+<script>
+frappe.ready(() => {
+	const TOKEN = {{ token | tojson }};
+	const form = document.getElementById("fb-form");
+	const error = document.getElementById("fb-error");
+	const button = document.getElementById("fb-submit");
+
+	function fail(text) {
+		error.textContent = text;
+		error.style.display = "";
+		button.disabled = false;
+	}
+
+	form.addEventListener("submit", (event) => {
+		event.preventDefault();
+		error.style.display = "none";
+		if (!form.checkValidity()) {
+			form.reportValidity();
+			return;
+		}
+		button.disabled = true;
+		const answers = {};
+		form.querySelectorAll("[data-question]").forEach((box) => {
+			const input = box.querySelector("input, textarea, select");
+			answers[box.dataset.question] =
+				box.dataset.type === "Check" ? (input.checked ? "1" : "0") : input.value.trim();
+		});
+		const levels = {};
+		form.querySelectorAll("[data-criterion]").forEach((box) => {
+			const checked = box.querySelector("input:checked");
+			levels[box.dataset.criterion] = checked ? checked.value : "";
+		});
+		frappe.call({
+			method: "seminary.seminary.feedback_activities.submit",
+			type: "POST",
+			args: { token: TOKEN, confirmed: 1, answers: JSON.stringify(answers), levels: JSON.stringify(levels) },
+			callback: () => {
+				document.getElementById("fb-form-panel").style.display = "none";
+				document.getElementById("fb-done").style.display = "";
+			},
+			error: () => fail({{ _("We could not send your feedback. Check the fields and try again.") | tojson }}),
+		});
+	});
+
+	document.getElementById("fb-decline-form").addEventListener("submit", (event) => {
+		event.preventDefault();
+		frappe.call({
+			method: "seminary.seminary.feedback_activities.decline",
+			type: "POST",
+			args: { token: TOKEN, reason: document.getElementById("fb-decline-reason").value },
+			callback: () => {
+				document.getElementById("fb-form-panel").style.display = "none";
+				document.getElementById("fb-declined").style.display = "";
+			},
+		});
+	});
+});
+</script>
+{% endif %}
+{% endblock %}

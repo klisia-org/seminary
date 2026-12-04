@@ -112,6 +112,11 @@
                   class="text-ink-blue-link hover:text-ink-blue-3 underline text-center">
                   {{ assessment.title }}
                 </router-link>
+                <router-link v-else-if="assessment.type === 'Feedback' && assessment.feedback"
+                  :to="{ name: 'FeedbackActivitySubmissionCS', params: { courseName: props.courseName, activityID: assessment.feedback } }"
+                  class="text-ink-blue-link hover:text-ink-blue-3 underline text-center">
+                  {{ assessment.title }}
+                </router-link>
                 <span v-else class="text-center">
                   {{ assessment.title }}
                 </span>

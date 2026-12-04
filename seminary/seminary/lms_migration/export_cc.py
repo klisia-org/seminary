@@ -380,7 +380,7 @@ class CartridgeWriter:
 		# Graded work no lesson shows still belongs in the course.
 		extra = []
 		for row in self.m.get("scac") or []:
-			for field in ("quiz", "exam", "assignment", "discussion", "oral"):
+			for field in ("quiz", "exam", "assignment", "discussion", "oral", "feedback"):
 				src = row.get(field)
 				if src and src not in self._written:
 					rid = self.activity(src)

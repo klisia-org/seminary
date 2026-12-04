@@ -110,6 +110,8 @@ website_route_rules = [
 	{"from_route": "/seminary/<path:app_path>", "to_route": "seminary"},
 	# decisions/124 §3: a referee's link, no account needed.
 	{"from_route": "/reference/<token>", "to_route": "reference"},
+	# decisions/128 §4: a feedback contact's link, no account needed.
+	{"from_route": "/feedback/<token>", "to_route": "feedback"},
 ]
 
 # Recommendation requests sent before the link moved under /seminary keep working.
@@ -343,6 +345,9 @@ permission_query_conditions = {
 	"Admission Decision": "seminary.seminary.admissions.decision_query",
 	# decisions/124 §8: references are read by the application's reviewers and deciders.
 	"Reference Request": "seminary.seminary.references.query",
+	# decisions/128 §7: the section's instructors and the student's evaluators.
+	"Feedback Request": "seminary.seminary.feedback_activities.query",
+	"Feedback Activity Submission": "seminary.seminary.student_permissions.query_feedback_activity_submission",
 	"Partner Organization": "seminary.partner.permissions.org_query",
 	"Partner Organization Location": "seminary.partner.permissions.location_query",
 	"Partner Job Opening": "seminary.partner.permissions.opening_query",
@@ -427,6 +432,8 @@ has_permission = {
 	"Application Review": "seminary.seminary.admissions.review_has",
 	"Admission Decision": "seminary.seminary.admissions.decision_has",
 	"Reference Request": "seminary.seminary.references.has_permission",
+	"Feedback Request": "seminary.seminary.feedback_activities.has_permission",
+	"Feedback Activity Submission": "seminary.seminary.student_permissions.has_permission_feedback_activity_submission",
 	"Plagiarism Check Result": "seminary.seminary.plagiarism.permissions.has_permission",
 	"Partner Organization": "seminary.partner.permissions.org_has",
 	"Partner Organization Location": "seminary.partner.permissions.location_has",
@@ -666,6 +673,11 @@ doc_events = {
 			"seminary.seminary.api.sanitize_submission",
 		],
 		"before_save": "seminary.seminary.api.sanitize_submission",
+	},
+	# decisions/128 §6: the gradebook cell, or an excuse when not graded.
+	"Feedback Activity Submission": {
+		"on_update": "seminary.seminary.feedback_activities.to_card",
+		"before_insert": "seminary.seminary.content_release.assert_activity_unlocked",
 	},
 	"Oral Activity Submission": {
 		"on_update": [
@@ -957,6 +969,8 @@ scheduler_events = {
 		"seminary.seminary.admissions.daily",
 		# decisions/124 §6: remind referees, and expire links nobody answered.
 		"seminary.seminary.references.daily",
+		# decisions/128 §2: remind feedback contacts, and expire links after the close date.
+		"seminary.seminary.feedback_activities.daily",
 		# A geocode that failed because the provider was down that afternoon
 		# would otherwise stay missing until the address happened to change
 		# again (ADR 068 §7). Retries `Failed` only, never `Unresolvable`.
@@ -1319,6 +1333,11 @@ fixtures = [
 # `seminary_preference_links`: dotted paths called with (person) and returning
 # [{"label", "url", "description"}], with labels already translated (privatedocs p033). The
 # signed preferences link page (p031) shows none. Seminary registers none.
+
+# A Communication Trigger recipient may be an *Audience* another app keeps (privatedocs p034):
+# `seminary_trigger_audiences` are dotted paths returning [{"value", "label"}], and
+# `seminary_trigger_audience_members` are dotted paths called with (value, doc) returning the
+# Person names in it, or None when the value is not theirs. Seminary registers neither.
 
 # Lecture video streaming and downloads (seminary/seminary/video_stream.py): an app that streams
 # uploaded videos registers `seminary_video_streams` and `seminary_video_downloads`, dotted paths

@@ -19,6 +19,10 @@ from seminary.seminary import http_headers
 class TestP008SecurityHeaders(IntegrationTestCase):
 	def tearDown(self):
 		frappe.conf.pop("seminary_csp_enforce", None)
+		frappe.conf.pop(http_headers.SITE_SCRIPT_ORIGINS_KEY, None)
+
+	def _script_src(self):
+		return next(d for d in http_headers.policy().split("; ") if d.startswith("script-src"))
 
 	def _headers(self):
 		response = Response("ok")
@@ -75,6 +79,39 @@ class TestP008SecurityHeaders(IntegrationTestCase):
 			self.assertNotIn("jsdelivr", clause, clause)
 			self.assertNotIn("fontawesome", clause, clause)
 		self.assertEqual(http_headers.SCRIPT_ORIGINS, ())
+
+	def test_a_site_can_name_extra_script_origins(self):
+		"""A public site with a tag manager or a payment form names its origins in site_config."""
+		frappe.conf[http_headers.SITE_SCRIPT_ORIGINS_KEY] = [
+			"https://www.googletagmanager.com",
+			"https://*.google-analytics.com/",
+			"https://js.stripe.com",
+			"https://js.stripe.com",
+		]
+		self.assertEqual(
+			self._script_src(),
+			"script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com "
+			"https://*.google-analytics.com https://js.stripe.com",
+		)
+		# Also when written as one string.
+		frappe.conf[http_headers.SITE_SCRIPT_ORIGINS_KEY] = "https://js.stripe.com\nhttps://a.example.org"
+		self.assertTrue(self._script_src().endswith("https://js.stripe.com https://a.example.org"))
+
+	def test_a_bad_site_origin_cannot_open_the_policy(self):
+		frappe.conf[http_headers.SITE_SCRIPT_ORIGINS_KEY] = [
+			"*",
+			"https:",
+			"http://insecure.example.org",
+			"'unsafe-hashes'",
+			"https://ok.example.org; object-src *",
+			"data:",
+			"https://*",
+			"https://good.example.org",
+		]
+		self.assertEqual(
+			self._script_src(), "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://good.example.org"
+		)
+		self.assertIn("object-src 'none'", http_headers.policy())
 
 	def test_the_other_headers_are_set(self):
 		headers = self._headers()

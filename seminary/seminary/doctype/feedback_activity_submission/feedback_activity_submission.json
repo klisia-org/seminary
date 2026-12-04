@@ -1,0 +1,372 @@
+{
+ "actions": [],
+ "creation": "2026-12-04 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "allow_rename": 0,
+ "autoname": "hash",
+ "naming_rule": "Random",
+ "description": "A student's feedback-from-others activity: their own answers, the people they asked, and the instructor's grade and debrief. Created when the student sends the requests.",
+ "documentation": "https://docs.seminaryerp.org/modules/grading.html",
+ "title_field": "member_name",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1,
+   "email": 1,
+   "write": 1,
+   "share": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Program Chair",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1,
+   "email": 1,
+   "write": 1,
+   "share": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Instructor",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1,
+   "email": 1,
+   "write": 1,
+   "share": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Seminary Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1,
+   "email": 1,
+   "write": 1,
+   "share": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Student",
+   "read": 1,
+   "print": 1
+  },
+  {
+   "role": "Student",
+   "read": 1,
+   "permlevel": 1
+  },
+  {
+   "role": "Instructor",
+   "read": 1,
+   "permlevel": 1,
+   "write": 1
+  },
+  {
+   "role": "Program Chair",
+   "read": 1,
+   "permlevel": 1,
+   "write": 1
+  },
+  {
+   "role": "Seminary Manager",
+   "read": 1,
+   "permlevel": 1,
+   "write": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "permlevel": 1,
+   "write": 1
+  },
+  {
+   "role": "Instructor",
+   "read": 1,
+   "permlevel": 2,
+   "write": 1
+  },
+  {
+   "role": "Program Chair",
+   "read": 1,
+   "permlevel": 2,
+   "write": 1
+  },
+  {
+   "role": "Seminary Manager",
+   "read": 1,
+   "permlevel": 2,
+   "write": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "permlevel": 2,
+   "write": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "field_order": [
+  "feedback_activity",
+  "activity_title",
+  "member",
+  "student",
+  "member_name",
+  "column_break_id",
+  "course",
+  "course_name",
+  "course_assess",
+  "submitted_on",
+  "late",
+  "closes_on_override",
+  "self_section",
+  "self_answers",
+  "self_levels",
+  "feedback_section",
+  "grade",
+  "completion",
+  "percentage",
+  "extra_credit",
+  "column_break_grade",
+  "status",
+  "evaluator",
+  "graded_on",
+  "comments",
+  "debrief_section",
+  "debrief_mode",
+  "debrief_on",
+  "debrief_place",
+  "column_break_debrief",
+  "debrief_notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "feedback_activity",
+   "fieldtype": "Link",
+   "label": "Feedback Activity",
+   "options": "Feedback Activity",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "activity_title",
+   "fieldtype": "Data",
+   "label": "Activity Title",
+   "fetch_from": "feedback_activity.title",
+   "read_only": 1
+  },
+  {
+   "fieldname": "member",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "student",
+   "fieldtype": "Link",
+   "label": "Student",
+   "options": "Student",
+   "search_index": 1
+  },
+  {
+   "fieldname": "member_name",
+   "fieldtype": "Data",
+   "label": "Student Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_id",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "course",
+   "fieldtype": "Link",
+   "label": "Course Schedule",
+   "options": "Course Schedule",
+   "reqd": 1
+  },
+  {
+   "fieldname": "course_name",
+   "fieldtype": "Link",
+   "label": "Course",
+   "options": "Course",
+   "fetch_from": "course.course",
+   "read_only": 1
+  },
+  {
+   "fieldname": "course_assess",
+   "fieldtype": "Link",
+   "label": "Course Assessment",
+   "options": "Scheduled Course Assess Criteria",
+   "read_only": 1
+  },
+  {
+   "fieldname": "submitted_on",
+   "fieldtype": "Datetime",
+   "label": "Requests Sent On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "late",
+   "fieldtype": "Duration",
+   "label": "Lateness",
+   "read_only": 1
+  },
+  {
+   "fieldname": "closes_on_override",
+   "fieldtype": "Date",
+   "label": "Feedback Closes On (This Student)",
+   "read_only": 1,
+   "permlevel": 1,
+   "description": "Set when the instructor gave this student more time. Otherwise the section's date applies."
+  },
+  {
+   "fieldname": "self_section",
+   "fieldtype": "Section Break",
+   "label": "Self-Rating",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "self_answers",
+   "fieldtype": "Table",
+   "label": "Answers",
+   "options": "Student Applicant Answer",
+   "read_only": 1
+  },
+  {
+   "fieldname": "self_levels",
+   "fieldtype": "Table",
+   "label": "Rubric Levels",
+   "options": "Feedback Rubric Level",
+   "read_only": 1
+  },
+  {
+   "fieldname": "feedback_section",
+   "fieldtype": "Section Break",
+   "label": "Grading"
+  },
+  {
+   "fieldname": "grade",
+   "fieldtype": "Float",
+   "label": "Grade",
+   "non_negative": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "completion",
+   "fieldtype": "Select",
+   "label": "Completion",
+   "options": "\nComplete\nIncomplete",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "percentage",
+   "fieldtype": "Float",
+   "label": "Percentage",
+   "permlevel": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "extra_credit",
+   "fieldtype": "Check",
+   "label": "Is Extra Credit",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_grade",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Not Graded",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Not Graded\nGraded",
+   "permlevel": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "evaluator",
+   "fieldtype": "Link",
+   "label": "Evaluated by",
+   "options": "User",
+   "read_only": 1,
+   "permlevel": 1,
+   "description": "Who first marked this work Graded. Set automatically."
+  },
+  {
+   "fieldname": "graded_on",
+   "fieldtype": "Datetime",
+   "label": "Graded On",
+   "read_only": 1,
+   "permlevel": 1,
+   "description": "When this work was first marked Graded. Set automatically and never changed afterwards."
+  },
+  {
+   "fieldname": "comments",
+   "fieldtype": "Text Editor",
+   "label": "Comments to the Student",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "debrief_section",
+   "fieldtype": "Section Break",
+   "label": "Debrief"
+  },
+  {
+   "fieldname": "debrief_mode",
+   "fieldtype": "Select",
+   "label": "Given As",
+   "options": "\nWritten\nCall\nMeeting",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "debrief_on",
+   "fieldtype": "Datetime",
+   "label": "Date",
+   "permlevel": 1,
+   "description": "A call or meeting in the future shows on the student's schedule."
+  },
+  {
+   "fieldname": "debrief_place",
+   "fieldtype": "Data",
+   "label": "Place or Link",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_debrief",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "debrief_notes",
+   "fieldtype": "Text",
+   "label": "Private Notes",
+   "permlevel": 2,
+   "description": "For the instructor and the student's evaluators. The student never sees these."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-04 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Seminary",
+ "name": "Feedback Activity Submission",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -30,6 +30,8 @@ same one-line edit.
 
 from __future__ import annotations
 
+import re
+
 import frappe
 
 #: Origins that actually execute script in an authenticated session. Keep this
@@ -43,6 +45,18 @@ import frappe
 #: references to fontawesome. Nothing loaded it, so the origin is gone with the
 #: file (p010 H12).
 SCRIPT_ORIGINS = ()
+
+#: A site may name more script origins in site_config, for example
+#: `"seminary_csp_script_origins": ["https://www.googletagmanager.com"]`, for a
+#: public website that runs a tag manager or a payment form. It is per site, so
+#: the default above stays empty for every other school. Only plain `https://`
+#: host origins are taken (a leading `*.` is allowed); anything else -- a bare
+#: `*`, a scheme, a quoted keyword, a `;` -- is dropped and logged, so a typo in
+#: site_config cannot open the policy or inject a directive.
+SITE_SCRIPT_ORIGINS_KEY = "seminary_csp_script_origins"
+_ORIGIN = re.compile(
+	r"^https://(\*\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:\d{1,5})?$"
+)
 
 #: cdn.jsdelivr.net is *not* here: A03-3 was real -- the highlight.js theme is
 #: in the deployed `index-*.js` and loads on every lesson view -- and p010 H12
@@ -58,8 +72,24 @@ FONT_ORIGINS = ("https://fonts.gstatic.com",)
 _SELF_INLINE = "'self' 'unsafe-inline'"
 
 
+def site_script_origins() -> tuple[str, ...]:
+	"""The extra script origins this site's config names, valid ones only, in order."""
+	value = frappe.conf.get(SITE_SCRIPT_ORIGINS_KEY) or ()
+	if isinstance(value, str):
+		value = value.split()
+	origins = []
+	for entry in value:
+		origin = str(entry).strip().rstrip("/").lower()
+		if not _ORIGIN.match(origin):
+			frappe.logger().warning(f"{SITE_SCRIPT_ORIGINS_KEY}: ignored {entry!r}, not an https origin")
+			continue
+		if origin not in origins:
+			origins.append(origin)
+	return tuple(origins)
+
+
 def _directives() -> list[str]:
-	script = " ".join(("'self'", "'unsafe-inline'", "'unsafe-eval'", *SCRIPT_ORIGINS))
+	script = " ".join(("'self'", "'unsafe-inline'", "'unsafe-eval'", *SCRIPT_ORIGINS, *site_script_origins()))
 	style = " ".join((_SELF_INLINE, *STYLE_ORIGINS))
 	font = " ".join(("'self'", "data:", *FONT_ORIGINS))
 	return [

@@ -39,6 +39,7 @@ _WAITING = (
 	("Assignment Submission", "course", "coalesce(submitted_on, creation)"),
 	("Discussion Submission", "coursesc", "creation"),
 	("Oral Activity Submission", "course", "submitted_on"),
+	("Feedback Activity Submission", "course", "submitted_on"),
 	("Exam Submission", "course", "creation"),
 )
 

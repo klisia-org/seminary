@@ -556,6 +556,8 @@ COURSE_FIELD = {
 	"Exam Submission": "course",
 	"Discussion Submission": "coursesc",
 	"Oral Activity Submission": "course",
+	"Feedback Activity Submission": "course",
+	"Feedback Request": "course",
 	"Quiz Submission": "course",
 	"Course Schedule Progress": "course",
 	"SCORM Attempt": "course",

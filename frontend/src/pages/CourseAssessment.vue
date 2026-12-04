@@ -149,6 +149,11 @@
               :label="__('Select an Oral Activity')" :required="true" :filters="{ course: course.data.course }"
               :onCreate="(value, close) => redirectToForm('oral', close)" />
           </template>
+          <template v-else-if="criteria.type === 'Feedback'">
+            <Link v-model="criteria.feedback" doctype="Feedback Activity"
+              :label="__('Select a Feedback Activity')" :required="true" :filters="{ course: course.data.course }"
+              :onCreate="(value, close) => redirectToForm('feedback', close)" />
+          </template>
           <template v-else>
             <p>{{ __('Offline') }}</p>
           </template>
@@ -249,6 +254,13 @@
                 {{ __('No submissions after this. Leave blank to accept late work at any time.') }}
               </p>
               <DateTimePicker v-model="criteria.cutoff_date" variant="subtle" :formatter="formatDate" />
+            </div>
+            <div v-if="criteria.type === 'Feedback'">
+              <h4 class="font-semibold text-ink-gray-8 mb-1">{{ __('Feedback closes') }}</h4>
+              <p class="text-sm text-ink-gray-6 mb-2">
+                {{ __('Contacts can answer until the end of this day. Students cannot send requests until it is set.') }}
+              </p>
+              <FormControl type="date" v-model="criteria.feedback_closes_on" :aria-label="__('Feedback closes')" />
             </div>
             <div v-if="twoDatesPossible(criteria)">
               <h4 class="font-semibold text-ink-gray-8 mb-1">{{ __('Replies due') }}</h4>
@@ -869,6 +881,8 @@ function toCriteria(item) {
     assignment: item.assignment || '',
     discussion: item.discussion || '',
     oral: item.oral || '',
+    feedback: item.feedback || '',
+    feedback_closes_on: item.feedback_closes_on || '',
     creator: item.creator || '',
     extracredit_scac: item.extracredit_scac || 0,
     fudgepoints_scac: item.fudgepoints_scac || '',
@@ -1000,6 +1014,9 @@ function validateCriteria() {
     if (criteria.type === 'Oral' && !criteria.oral) {
       return false;
     }
+    if (criteria.type === 'Feedback' && !criteria.feedback) {
+      return false;
+    }
     // A competency section has no weight or extra-credit columns to fill.
     if (!weightsApply.value) continue;
     // With categories a weight of 0 shares the category; the category itself
@@ -1095,6 +1112,9 @@ async function fetchType(criteria) {
       if (resolvedType !== 'Oral') {
         criteria.oral = '';
       }
+      if (resolvedType !== 'Feedback') {
+        criteria.feedback = '';
+      }
     } catch (error) {
       console.error('Error fetching type:', error);
     }
@@ -1105,6 +1125,7 @@ async function fetchType(criteria) {
     criteria.assignment = '';
     criteria.discussion = '';
     criteria.oral = '';
+    criteria.feedback = '';
   }
 }
 
@@ -1134,6 +1155,7 @@ function redirectToForm(type, close) {
     assignment: '/seminary/assignments/new',
     discussion: '/seminary/discussion-activities/new',
     oral: '/seminary/oral-activities/new',
+    feedback: '/seminary/feedback-activities/new',
   }
   const target = routeMap?.[String(type || '').toLowerCase()]
   if (typeof close === 'function') {
