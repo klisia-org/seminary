@@ -7,6 +7,7 @@ class PartnerOrganization(Document):
 	def validate(self):
 		self._validate_primary_contact()
 		self._validate_tax_id()
+		self._portal_users_from_people()
 
 	def on_update(self):
 		self._grant_portal_roles()
@@ -19,6 +20,14 @@ class PartnerOrganization(Document):
 		primaries = [c for c in self.contacts if c.is_primary]
 		if len(primaries) > 1:
 			frappe.throw(_("Only one contact can be marked as the primary contact."))
+
+	def _portal_users_from_people(self):
+		"""A contact given portal access signs in as its Person's user, unless
+		another user is named. Rows added on Desk otherwise keep an empty Portal
+		User and the portal never recognizes them."""
+		for contact in self.contacts:
+			if contact.portal_access and not contact.portal_user and contact.person:
+				contact.portal_user = frappe.db.get_value("Person", contact.person, "user")
 
 	def _validate_tax_id(self):
 		"""Check the registration number against the organization's country and

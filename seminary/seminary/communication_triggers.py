@@ -149,7 +149,7 @@ def _fire(trigger, doc):
 def _resolve_recipient(recipient, doc):
 	"""Yield (person_name, to_address) pairs. Role/User recipients get a
 	Person ensured from their User (the ADR 042 staff seam); a Document Field
-	resolves through whatever it points at."""
+	resolves through whatever it points at, row by row for `table.field`."""
 	from seminary.seminary import person as person_spine
 
 	if recipient.recipient_type == "User":
@@ -163,11 +163,28 @@ def _resolve_recipient(recipient, doc):
 	if recipient.recipient_type == "Audience":
 		return [(person, None) for person in audience_members(recipient.audience, doc) or []]
 
-	# Document Field
-	value = doc.get(recipient.document_field)
+	# Document Field, or `table.field` for every row of a child table (privatedocs p037)
+	table, _dot, column = (recipient.document_field or "").partition(".")
+	if column:
+		out, seen = [], set()
+		for row in doc.get(table) or []:
+			for pair in _resolve_field(row, column):
+				if pair[0] and pair[0] in seen:
+					continue
+				seen.add(pair[0])
+				out.append(pair)
+		return out
+	return _resolve_field(doc, recipient.document_field)
+
+
+def _resolve_field(doc, fieldname):
+	"""(person_name, to_address) pairs for one field of a document or a child row."""
+	from seminary.seminary import person as person_spine
+
+	value = doc.get(fieldname)
 	if not value:
 		return []
-	df = doc.meta.get_field(recipient.document_field)
+	df = doc.meta.get_field(fieldname)
 	if df and df.fieldtype == "Link":
 		target = df.options
 		if target == "Person":
