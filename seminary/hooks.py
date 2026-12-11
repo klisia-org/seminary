@@ -1334,6 +1334,12 @@ fixtures = [
 # [{"label", "url", "description"}], with labels already translated (privatedocs p033). The
 # signed preferences link page (p031) shows none. Seminary registers none.
 
+# Public forms (privatedocs p038): `seminary_public_form_guard` (dotted paths called with (form),
+# returning what the page renders: honeypot, signed fields, captcha) and
+# `seminary_public_form_check` (dotted paths called with (form, values); False drops the post as
+# though it worked, an exception refuses it). See seminary/public_forms.py. An app whose page loads
+# a script from elsewhere lists its origin in `seminary_csp_script_origins`. Seminary registers none.
+
 # A Communication Trigger recipient may be an *Audience* another app keeps (privatedocs p034):
 # `seminary_trigger_audiences` are dotted paths returning [{"value", "label"}], and
 # `seminary_trigger_audience_members` are dotted paths called with (value, doc) returning the

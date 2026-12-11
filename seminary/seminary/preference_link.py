@@ -114,6 +114,10 @@ def update_link_preferences(token: str, consents=None):
 @rate_limit(key="email", limit=3, seconds=3600, ip_based=False)
 def request_link(email: str):
 	"""Email a fresh preferences link to the Person whose primary email this is."""
+	from seminary.public_forms import check
+
+	if not check("preference-link"):
+		return
 	email = (email or "").strip().lower()
 	person = email and frappe.db.get_value("Person", {"primary_email": email}, "name")
 	if person:

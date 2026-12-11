@@ -9,6 +9,8 @@ and skipped for non-2xx/3xx, so every error page was bare. Neither layer had a
 CSP at all.
 """
 
+from unittest.mock import patch
+
 import frappe
 from frappe.tests import IntegrationTestCase
 from werkzeug.wrappers import Response
@@ -21,8 +23,10 @@ class TestP008SecurityHeaders(IntegrationTestCase):
 		frappe.conf.pop("seminary_csp_enforce", None)
 		frappe.conf.pop(http_headers.SITE_SCRIPT_ORIGINS_KEY, None)
 
-	def _script_src(self):
-		return next(d for d in http_headers.policy().split("; ") if d.startswith("script-src"))
+	def _script_src(self, apps=()):
+		# The origins installed apps add are their own test's business; these look at the site's.
+		with patch.object(http_headers, "app_script_origins", return_value=tuple(apps)):
+			return next(d for d in http_headers.policy().split("; ") if d.startswith("script-src"))
 
 	def _headers(self):
 		response = Response("ok")
@@ -112,6 +116,20 @@ class TestP008SecurityHeaders(IntegrationTestCase):
 			self._script_src(), "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://good.example.org"
 		)
 		self.assertIn("object-src 'none'", http_headers.policy())
+
+	def test_an_app_can_add_script_origins_and_a_bad_one_is_dropped(self):
+		"""A public form's captcha script, listed by the app that runs it (privatedocs p038)."""
+		hooks = ["https://captcha.example.org", "https://*", "https://js.stripe.com"]
+		with patch.object(http_headers.frappe, "get_hooks", return_value=hooks):
+			self.assertEqual(
+				http_headers.app_script_origins(), ("https://captcha.example.org", "https://js.stripe.com")
+			)
+		frappe.conf[http_headers.SITE_SCRIPT_ORIGINS_KEY] = ["https://js.stripe.com"]
+		self.assertEqual(
+			self._script_src(apps=("https://js.stripe.com", "https://captcha.example.org")),
+			"script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://captcha.example.org",
+			"each origin once",
+		)
 
 	def test_the_other_headers_are_set(self):
 		headers = self._headers()

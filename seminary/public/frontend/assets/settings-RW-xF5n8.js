@@ -1,0 +1,1 @@
+import{br as e,gi as t,n}from"./frappe-ui-A2nGR3JG.js";var r=e(`settings`,()=>{let{isLoggedIn:e}=n();return{isSettingsOpen:t(!1)}});export{r as t};

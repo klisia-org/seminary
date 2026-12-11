@@ -230,6 +230,10 @@ def request_access(
 	"""A returning student who lost their old email asks the registrar to move their record. It
 	creates a ToDo per registrar and nothing else; the answer is the same whoever asks, so the page
 	can't tell anyone whether a record exists."""
+	from seminary.public_forms import check
+
+	if not check("returning-student"):
+		return
 	full_name = (full_name or "").strip()
 	new_email = (new_email or "").strip()
 	if not full_name or not validate_email_address(new_email):
