@@ -57,6 +57,11 @@
 		input.name = name;
 		input.tabIndex = -1;
 		input.autocomplete = "off";
+		// Autofill still fills it at times; these ask password managers to leave it alone.
+		for (const flag of ["data-1p-ignore", "data-lpignore", "data-bwignore"]) {
+			input.setAttribute(flag, "true");
+		}
+		input.setAttribute("data-form-type", "other");
 		wrap.appendChild(input);
 		return { wrap, input };
 	}
