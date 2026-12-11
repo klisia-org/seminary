@@ -77,11 +77,23 @@ def site_script_origins() -> tuple[str, ...]:
 	value = frappe.conf.get(SITE_SCRIPT_ORIGINS_KEY) or ()
 	if isinstance(value, str):
 		value = value.split()
+	return _valid_origins(value, SITE_SCRIPT_ORIGINS_KEY)
+
+
+def app_script_origins() -> tuple[str, ...]:
+	"""Script origins an installed app lists in `seminary_csp_script_origins`, such as a public
+	form's captcha (privatedocs p038). Held to the same rule as the site's."""
+	return _valid_origins(
+		frappe.get_hooks("seminary_csp_script_origins") or [], "seminary_csp_script_origins"
+	)
+
+
+def _valid_origins(value, source) -> tuple[str, ...]:
 	origins = []
 	for entry in value:
 		origin = str(entry).strip().rstrip("/").lower()
 		if not _ORIGIN.match(origin):
-			frappe.logger().warning(f"{SITE_SCRIPT_ORIGINS_KEY}: ignored {entry!r}, not an https origin")
+			frappe.logger().warning(f"{source}: ignored {entry!r}, not an https origin")
 			continue
 		if origin not in origins:
 			origins.append(origin)
@@ -89,7 +101,8 @@ def site_script_origins() -> tuple[str, ...]:
 
 
 def _directives() -> list[str]:
-	script = " ".join(("'self'", "'unsafe-inline'", "'unsafe-eval'", *SCRIPT_ORIGINS, *site_script_origins()))
+	extra = dict.fromkeys((*site_script_origins(), *app_script_origins()))
+	script = " ".join(("'self'", "'unsafe-inline'", "'unsafe-eval'", *SCRIPT_ORIGINS, *extra))
 	style = " ".join((_SELF_INLINE, *STYLE_ORIGINS))
 	font = " ".join(("'self'", "data:", *FONT_ORIGINS))
 	return [

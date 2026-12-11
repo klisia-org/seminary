@@ -18,3 +18,5 @@ export { default as PageHeader } from './components/PageHeader.vue'
 export { default as PortalHeader } from './components/PortalHeader.vue'
 export { default as PortalSwitcher } from './components/PortalSwitcher.vue'
 export { default as UserMenu } from './components/UserMenu.vue'
+// Spam checks on public forms (privatedocs p038).
+export { default as PublicFormGuard } from './components/PublicFormGuard.vue'

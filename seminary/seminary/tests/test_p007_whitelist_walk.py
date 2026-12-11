@@ -158,6 +158,9 @@ GUEST_ALLOWED = {
 	# p031: emails a link only to the primary email on file and answers the same
 	# either way; @rate_limit 10/3600s per IP and 3/3600s per address
 	"seminary.seminary.preference_link.request_link",
+	# p038: what a public form renders for its spam checks -- a hidden field's name, a signed time,
+	# a captcha's public site key; nothing about records. @rate_limit 60/60s ip_based
+	"seminary.public_forms.get_guard",
 	# @rate_limit 60/60s ip_based; static rules, says nothing about records on file
 	"seminary.seminary.tax_ids.get_tax_id_rule",
 	# @rate_limit 30/60s ip_based; format check only

@@ -1,0 +1,1 @@
+import{n as e}from"./useTabParam-DvuK0xdF-DBva13ki.js";var t=e;export{t};

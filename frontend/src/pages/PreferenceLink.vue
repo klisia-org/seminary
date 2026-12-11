@@ -18,6 +18,7 @@
 						<input id="preference-link-email" v-model="email" type="email" required autocomplete="email"
 							class="w-full rounded-md border-outline-gray-2 bg-surface-white text-sm text-ink-gray-8" />
 					</div>
+					<PublicFormGuard ref="guard" form="preference-link" class="w-full" />
 					<Button type="submit" variant="solid" :loading="requesting.loading" :label="__('Send me a link')" />
 				</form>
 				<p v-else class="text-sm text-ink-green-3" role="status">
@@ -56,6 +57,7 @@ import { reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { Button, LoadingIndicator, createResource, toast } from 'frappe-ui'
 import { ConsentGrid } from '@seminary/portal-shell/people'
+import { PublicFormGuard } from '@seminary/portal-shell'
 
 const route = useRoute()
 const token = route.query.token
@@ -100,9 +102,11 @@ const saving = createResource({
 	},
 })
 
+const guard = ref(null)
+
 const requesting = createResource({
 	url: 'seminary.seminary.preference_link.request_link',
-	makeParams: () => ({ email: email.value }),
+	makeParams: () => ({ email: email.value, ...guard.value?.values() }),
 	onSuccess: () => (requested.value = true),
 	onError: () => (requested.value = true),
 })
